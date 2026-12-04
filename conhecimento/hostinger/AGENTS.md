@@ -30,6 +30,21 @@ com HTTP 302. O menu PHP é servido dessa subpasta.
 3. Após o deploy, abra a raiz do subdomínio e confirme o redirecionamento
    para `/conhecimento/`. Teste os links do menu e uma questão interativa.
 
+## Deploy automático
+
+Use um único disparador para o site de estudos:
+
+- **Integração Git nativa.** Se o hPanel mostrar **Auto-deployment**, habilite
+  o recurso para a branch indicada na tabela. A Hostinger recebe o push e
+  inicia o deploy. O CI do GitHub roda em paralelo nesse modo.
+- **Webhook do hPanel.** Se o painel fornecer uma URL de webhook de deploy,
+  cadastre-a como secret de Actions `HOSTINGER_ESTUDO_WEBHOOK_URL` no
+  repositório. O workflow `conhecimento-fontes.yml` chama o webhook após
+  validar as fontes e o PHP em pushes na branch de estudos.
+
+O histórico de deploy do hPanel confirma se o commit foi publicado. Um
+webhook aceito pelo servidor confirma o disparo da solicitação.
+
 A branch de apresentação `docs/conhecimento-apresentacao` guarda o README
 e as capturas. Se no futuro for preciso instalar somente os arquivos do
 aplicativo, use uma branch de deploy com o conteúdo de `conhecimento/` na raiz.

@@ -2,7 +2,7 @@ name: Fontes dos materiais de estudo
 
 on:
   push:
-    branches: [conhecimento-basico/portugues]
+    branches: [conhecimento-basico/portugues-e-informatica]
   pull_request:
     paths:
       - "conhecimento/**"
@@ -16,5 +16,45 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validar referências
-        run: python3 conhecimento/validar_fontes.py
+      - name: Validar referências e menu PHP
+        run: |
+          if [ -f conhecimento/validar_fontes.py ]; then
+            python3 conhecimento/validar_fontes.py
+            php -l conhecimento/index.php
+            php conhecimento/index.php > /dev/null
+          elif [ -f conhecimento/README.md ] &&
+               [ "$(git ls-files -- conhecimento/)" = "conhecimento/README.md" ]; then
+            echo "A pasta conhecimento contém apenas o README de apresentação."
+          else
+            echo "::error::O material de estudo exige conhecimento/validar_fontes.py."
+            exit 1
+          fi
+
+  deploy-hostinger:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/conhecimento-basico/portugues-e-informatica'
+    needs: validar-fontes
+    runs-on: ubuntu-latest
+    concurrency:
+      group: hostinger-estudo
+    steps:
+      - name: Disparar deploy por webhook, quando configurado
+        env:
+          HOSTINGER_WEBHOOK: ${{ secrets.HOSTINGER_ESTUDO_WEBHOOK_URL }}
+        run: |
+          if [ -z "$HOSTINGER_WEBHOOK" ]; then
+            echo "::notice::Webhook ausente. Para deploy automático, confira a integração Git no hPanel."
+            exit 0
+          fi
+          echo "::add-mask::$HOSTINGER_WEBHOOK"
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --proto '=https' --max-time 60 --request POST \
+            --header 'Content-Type: application/json' \
+            --header 'X-GitHub-Event: push' \
+            --data-binary "@$GITHUB_EVENT_PATH" -- "$HOSTINGER_WEBHOOK") || {
+              echo "::error::Não foi possível chamar o webhook da Hostinger."
+              exit 1
+            }
+          case "$status" in
+            2??) echo "Hostinger aceitou o disparo (HTTP $status)." ;;
+            *) echo "::error::Hostinger recusou o disparo (HTTP $status)."; exit 1 ;;
+          esac
