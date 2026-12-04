@@ -12,7 +12,7 @@ pergunta, identifique primeiro a disciplina e siga as instruções do
 | Raciocínio lógico | `raciocinio-logico/AGENTS.md` | `raciocinio-logico/` |
 | Informática | `informatica/AGENTS.md` | `informatica/` |
 | Conhecimentos específicos | `conhecimentos-especificos/AGENTS.md` | `conhecimentos-especificos/` |
-| Banco de dados | `banco/AGENTS.md` | `banco/` |
+| Banco de dados (estudo de SQL e NoSQL ou manutenção do projeto) | `banco/AGENTS.md` | `banco/` |
 | Deploy na Hostinger | `hostinger/AGENTS.md` | `hostinger/` |
 
 ## Regras do coordenador
