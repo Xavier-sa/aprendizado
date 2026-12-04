@@ -13,6 +13,7 @@ pergunta, identifique primeiro a disciplina e siga as instruções do
 | Informática | `informatica/AGENTS.md` | `informatica/` |
 | Conhecimentos específicos | `conhecimentos-especificos/AGENTS.md` | `conhecimentos-especificos/` |
 | Banco de dados | `banco/AGENTS.md` | `banco/` |
+| Deploy na Hostinger | `hostinger/AGENTS.md` | `hostinger/` |
 
 ## Regras do coordenador
 

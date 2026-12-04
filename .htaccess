@@ -1,0 +1,5 @@
+RewriteEngine On
+
+# Encaminha apenas a página inicial do subdomínio de estudos.
+RewriteCond %{HTTP_HOST} ^estudo\.wasxtech\.com\.br(?::[0-9]+)?$ [NC]
+RewriteRule ^$ /conhecimento/ [R=302,L]
