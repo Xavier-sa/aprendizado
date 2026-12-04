@@ -1,5 +1,16 @@
 # Conhecimentos básicos para concursos
 
+## Menu central
+
+- [Todas as questões, por disciplina e tópico](QUESTOES.md)
+- [Roteamento dos agentes especialistas](AGENTS.md)
+
+Para abrir o menu no navegador, instale o renderizador com
+`python -m pip install Markdown`, execute `python servir_menu.py` nesta
+pasta e abra `127.0.0.1:8000` no navegador.
+
+## Trilhas de estudo
+
 - [Português](portugues/README.md)
 - [Raciocínio lógico](raciocinio-logico/README.md)
 - [Informática](informatica/README.md)

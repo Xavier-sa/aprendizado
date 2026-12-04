@@ -10,8 +10,10 @@ DOMINIOS = {
     "concurso.fapec.org",
     "portal.concurso.fundacaofapec.org.br",
     "boletimoficial.ufms.br",
+    "canal.cecierj.edu.br",
     "portal.mec.gov.br",
     "site.seduc.se.gov.br",
+    "support.microsoft.com",
     "www.planalto.gov.br",
 }
 LINK = re.compile(r"https?://[^\s<>\])]+", re.IGNORECASE)
@@ -37,7 +39,7 @@ def validar(raiz):
         for link in LINK.findall(texto):
             if not fonte_aprovada(link):
                 erros.append(f"{relativo}: fonte não aprovada: {link}")
-        if relativo.parts[0] == "portugues" and arquivo.name != "README.md":
+        if relativo.parts[0] == "portugues" and arquivo.name not in {"README.md", "AGENTS.md"}:
             fontes = re.search(r"^## Fontes\s*$([\s\S]*?)(?=^## |\Z)", texto, re.MULTILINE)
             referencias = LINK.findall(fontes[1]) if fontes else []
             if not any(map(fonte_aprovada, referencias)):

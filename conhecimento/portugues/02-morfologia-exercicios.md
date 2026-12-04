@@ -1,5 +1,7 @@
 # Morfologia — exercícios comentados
 
+As questões desta aula são **autorais**.
+
 ## Substantivo concreto e abstrato
 
 **Questão:** Qual substantivo é concreto?
@@ -45,4 +47,9 @@ palavra correspondente com mudança de gênero:
 - **pluma → plumo**, **órbita → órbito**, **terra → terro**: essas trocas não
   formam o masculino correspondente dos substantivos originais; portanto, não
   comprovam flexão de gênero.
+
+## Fontes
+
+- [Secretaria de Educação de Sergipe — plano de ensino com substantivos concretos e abstratos](https://site.seduc.se.gov.br/redeEstadual/escolaDisciplinaDetalhes.asp?cdComponente=1071&cdTurma=110255)
+- [Fundação Cecierj — estrutura das palavras da língua portuguesa](https://canal.cecierj.edu.br/082018/864b3190d799ea9a1d4ae31f1cbbfacc.pdf)
 
