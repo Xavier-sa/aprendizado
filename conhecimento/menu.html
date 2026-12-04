@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu de estudos</title>
+<style>
+  body { font: 1rem/1.6 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #182230; }
+  a { color: #124b9b; }
+  article { border-top: 1px solid #ccd4de; padding: 1rem 0; }
+  button { font: inherit; text-align: left; display: block; width: 100%; margin: .4rem 0; padding: .55rem .8rem; border: 1px solid #8393a7; border-radius: .35rem; background: #fff; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #124b9b; }
+  button[aria-pressed="true"] { background: #dae9ff; border-color: #124b9b; }
+  button:disabled { cursor: default; }
+</style>
+<main>
+  <h1>Menu de estudos</h1>
+  <nav><a href="/QUESTOES.md">Todas as questões por tópico</a> · <a href="/README.md">Trilhas de estudo</a></nav>
+  <h2>Prática de Informática</h2>
+  <p>Clique em uma alternativa para responder. A primeira escolha fica registrada nesta sessão do navegador.</p>
+  <div id="questoes"></div>
+</main>
+<script id="dados" type="application/json">[]</script>
+<script>
+  const painel = document.querySelector("#questoes");
+  const questoes = JSON.parse(document.querySelector("#dados").textContent);
+
+  for (const questao of questoes) {
+    const artigo = document.createElement("article");
+    const titulo = document.createElement("h3");
+    titulo.textContent = questao.titulo;
+    const enunciado = document.createElement("p");
+    enunciado.textContent = questao.enunciado;
+    artigo.append(titulo, enunciado);
+    const retorno = document.createElement("p");
+    retorno.setAttribute("role", "status");
+    const chave = "resposta:" + questao.id;
+    let resposta = sessionStorage.getItem(chave);
+    const botoes = Object.entries(questao.opcoes).map(([letra, texto]) => {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.textContent = letra + ") " + texto;
+      botao.addEventListener("click", () => {
+        if (resposta !== null) return;
+        resposta = letra;
+        sessionStorage.setItem(chave, resposta);
+        atualizar();
+      });
+      artigo.append(botao);
+      return [letra, botao];
+    });
+
+    function atualizar() {
+      for (const [letra, botao] of botoes) {
+        botao.disabled = resposta !== null;
+        botao.setAttribute("aria-pressed", String(resposta === letra));
+      }
+      if (resposta !== null) {
+        retorno.textContent = "Você marcou " + resposta + ". " +
+          (resposta === questao.correta ? "Correto. " : "Resposta correta: " + questao.correta + ". ") +
+          questao.comentario;
+      }
+    }
+
+    artigo.append(retorno);
+    painel.append(artigo);
+    atualizar();
+  }
+</script>

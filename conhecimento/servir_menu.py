@@ -1,6 +1,7 @@
 """Exibe o menu e as aulas Markdown no navegador local."""
 
 import argparse
+import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,13 +17,40 @@ def ancora(titulo, separador):
     return re.sub(r"[^\w\s-]", "", titulo.lower()).replace(" ", separador)
 
 
+def questoes_objetivas():
+    for aula in sorted((RAIZ / "informatica").glob("[0-9]*.md")):
+        texto = aula.read_text(encoding="utf-8")
+        corpo, separador, gabarito = texto.partition("## Gabarito comentado")
+        if not separador:
+            continue
+        respostas = re.findall(
+            r"^\d+\. \*\*([A-D])\.\*\* (.+(?:\n +.+)*)",
+            gabarito,
+            re.MULTILINE,
+        )
+        blocos = re.findall(
+            r"^### (INF-[\w-]+) — (.+)\n+([\s\S]+?)(?=^#|\Z)", corpo, re.MULTILINE
+        )
+        for (identificador, titulo, bloco), (correta, comentario) in zip(blocos, respostas, strict=True):
+            partes = re.split(r"\b([A-D])\)\s+", " ".join(bloco.split()))
+            opcoes = dict(zip(partes[1::2], (p.strip() for p in partes[2::2])))
+            yield {
+                "id": identificador,
+                "titulo": titulo,
+                "enunciado": partes[0].strip(),
+                "opcoes": opcoes,
+                "correta": correta,
+                "comentario": " ".join(comentario.split()),
+            }
+
+
 class MenuHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         caminho = unquote(urlsplit(self.path).path)
         if caminho == "/":
-            self.send_response(302)
-            self.send_header("Location", "/QUESTOES.md")
-            self.end_headers()
+            dados = json.dumps(list(questoes_objetivas()), ensure_ascii=False).replace("<", "\\u003c")
+            menu = (RAIZ / "menu.html").read_text(encoding="utf-8")
+            self.enviar_html(menu.replace('type="application/json">[]', 'type="application/json">' + dados))
             return
 
         arquivo = (RAIZ / caminho.lstrip("/")).resolve()
@@ -53,7 +81,11 @@ class MenuHandler(BaseHTTPRequestHandler):
 </style>
 <nav><a href="/QUESTOES.md">Menu de questões</a> · <a href="/README.md">Trilhas de estudo</a></nav>
 <main>{conteudo}</main>
-</html>""".encode("utf-8")
+</html>"""
+        self.enviar_html(pagina)
+
+    def enviar_html(self, pagina):
+        pagina = pagina.encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(pagina)))
