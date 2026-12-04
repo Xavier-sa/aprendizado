@@ -11,6 +11,7 @@
   color-scheme:light;
 }
 .pagina-despesas .primary { background:var(--accent); color:#fff; }
+.pagina-despesas .primary:not(:disabled):hover { background:#1c456c; }
 .pagina-despesas :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .pagina-despesas [hidden] { display:none; }
 .pagina-despesas summary { cursor:pointer; }

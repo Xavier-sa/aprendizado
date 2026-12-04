@@ -16,7 +16,7 @@ body { margin:0; min-height:100vh; font-family:Inter,Segoe UI,sans-serif; color:
 button,input,select { font:inherit; }
 button { -webkit-tap-highlight-color:transparent; }
 body.soft-theme { --bg:#eef2f7; --panel:#fff; --panel-2:#f7f9fc; --text:#172033; --muted:#667085; --border:#dfe5ee; --done:#98a2b3; background:#eef2f7; }
-body.soft-theme {
+body:is(.soft-theme,.pagina-despesas) {
   --control-surface:linear-gradient(180deg,#fff,#f0f5fa);
   --control-surface-hover:linear-gradient(180deg,#f7fafc,#e6edf5);
   --control-border:#b5c2d2;
