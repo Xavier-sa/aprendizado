@@ -6,6 +6,8 @@
 <style>
   body { font: 1rem/1.6 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #182230; }
   a { color: #124b9b; }
+  .disciplinas { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .6rem; padding: 0; list-style: none; }
+  .disciplinas a { display: block; padding: .6rem .8rem; border: 1px solid #8393a7; border-radius: .35rem; }
   article { border-top: 1px solid #ccd4de; padding: 1rem 0; }
   button { font: inherit; text-align: left; display: block; width: 100%; margin: .4rem 0; padding: .55rem .8rem; border: 1px solid #8393a7; border-radius: .35rem; background: #fff; color: inherit; cursor: pointer; }
   button:focus-visible { outline: 3px solid #124b9b; }
@@ -15,6 +17,13 @@
 <main>
   <h1>Menu de estudos</h1>
   <nav><a href="/QUESTOES.md">Todas as questões por tópico</a> · <a href="/README.md">Trilhas de estudo</a></nav>
+  <h2>Disciplinas</h2>
+  <ul class="disciplinas">
+    <li><a href="/portugues/README.md">Português</a></li>
+    <li><a href="/raciocinio-logico/README.md">Raciocínio lógico</a></li>
+    <li><a href="/informatica/README.md">Informática</a></li>
+    <li><a href="/conhecimentos-especificos/README.md">Conhecimentos específicos</a></li>
+  </ul>
   <h2>Prática de Informática</h2>
   <p>Clique em uma alternativa para responder. A primeira escolha fica registrada nesta sessão do navegador.</p>
   <div id="questoes"></div>

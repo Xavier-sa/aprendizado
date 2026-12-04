@@ -45,11 +45,12 @@ function escapar(string $texto): string
 $doc = $_GET['doc'] ?? null;
 if ($doc === null) {
     $dados = json_encode(questoes(), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-    echo str_replace(
-        ['href="/QUESTOES.md"', 'href="/README.md"', 'type="application/json">[]'],
-        ['href="?doc=QUESTOES.md"', 'href="?doc=README.md"', 'type="application/json">' . $dados],
-        ler(__DIR__ . '/menu.html')
+    $menu = preg_replace_callback(
+        '~href="/([a-zA-Z/-]+\.md)"~',
+        static fn (array $link): string => 'href="?doc=' . rawurlencode($link[1]) . '"',
+        ler(__DIR__ . '/menu.html'),
     );
+    echo str_replace('type="application/json">[]', 'type="application/json">' . $dados, $menu);
     exit;
 }
 
