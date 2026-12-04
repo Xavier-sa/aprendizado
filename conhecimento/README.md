@@ -28,3 +28,18 @@ trava a escolha e apresenta o comentário do gabarito.
 
 O desenvolvimento completo está na branch
 [`conhecimento-basico/portugues-e-informatica`](https://github.com/Xavier-sa/aprendizado/tree/conhecimento-basico/portugues-e-informatica/conhecimento).
+
+## Quando atualizar as capturas
+
+As capturas acompanham a evolução visual do projeto. Ao alterar o projeto,
+compare o menu, o índice de questões e as aulas com as imagens acima. Se uma
+tela exibida mudou ou se uma nova tela se tornou essencial, atualize a branch
+`docs/conhecimento-apresentacao` no mesmo ciclo da alteração.
+
+1. Rode a versão atual do menu PHP e faça novas capturas das telas afetadas.
+2. Salve as imagens em `docs/conhecimento/capturas/`. Mantenha os nomes ao
+   substituir capturas e atualize este README ao acrescentar ou trocar uma tela.
+3. Confira se as imagens abrem no README antes de publicar a atualização.
+
+Mudanças internas que preservam o que aparece nas capturas dispensam uma
+atualização de imagens.
