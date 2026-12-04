@@ -5,7 +5,7 @@ passos que cabem no seu orçamento. Você escolhe quanto quer guardar, o
 calendário sugere uma sequência de valores e cada depósito registrado torna
 o progresso visível.
 
-Nesta branch `main` fica a documentação de referência do projeto. A branch
+Na `main`, esta página serve como documentação de referência do projeto. A branch
 [`calendario-invest`](https://github.com/Xavier-sa/aprendizado/tree/calendario-invest/calendario-invest)
 contém o aplicativo Flask, os testes, o tutorial em vídeo e o workflow que
 publica as atualizações na Vercel.
@@ -21,7 +21,40 @@ conta. O resumo mostra quanto você guardou, quanto falta e quais etapas foram
 concluídas. As transferências acontecem no seu banco.
 
 O acesso ao calendário é gratuito. A [página de apoio](https://meta.wasxtech.com.br/apoio)
-oferece contribuição voluntária via Pix.
+mostra a opção de contribuição voluntária quando o Pix está habilitado.
+
+## O que existe na branch do aplicativo
+
+| Área | Funcionalidades |
+| --- | --- |
+| Acesso e simulação | Cadastro e login com e-mail e senha. Visitantes podem simular uma meta sem conta e entrar para salvar a simulação ou imprimir. |
+| Metas e bancos | Criar, selecionar, editar e excluir metas. Cadastrar, renomear e remover bancos respeitando os vínculos com depósitos. |
+| Depósitos e progresso | Registrar valor, banco, método e data. Editar ou voltar um depósito para pendente pelo controle de status. Filtrar por situação e acompanhar total, saldo e etapas concluídas. |
+| Árvore Financeira e impressão | A árvore acompanha a evolução da meta ativa. A lista de depósitos pode ser impressa ou salva em PDF pelo navegador. |
+| Experiência de uso | Temas claro e escuro, controles e modais padronizados, contraste revisado e layout responsivo. Alterações de metas, bancos e depósitos recarregam o painel após confirmação da API. |
+| Administração | Gerenciar contas e manter um caderno mensal de despesas. Cada administrador vê somente os lançamentos da própria conta. |
+| Caderno de despesas | Cadastro de despesas pontuais ou recorrentes, busca, filtros, previsão, pagamentos parciais ou integrais, descontos e saldo por mês. |
+| Veículos, imóvel e estudos | Grupos mensais para carro e moto, contas e manutenção do imóvel, e categorias de estudos como IA, faculdade, cursos e pós-graduação. O carnê do imóvel reaproveita o valor previsto e mantém pagamentos e descontos no mês original. |
+| Abertura de Natal | Animação na página inicial disponível em dezembro pelo horário de São Paulo. O administrador pode ativar ou desativar em **Usuários → Abertura de Natal**. |
+| Operação | Aplicação Flask na Vercel, PostgreSQL Neon em produção e JSON para execução local. A API evita cache de dados privados e reduz a preparação repetida do banco. |
+
+## Alterações recentes documentadas
+
+- [Seção Estudos](https://github.com/Xavier-sa/aprendizado/commit/5ee11cdf)
+  adicionou a classificação de despesas de estudo ao caderno administrativo.
+- [Caderno e abertura de Natal](https://github.com/Xavier-sa/aprendizado/commit/562ea7c0)
+  adicionou os grupos de veículos e imóvel, o carnê mensal e o controle sazonal.
+- [Contraste e responsividade](https://github.com/Xavier-sa/aprendizado/commit/4a806a4d)
+  corrigiu a leitura dos botões do caderno e registrou a validação em quatro larguras.
+- [Modais e confirmação](https://github.com/Xavier-sa/aprendizado/commit/0ca2298c)
+  padronizou os formulários e acrescentou confirmação após recarregar o painel.
+- [Latência e cache da API](https://github.com/Xavier-sa/aprendizado/commit/e891bd80)
+  reduziu comandos repetidos no banco e acrescentou tratamento de requisições pendentes.
+
+As [capturas de validação](https://github.com/Xavier-sa/aprendizado/tree/calendario-invest/calendario-invest/docs/IMAGENS/validacoes)
+ficam na branch do aplicativo, organizadas por alteração e feitas com dados fictícios.
+Esta página descreve a branch do aplicativo. A versão disponível no domínio
+depende do deploy correspondente.
 
 ## Fluxo visual
 
@@ -66,3 +99,5 @@ Algumas telas são de uma versão anterior da interface.
 - [Prévia da página de apoio](https://github.com/Xavier-sa/aprendizado/blob/calendario-invest/calendario-invest/docs/IMAGENS/apoio-wx-meta.png)
 - [README do aplicativo e instruções de execução](https://github.com/Xavier-sa/aprendizado/blob/calendario-invest/calendario-invest/README.md)
 - [Visão do projeto, atores e regras de negócio](https://github.com/Xavier-sa/aprendizado/blob/calendario-invest/calendario-invest/docs/PROJETO.md)
+- [Como funciona o acesso público e a simulação](https://github.com/Xavier-sa/aprendizado/blob/calendario-invest/calendario-invest/docs/ACESSO-PUBLICO.md)
+- [Como usar o caderno administrativo de despesas](https://github.com/Xavier-sa/aprendizado/blob/calendario-invest/calendario-invest/docs/CADERNO-DESPESAS.md)
