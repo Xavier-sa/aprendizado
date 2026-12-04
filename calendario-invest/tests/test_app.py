@@ -46,6 +46,40 @@ class CalendarioInvestTestCase(unittest.TestCase):
                 self.assertEqual(resposta.status_code, 200)
                 self.assertIn(titulo.encode(), resposta.data)
 
+    def test_abertura_natal_so_serve_recursos_em_dezembro(self):
+        with patch.object(modulo, "ano_da_temporada_natal", return_value=None):
+            self.assertEqual(self.client.get("/natal/abertura.js").status_code, 404)
+            self.assertNotIn(b"data-abertura-natal", self.client.get("/").data)
+        with patch.object(modulo, "ano_da_temporada_natal", return_value=2026):
+            with self.client.get("/natal/abertura.js") as resposta:
+                self.assertEqual(resposta.status_code, 200)
+                self.assertEqual(resposta.headers["Cache-Control"], "no-store")
+            self.assertEqual(self.client.get("/natal/outro.js").status_code, 404)
+            self.assertNotIn(b"data-abertura-natal", self.client.get("/").data)
+            with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), \
+                 patch.object(modulo, "connect"), patch.object(modulo, "garantir_banco_preparado"), \
+                 patch.object(modulo, "natal_habilitado", return_value=True):
+                self.assertIn(b'data-abertura-natal="2026"', self.client.get("/").data)
+
+    def test_configuracao_natal_exige_admin_token_e_dezembro(self):
+        with self.client.session_transaction() as sessao:
+            sessao["natal_csrf"] = "token-de-teste"
+        formulario = {"ativo": "1", "csrf": "token-de-teste"}
+        with patch.object(modulo, "ano_da_temporada_natal", return_value=2026), \
+             patch.object(modulo, "buscar_usuario_por_id") as buscar, \
+             patch.object(modulo, "connect") as conectar, patch.object(modulo, "garantir_banco_preparado"):
+            buscar.return_value = ("id", "Pessoa", "", "usuario", True)
+            self.assertTrue(self.client.post("/admin/natal", data=formulario).location.endswith("/painel"))
+            buscar.return_value = ("id", "Admin", "", "admin", True)
+            self.assertEqual(self.client.post("/admin/natal", data={"ativo": "1"}).status_code, 400)
+            conectar.assert_not_called()
+            conexao = conectar.return_value.__enter__.return_value
+            for ativo, esperado in (("1", True), ("0", False)):
+                self.assertEqual(self.client.post("/admin/natal", data=dict(formulario, ativo=ativo)).status_code, 303)
+                self.assertEqual(conexao.execute.call_args.args[1], (esperado,))
+            with patch.object(modulo, "ano_da_temporada_natal", return_value=None):
+                self.assertEqual(self.client.post("/admin/natal", data=formulario).status_code, 404)
+
     def test_api_rejeita_sessao_de_conta_desativada(self):
         with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), patch.object(
             modulo, "buscar_usuario_por_id", return_value=("id", "Pessoa", "p@example.com", "usuario", False)
@@ -180,6 +214,71 @@ class CalendarioInvestTestCase(unittest.TestCase):
         self.assertEqual(gravacoes[-1][1].obj["valor_pago"], "100.00")
         self.assertEqual(gravacoes[-1][1].obj["desconto"], "25.00")
         self.assertFalse(gravacoes[-1][1].obj["fixa"])
+
+    def test_veiculos_preservam_categorias_e_separam_valores_por_mes(self):
+        from datetime import date
+
+        conexao = MagicMock()
+        conexao.execute.return_value.rowcount = 1
+        conexao.execute.return_value.fetchall.return_value = [
+            ("carro", "IPVA", "avulsa", None, False, date(2026, 12, 1),
+             dict(nome="IPVA", fixa=False, valor="240.00"), "veiculo-carro-ipva"),
+            ("moto", "Óleo", "avulsa", None, False, date(2026, 11, 1),
+             dict(nome="Óleo", fixa=False, valor="87.00"), "veiculo-moto-oleo"),
+        ]
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "connect") as conectar:
+            conectar.return_value.__enter__.return_value = conexao
+            pagina = self.client.get("/admin/despesas?mes=2026-12").get_data(as_text=True)
+            self.assertIn("R$ 240,00", pagina)
+            self.assertNotIn("R$ 87,00", pagina)
+            self.assertIn("/admin/despesas/veiculos/moto/oleo", pagina)
+            rota = "/admin/despesas/veiculos/moto/oleo"
+            resposta = self.client.post(rota, data={"mes": "2026-12", "valor": "50", "recorrencia": "fixa"})
+            self.assertEqual(resposta.status_code, 303)
+            self.assertIn("veiculo=moto", resposta.location)
+            argumentos = conexao.execute.call_args.args[1]
+            self.assertEqual(argumentos[2:], ("00000000-0000-0000-0000-000000000001", "veiculo-moto-oleo"))
+            self.assertFalse(argumentos[1].obj["fixa"])
+            self.assertEqual(self.client.post("/admin/despesas/veiculos/outro/oleo").status_code, 404)
+
+    def test_imovel_reutiliza_lancamento_mensal_com_chave_propria(self):
+        conexao = MagicMock()
+        conexao.execute.return_value.rowcount = 1
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "connect") as conectar:
+            conectar.return_value.__enter__.return_value = conexao
+            pagina = self.client.get("/admin/despesas?mes=2026-12").get_data(as_text=True)
+            self.assertIn("Despesas do imóvel", pagina)
+            self.assertIn("Parafusos e materiais", pagina)
+            rota = "/admin/despesas/imovel/agua"
+            self.assertIn(rota, pagina)
+            resposta = self.client.post(rota, data={"mes": "2026-12", "valor": "92,50"})
+            self.assertEqual(resposta.status_code, 303)
+            self.assertTrue(resposta.location.endswith("imovel=1#titulo-imovel"))
+            argumentos = conexao.execute.call_args.args[1]
+            self.assertEqual(argumentos[-1], "imovel-agua")
+            self.assertEqual(argumentos[1].obj["valor"], "92.50")
+
+    def test_carne_repete_previsto_sem_repetir_pagamento_ou_desconto(self):
+        from datetime import date
+
+        conexao = MagicMock()
+        conexao.execute.return_value.fetchall.return_value = [
+            ("carne", "Carnê", "avulsa", None, False, date(2026, 12, 1),
+             dict(nome="Carnê", descricao="", fixa=True, valor="150.00",
+                  valor_pago="130.00", desconto="20.00"), "imovel-carne"),
+        ]
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "connect") as conectar:
+            conectar.return_value.__enter__.return_value = conexao
+            anterior = self.client.get("/admin/despesas?mes=2026-11").get_data(as_text=True)
+            seguinte = self.client.get("/admin/despesas?mes=2027-01").get_data(as_text=True)
+        self.assertNotIn("R$ 150,00", anterior)
+        self.assertIn("Vence dia 10", seguinte)
+        self.assertIn("R$ 150,00", seguinte)
+        self.assertNotIn("130,00", seguinte)
+        self.assertNotIn("20,00", seguinte)
 
     def test_usa_diretorio_temporario_na_vercel(self):
         caminho = modulo.caminho_dados({"VERCEL": "1"})

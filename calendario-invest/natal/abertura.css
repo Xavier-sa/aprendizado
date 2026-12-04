@@ -1,0 +1,162 @@
+.abertura-natal,
+.abertura-natal * {
+  box-sizing: border-box;
+}
+
+.abertura-natal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: #222;
+  font-family: "Courier New", monospace;
+  opacity: 1;
+  transition: opacity 450ms ease-out, visibility 450ms ease-out;
+}
+
+.abertura-natal-ativa {
+  overflow: hidden;
+}
+
+.abertura-natal[hidden] {
+  display: none;
+}
+
+.abertura-natal--encerrando {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.abertura-natal__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.abertura-natal__carregamento,
+.abertura-natal__mensagem {
+  position: relative;
+  z-index: 1;
+  width: min(82vw, 440px);
+  text-align: center;
+}
+
+.abertura-natal__carregamento {
+  transition: opacity 350ms ease-out, transform 350ms ease-out;
+}
+
+.abertura-natal--arvore .abertura-natal__carregamento {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+
+.abertura-natal__rotulo {
+  margin: 0 0 18px;
+  color: #ffca78;
+  font-size: clamp(0.7rem, 2.5vw, 0.82rem);
+  letter-spacing: 0.2em;
+}
+
+.abertura-natal__mes {
+  min-height: 1.2em;
+  margin: 0 0 22px;
+  color: #ffca78;
+  font-size: clamp(1.65rem, 8vw, 2.65rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 18px rgb(255 179 77 / 65%);
+}
+
+.abertura-natal__progresso {
+  height: 4px;
+  overflow: hidden;
+  background: rgb(255 179 77 / 15%);
+  box-shadow: 0 0 0 1px rgb(255 179 77 / 18%);
+}
+
+.abertura-natal__progresso span {
+  display: block;
+  width: 8.333%;
+  height: 100%;
+  background: linear-gradient(90deg, #ffb34d, #ffca78);
+  box-shadow: 0 0 15px #ffb34d;
+  transition: width 180ms ease-out;
+}
+
+.abertura-natal__contador {
+  margin: 12px 0 0;
+  color: #ffca78;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+}
+
+.abertura-natal__mensagem {
+  position: absolute;
+  top: calc(50% + min(31vh, 265px));
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 500ms ease-out, transform 500ms ease-out;
+}
+
+.abertura-natal--arvore .abertura-natal__mensagem {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.abertura-natal__mensagem p {
+  margin: 0 0 6px;
+  color: #ffca78;
+  font-size: clamp(1.2rem, 5vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-shadow: 0 0 18px #ffb34d;
+}
+
+.abertura-natal__mensagem span {
+  display: block;
+  color: #fff;
+  font-size: clamp(0.66rem, 2.5vw, 0.82rem);
+}
+
+.abertura-natal__pular {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #60432c;
+  border-radius: 4px;
+  color: #ffca78;
+  background: #27170c;
+  font: 700 0.72rem "Courier New", monospace;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.abertura-natal__pular:hover,
+.abertura-natal__pular:focus-visible {
+  border-color: #ffb34d;
+  color: #fff;
+  outline: none;
+}
+
+.abertura-natal__pular:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abertura-natal,
+  .abertura-natal__carregamento,
+  .abertura-natal__mensagem,
+  .abertura-natal__progresso span {
+    transition-duration: 1ms;
+  }
+}

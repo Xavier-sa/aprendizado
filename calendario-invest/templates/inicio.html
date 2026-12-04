@@ -6,6 +6,7 @@
   <title>Calendário Invest</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% if natal_ano %}<link rel="stylesheet" href="{{ url_for('recurso_natal', arquivo='abertura.css') }}">{% endif %}
 </head>
 <body>
   <main class="app-shell inicio">
@@ -70,5 +71,9 @@
   </dialog>
   <script src="{{ url_for('static', filename='tutorial.js') }}" defer></script>
   {% include 'rodape.html' %}
+  {% if natal_ano %}
+  {% include 'componentes/abertura_natal.html' %}
+  <script src="{{ url_for('recurso_natal', arquivo='abertura.js') }}" defer></script>
+  {% endif %}
 </body>
 </html>

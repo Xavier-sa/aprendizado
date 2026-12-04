@@ -94,6 +94,12 @@ Acesse `http://127.0.0.1:5000` no navegador. Encerre o servidor com
 
 ## Como usar
 
+Em dezembro, administradores podem ligar ou desligar a abertura de Natal em
+**Usuários → Abertura de Natal**. Ela aparece na página inicial, uma vez por
+sessão do navegador. Começa desativada e a configuração é compartilhada entre
+instâncias pelo PostgreSQL. A abertura e seus recursos são liberados em dezembro
+pelo horário de São Paulo.
+
 Na página inicial, selecione **Experimentar sem conta**. Edite a meta de
 exemplo e toque nos valores para simular depósitos. A simulação fica na
 aba atual. Entre ou crie uma conta quando quiser salvar a meta ou usar
@@ -103,6 +109,18 @@ Na conta administradora, abra **Despesas** para acessar o caderno mensal.
 Use as setas para trocar de mês, busque pelo nome e abra uma linha para editar
 ou registrar o total pago no mês. Veja a evolução e as capturas em
 [Caderno de despesas](docs/CADERNO-DESPESAS.md).
+
+Em **Despesas fixas de veículos**, abra **Carro** ou **Moto** para registrar
+IPVA, licenciamento, pneus, óleo, peças, remendo e outros gastos. As categorias
+aparecem todos os meses. Os valores e pagamentos ficam no mês em que foram
+lançados e entram no resumo do caderno.
+
+Em **Despesas do imóvel**, as contas e os gastos de manutenção seguem
+o mesmo registro mensal. Use **Outros** e a observação para gastos que
+não se encaixam nas categorias disponíveis.
+O **Carnê mensal da casa** vence no dia 10. A partir do primeiro lançamento,
+o valor previsto é reaproveitado nos meses seguintes. Pagamentos e descontos
+ficam no mês em que foram registrados.
 
 A **Árvore Financeira** acompanha a meta ativa. Abra o modal pelo botão ao lado
 de **Nova meta**. Cada posição de depósito

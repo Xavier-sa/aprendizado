@@ -37,6 +37,12 @@
 .caderno-totais dl { display:flex; flex-wrap:wrap; gap:12px 28px; }
 .caderno-lista { margin-top:28px; }
 .caderno-lista h2 { margin-bottom:12px; }
+.caderno-veiculos { margin:16px 0; }
+.caderno-veiculos h3 { margin:0 0 6px; }
+.caderno-veiculos .form-help { margin:0 0 10px; }
+.caderno-veiculo { margin-bottom:8px; border:1px solid var(--border); border-radius:12px; background:var(--panel); }
+.caderno-veiculo > summary { padding:12px 14px; font-weight:700; }
+.caderno-veiculo > .caderno-itens { margin:0 8px 8px; }
 .caderno-nova > summary { color:var(--accent); font-weight:700; padding:10px 0; }
 .caderno-filtros { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:12px; margin:12px 0; }
 .caderno-itens { background:var(--panel); border:1px solid var(--border); border-radius:12px; }
@@ -56,6 +62,7 @@
 .caderno-item > summary:hover,.caderno-item[open] > summary { background:var(--panel-2); }
 .caderno-marca { grid-area:marca; text-align:center; font-size:1.2rem; }
 .caderno-nome { grid-area:nome; font-weight:650; overflow-wrap:anywhere; }
+.caderno-vencimento { display:block; color:var(--muted); font-weight:400; }
 .caderno-valor { grid-area:valor; text-align:right; font-variant-numeric:tabular-nums; }
 .caderno-situacao { grid-area:situacao; font-size:.85rem; }
 .caderno-chevron { grid-area:seta; text-align:center; transition:transform .15s ease; }

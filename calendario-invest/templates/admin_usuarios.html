@@ -15,6 +15,20 @@
       <div class="admin-links"><a class="secondary button-link" href="{{ url_for('despesas_administrador') }}">Despesas</a><a class="secondary button-link" href="{{ url_for('index') }}">Voltar ao calendário</a></div>
     </header>
     {% if erro %}<p class="auth-error" role="alert">{{ erro }}</p>{% endif %}
+    <section class="support-card" aria-labelledby="titulo-natal">
+      <h2 id="titulo-natal">Abertura de Natal</h2>
+      {% if temporada_natal %}
+      <p>Status na página inicial: <strong>{{ 'Ativa' if natal_ativo else 'Desativada' }}</strong>.</p>
+      <form class="natal-config" action="{{ url_for('configurar_natal') }}" method="post">
+        <input type="hidden" name="csrf" value="{{ session['natal_csrf'] }}">
+        <button class="{{ 'secondary' if natal_ativo else 'primary' }}" name="ativo" value="{{ '0' if natal_ativo else '1' }}">
+          {{ 'Desativar abertura' if natal_ativo else 'Ativar abertura' }}
+        </button>
+      </form>
+      {% else %}
+      <p>Disponível apenas em dezembro, no horário de Brasília.</p>
+      {% endif %}
+    </section>
     <div class="users-list">
       {% for item in usuarios %}
       <article class="user-card">

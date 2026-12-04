@@ -1,7 +1,7 @@
 const busca = document.querySelector('#busca-despesa');
 const filtro = document.querySelector('#filtro-despesa');
 const resultado = document.querySelector('#caderno-resultado');
-const despesas = [...document.querySelectorAll('.caderno-item')];
+const despesas = [...document.querySelectorAll('.caderno-itens-gerais .caderno-item')];
 const normalizar = (texto) => texto.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
 
 function filtrarDespesas() {

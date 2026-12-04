@@ -1,6 +1,7 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import wraps
+from hmac import compare_digest
 import json
 import math
 import os
@@ -9,9 +10,10 @@ from threading import Lock
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, send_from_directory, session, url_for
-from psycopg import connect
+from psycopg import Error as ErroPostgres, connect
 from psycopg.types.json import Jsonb
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -126,6 +128,14 @@ def preparar_banco(conexao):
             pago BOOLEAN NOT NULL DEFAULT FALSE,
             atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             UNIQUE (usuario_id, chave)
+        )
+    """)
+
+
+    conexao.execute("""
+        CREATE TABLE IF NOT EXISTS calendario_abertura_natal (
+            id SMALLINT PRIMARY KEY CHECK (id = 1),
+            ativa BOOLEAN NOT NULL
         )
     """)
 
@@ -409,8 +419,43 @@ def administrar_usuarios():
             SELECT id, nome, email, papel, ativo, criado_em
             FROM usuarios ORDER BY criado_em
         """).fetchall()
+        temporada_natal = ano_da_temporada_natal()
+        natal_ativo = natal_habilitado(conexao) if temporada_natal else False
+    if temporada_natal and "natal_csrf" not in session:
+        session["natal_csrf"] = uuid4().hex
     return render_template("admin_usuarios.html", usuarios=usuarios,
-                           usuario_id=session["usuario_id"], erro=request.args.get("erro"))
+                           usuario_id=session["usuario_id"], erro=request.args.get("erro"),
+                           temporada_natal=temporada_natal, natal_ativo=natal_ativo)
+
+
+def ano_da_temporada_natal():
+    agora = datetime.now(ZoneInfo("America/Sao_Paulo"))
+    return agora.year if agora.month == 12 else None
+
+
+def natal_habilitado(conexao):
+    linha = conexao.execute("SELECT ativa FROM calendario_abertura_natal WHERE id = 1").fetchone()
+    return bool(linha and linha[0])
+
+
+@app.post("/admin/natal")
+@login_obrigatorio
+@admin_obrigatorio
+def configurar_natal():
+    if not ano_da_temporada_natal():
+        abort(404)
+    esperado = session.get("natal_csrf")
+    recebido = request.form.get("csrf", "")
+    ativo = request.form.get("ativo")
+    if not esperado or not recebido.isascii() or not compare_digest(esperado, recebido) or ativo not in {"0", "1"}:
+        abort(400)
+    with connect(DATABASE_URL, connect_timeout=10) as conexao:
+        garantir_banco_preparado(conexao)
+        conexao.execute("""
+            INSERT INTO calendario_abertura_natal (id, ativa) VALUES (1, %s)
+            ON CONFLICT (id) DO UPDATE SET ativa = EXCLUDED.ativa
+        """, (ativo == "1",))
+    return redirect(url_for("administrar_usuarios"), code=303)
 
 
 @app.get("/admin/despesas")
@@ -435,7 +480,15 @@ def despesas_administrador():
             ORDER BY d.nome
         """, (mes, mes, usuario_id)).fetchall()
     despesas = []
+    itens_categorias = {}
     for id_, nome, tipo, valor, pago, mes_registro, dados, chave in linhas:
+        if chave.startswith(("veiculo-", "imovel-")):
+            if dados is not None:
+                if mes_registro == mes:
+                    itens_categorias[chave] = dados
+                elif chave == "imovel-carne" and mes_registro and mes_registro < mes:
+                    itens_categorias[chave] = {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor")}
+            continue
         if dados is None:
             if chave.startswith("caderno-"):
                 continue
@@ -448,17 +501,47 @@ def despesas_administrador():
             dados = {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor")}
         despesas.append(dict(dados, id=id_, situacao=situacao_despesa(dados),
                              valor_exibido=moeda_despesa(Decimal(dados["valor"])) if dados["valor"] else "Valor a informar"))
+    grupos = {}
+    for grupo in (*VEICULOS_DESPESAS, "imovel"):
+        itens = []
+        categorias = CATEGORIAS_IMOVEL if grupo == "imovel" else CATEGORIAS_VEICULARES
+        for categoria, nome in categorias.items():
+            dados = itens_categorias.get(chave_categoria_despesa(grupo, categoria), {"valor": ""})
+            itens.append(dict(dados, nome=nome, grupo=grupo, categoria=categoria,
+                              dia_vencimento=10 if (grupo, categoria) == ("imovel", "carne") else None,
+                              situacao=situacao_despesa(dados),
+                              valor_exibido=moeda_despesa(Decimal(dados["valor"])) if dados["valor"] else "Valor a informar"))
+        grupos[grupo] = itens
+    veiculos = {titulo: grupos[grupo] for grupo, titulo in VEICULOS_DESPESAS.items()}
+    despesas_registradas = despesas + list(itens_categorias.values())
     anterior = (mes - timedelta(days=1)).replace(day=1) if mes != date.min else None
     seguinte = (mes + timedelta(days=32)).replace(day=1) if mes < date(9999, 12, 1) else None
     meses = ("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto",
              "Setembro", "Outubro", "Novembro", "Dezembro")
-    return render_template("admin_despesas.html", despesas=despesas,
+    return render_template("admin_despesas.html", despesas=despesas, veiculos=veiculos, imovel=grupos["imovel"],
                            titulo_mes=f"{meses[mes.month - 1]} de {mes.year}",
                            anterior=anterior.isoformat()[:7] if anterior else None,
                            seguinte=seguinte.isoformat()[:7] if seguinte else None,
-                           resumo=resumo_despesas(despesas),
+                           resumo=resumo_despesas(despesas_registradas),
                            mes=mes, campos_valor=CAMPOS_VALOR, erro=request.args.get("erro"))
 
+
+VEICULOS_DESPESAS = {"carro": "Carro", "moto": "Moto"}
+CATEGORIAS_VEICULARES = {
+    "ipva": "IPVA", "licenciamento": "Licenciamento", "pneus": "Pneus",
+    "oleo": "Óleo", "pecas": "Peças", "remendo": "Remendo", "outros": "Outros",
+}
+CATEGORIAS_IMOVEL = {
+    "agua": "Água", "luz": "Luz", "internet": "Internet", "gas": "Gás",
+    "carne": "Carnê mensal da casa",
+    "iptu": "IPTU", "condominio": "Condomínio", "manutencao": "Manutenção",
+    "poda": "Poda de grama", "materiais": "Parafusos e materiais", "outros": "Outros",
+}
+
+
+def chave_categoria_despesa(grupo, categoria):
+    prefixo = "imovel" if grupo == "imovel" else f"veiculo-{grupo}"
+    return f"{prefixo}-{categoria}"
 
 CAMPOS_VALOR = (
     ("valor", "Valor previsto"), ("valor_pago", "Valor pago"),
@@ -533,9 +616,11 @@ def ler_valor_despesa(texto):
 
 @app.post("/admin/despesas/nova", defaults={"despesa_id": None})
 @app.post("/admin/despesas/<despesa_id>/editar")
+@app.post("/admin/despesas/veiculos/<veiculo>/<categoria>", defaults={"despesa_id": None})
+@app.post("/admin/despesas/imovel/<categoria>", defaults={"despesa_id": None, "veiculo": "imovel"})
 @login_obrigatorio
 @admin_obrigatorio
-def editar_despesa_administrador(despesa_id):
+def editar_despesa_administrador(despesa_id, veiculo=None, categoria=None):
     mes = mes_despesas(request.form.get("mes"))
     destino = dict(mes=mes.strftime("%Y-%m"))
     try:
@@ -545,16 +630,41 @@ def editar_despesa_administrador(despesa_id):
         return redirect(url_for("despesas_administrador", **destino, erro="Despesa não encontrada."))
     dados = {campo: request.form.get(campo, "").strip()
              for campo in ("nome", "descricao", "banco_pagamento", "banco_sobra")}
+    if veiculo is not None:
+        categorias = CATEGORIAS_IMOVEL if veiculo == "imovel" else CATEGORIAS_VEICULARES
+        if veiculo not in (*VEICULOS_DESPESAS, "imovel") or categoria not in categorias:
+            abort(404)
+        dados["nome"] = categorias[categoria]
     if not dados["nome"] or any(len(dados[campo]) > limite for campo, limite in
                                (("nome", 100), ("descricao", 500), ("banco_pagamento", 100), ("banco_sobra", 100))):
         return redirect(url_for("despesas_administrador", **destino, erro="Confira o nome e o tamanho dos textos."))
-    dados["fixa"] = request.form.get("recorrencia") == "fixa"
+    dados["fixa"] = (veiculo, categoria) == ("imovel", "carne") or (
+        veiculo is None and request.form.get("recorrencia") == "fixa"
+    )
     try:
         dados.update({campo: ler_valor_despesa(request.form.get(campo, "")) for campo, _ in CAMPOS_VALOR})
     except (ValueError, InvalidOperation):
         return redirect(url_for("despesas_administrador", **destino, erro="Informe valores válidos com até duas casas decimais."))
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
         preparar_despesas_mensais(conexao)
+        if veiculo is not None:
+            chave = chave_categoria_despesa(veiculo, categoria)
+            conexao.execute("""
+                INSERT INTO despesas_admin (id, usuario_id, chave, nome, tipo)
+                VALUES (%s, %s, %s, %s, 'avulsa')
+                ON CONFLICT (usuario_id, chave) DO NOTHING
+            """, (despesa_id, session["usuario_id"], chave, dados["nome"]))
+            resultado = conexao.execute("""
+                INSERT INTO despesas_admin_mes (despesa_id, mes, dados)
+                SELECT id, %s, %s FROM despesas_admin
+                WHERE usuario_id = %s AND chave = %s
+                ON CONFLICT (despesa_id, mes) DO UPDATE SET dados = EXCLUDED.dados
+            """, (mes, Jsonb(dados), session["usuario_id"], chave))
+            if resultado.rowcount != 1:
+                abort(404)
+            if veiculo == "imovel":
+                return redirect(url_for("despesas_administrador", **destino, imovel=1, _anchor="titulo-imovel"), code=303)
+            return redirect(url_for("despesas_administrador", **destino, veiculo=veiculo, _anchor="titulo-veiculos"), code=303)
         if not editar:
             conexao.execute("""
                 INSERT INTO despesas_admin (id, usuario_id, chave, nome, tipo)
@@ -564,6 +674,8 @@ def editar_despesa_administrador(despesa_id):
             INSERT INTO despesas_admin_mes (despesa_id, mes, dados)
             SELECT id, %s, %s FROM despesas_admin
             WHERE id = %s AND usuario_id = %s
+              AND left(chave, 8) <> 'veiculo-'
+              AND left(chave, 7) <> 'imovel-'
             ON CONFLICT (despesa_id, mes) DO UPDATE SET dados = EXCLUDED.dados
         """, (mes, Jsonb(dados), despesa_id, session["usuario_id"]))
         if resultado.rowcount != 1:
@@ -641,7 +753,30 @@ def captura_tutorial(arquivo):
 
 @app.get("/")
 def inicio():
-    return render_template("inicio.html", tutorial=TUTORIAL)
+    natal_ano = ano_da_temporada_natal()
+    if natal_ano and DATABASE_URL:
+        try:
+            with connect(DATABASE_URL, connect_timeout=3) as conexao:
+                garantir_banco_preparado(conexao)
+                if not natal_habilitado(conexao):
+                    natal_ano = None
+        except ErroPostgres:
+            app.logger.warning("A abertura de Natal está temporariamente indisponível.")
+            natal_ano = None
+    else:
+        natal_ano = None
+    resposta = app.make_response(render_template("inicio.html", tutorial=TUTORIAL, natal_ano=natal_ano))
+    resposta.headers["Cache-Control"] = "private, no-store"
+    return resposta
+
+
+@app.get("/natal/<arquivo>")
+def recurso_natal(arquivo):
+    if not ano_da_temporada_natal() or arquivo not in {"abertura.css", "abertura.js"}:
+        abort(404)
+    resposta = send_from_directory(Path(app.root_path) / "natal", arquivo)
+    resposta.headers["Cache-Control"] = "no-store"
+    return resposta
 
 
 @app.get("/termos")
