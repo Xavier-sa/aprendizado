@@ -17,4 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validar referências
-        run: python3 conhecimento/validar_fontes.py
+        run: |
+          if [ -f conhecimento/validar_fontes.py ]; then
+            python3 conhecimento/validar_fontes.py
+          elif [ -f conhecimento/README.md ] &&
+               [ "$(git ls-files -- conhecimento/)" = "conhecimento/README.md" ]; then
+            echo "A pasta conhecimento contém apenas o README de apresentação."
+          else
+            echo "::error::O material de estudo exige conhecimento/validar_fontes.py."
+            exit 1
+          fi
