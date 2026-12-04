@@ -104,6 +104,20 @@ class CalendarioInvestTestCase(unittest.TestCase):
         self.assertEqual(resposta.status_code, 302)
         self.assertTrue(resposta.headers["Location"].endswith("/painel"))
 
+    def test_prepara_esquema_apenas_uma_vez_por_instancia(self):
+        conexao = MagicMock()
+        estado_original = modulo._banco_preparado
+        try:
+            modulo._banco_preparado = False
+            modulo.garantir_banco_preparado(conexao)
+            quantidade = conexao.execute.call_count
+            modulo.garantir_banco_preparado(conexao)
+            self.assertGreater(quantidade, 0)
+            self.assertEqual(conexao.execute.call_count, quantidade)
+            conexao.commit.assert_called_once_with()
+        finally:
+            modulo._banco_preparado = estado_original
+
     def test_calcula_quantidade_arredondando_para_cima(self):
         self.assertEqual(modulo.calcular_quantidade(23436), 216)
         self.assertEqual(modulo.calcular_quantidade(23437), 217)

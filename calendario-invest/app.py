@@ -5,6 +5,7 @@ import json
 import math
 import os
 import re
+from threading import Lock
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import UUID, uuid4
@@ -37,6 +38,8 @@ def caminho_dados(ambiente=None):
 
 DATA_FILE = caminho_dados()
 DATABASE_URL = os.environ.get("DATABASE_URL")
+_banco_preparado = False
+_bloqueio_preparo_banco = Lock()
 META_PADRAO = 23450
 METODOS_VALIDOS = {"Pix", "Depósito bancário", "TED/Transferência", "Simulação"}
 
@@ -127,6 +130,19 @@ def preparar_banco(conexao):
     """)
 
 
+def garantir_banco_preparado(conexao):
+    """Executa o DDL somente uma vez por instância serverless."""
+    global _banco_preparado
+    if _banco_preparado:
+        return
+    with _bloqueio_preparo_banco:
+        if _banco_preparado:
+            return
+        preparar_banco(conexao)
+        conexao.commit()
+        _banco_preparado = True
+
+
 def dados_semente():
     if ARQUIVO_INICIAL.exists():
         try:
@@ -141,7 +157,7 @@ def carregar_dados_postgres():
     if not usuario_id:
         raise PermissionError("Autenticação necessária.")
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         linha = conexao.execute(
             "SELECT dados FROM calendario_estado_usuario WHERE usuario_id = %s",
             (usuario_id,),
@@ -161,7 +177,7 @@ def salvar_dados_postgres(dados):
     if not usuario_id:
         raise PermissionError("Autenticação necessária.")
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         conexao.execute("""
             INSERT INTO calendario_estado_usuario (usuario_id, dados, atualizado_em)
             VALUES (%s, %s, NOW())
@@ -266,9 +282,16 @@ def proteger_api():
         return jsonify({"erro": "Faça login para continuar."}), 401
 
 
+@app.after_request
+def impedir_cache_da_api(resposta):
+    if request.path.startswith("/api/"):
+        resposta.headers["Cache-Control"] = "private, no-store"
+    return resposta
+
+
 def buscar_usuario_por_email(email):
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         return conexao.execute(
             "SELECT id, nome, email, senha_hash, ativo, papel FROM usuarios WHERE email = %s",
             (email,),
@@ -277,7 +300,7 @@ def buscar_usuario_por_email(email):
 
 def buscar_usuario_por_id(usuario_id):
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         return conexao.execute(
             "SELECT id, nome, email, papel, ativo FROM usuarios WHERE id = %s",
             (usuario_id,),
@@ -287,7 +310,7 @@ def buscar_usuario_por_id(usuario_id):
 def cadastrar_usuario(nome, email, senha):
     usuario_id = str(uuid4())
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         if conexao.execute("SELECT 1 FROM usuarios WHERE email = %s", (email,)).fetchone():
             return None
         dados = dados_iniciais()
@@ -381,7 +404,7 @@ def sair():
 @admin_obrigatorio
 def administrar_usuarios():
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         usuarios = conexao.execute("""
             SELECT id, nome, email, papel, ativo, criado_em
             FROM usuarios ORDER BY criado_em
@@ -486,7 +509,7 @@ def mes_despesas(texto):
 
 
 def preparar_despesas_mensais(conexao):
-    preparar_banco(conexao)
+    garantir_banco_preparado(conexao)
     conexao.execute("""
         CREATE TABLE IF NOT EXISTS despesas_admin_mes (
             despesa_id UUID NOT NULL REFERENCES despesas_admin(id) ON DELETE CASCADE,
@@ -560,7 +583,7 @@ def editar_usuario(usuario_id):
     if usuario_id == session["usuario_id"]:
         papel = "admin"
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         duplicado = conexao.execute(
             "SELECT 1 FROM usuarios WHERE email = %s AND id <> %s", (email, usuario_id)
         ).fetchone()
@@ -580,7 +603,7 @@ def alternar_usuario(usuario_id):
     if usuario_id == session["usuario_id"]:
         return redirect(url_for("administrar_usuarios", erro="Você não pode desativar sua própria conta."))
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         conexao.execute("UPDATE usuarios SET ativo = NOT ativo WHERE id = %s", (usuario_id,))
     return redirect(url_for("administrar_usuarios"))
 
@@ -592,7 +615,7 @@ def excluir_usuario(usuario_id):
     if usuario_id == session["usuario_id"]:
         return redirect(url_for("administrar_usuarios", erro="Você não pode excluir sua própria conta."))
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         conexao.execute("DELETE FROM usuarios WHERE id = %s", (usuario_id,))
     return redirect(url_for("administrar_usuarios"))
 
@@ -674,7 +697,7 @@ def importar_simulacao():
         return jsonify(erro="O banco de dados não está configurado."), 503
     usuario_id = session["usuario_id"]
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
-        preparar_banco(conexao)
+        garantir_banco_preparado(conexao)
         linha = conexao.execute("""
             SELECT dados FROM calendario_estado_usuario WHERE usuario_id = %s FOR UPDATE
         """, (usuario_id,)).fetchone()

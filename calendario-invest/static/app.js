@@ -11,6 +11,7 @@ const modoSimulacao = document.body.classList.contains('simulacao');
 const visitante = document.body.classList.contains('visitante');
 const chaveSimulacao = 'calendario-simulacao-v1';
 let simulacao;
+const requisicoesPendentes = new Set();
 
 function lerSimulacao() {
   try {
@@ -53,13 +54,31 @@ function abrirAcaoSimulacao(acao) {
 }
 
 async function api(url, opcoes = {}) {
-  const resposta = await fetch(url, {
-    ...opcoes,
-    headers: opcoes.body ? { 'Content-Type': 'application/json', ...opcoes.headers } : opcoes.headers
-  });
-  const dados = await resposta.json();
-  if (!resposta.ok) throw new Error(dados.erro || 'Não foi possível concluir a operação.');
-  return dados;
+  const metodo = opcoes.method || 'GET';
+  const chave = `${metodo} ${url}`;
+  if (requisicoesPendentes.has(chave)) throw new Error('Esta operação já está em andamento.');
+  const controlador = new AbortController();
+  const limite = setTimeout(() => controlador.abort(), 15000);
+  requisicoesPendentes.add(chave);
+  document.body.setAttribute('aria-busy', 'true');
+  try {
+    const resposta = await fetch(url, {
+      ...opcoes,
+      signal: controlador.signal,
+      cache: 'no-store',
+      headers: opcoes.body ? { 'Content-Type': 'application/json', ...opcoes.headers } : opcoes.headers
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) throw new Error(dados.erro || 'Não foi possível concluir a operação.');
+    return dados;
+  } catch (erro) {
+    if (erro.name === 'AbortError') throw new Error('O servidor demorou para responder. Tente novamente.');
+    throw erro;
+  } finally {
+    clearTimeout(limite);
+    requisicoesPendentes.delete(chave);
+    if (!requisicoesPendentes.size) document.body.removeAttribute('aria-busy');
+  }
 }
 
 function mostrarToast(mensagem, erro = false) {
