@@ -1,7 +1,7 @@
 {% macro dinheiro(campo, titulo, item) %}
   <label>{{ titulo }}<input name="{{ campo }}" inputmode="decimal" placeholder="0,00" value="{{ item.get(campo, '')|replace('.', ',') }}"></label>
 {% endmacro %}
-{% macro formulario(item, novo=false) %}
+{% macro formulario(item, novo=false, estudo=false) %}
   {% set destino = url_for('editar_despesa_administrador', veiculo=item.grupo, categoria=item.categoria) if item.grupo else url_for('editar_despesa_administrador', despesa_id=item.get('id')) %}
   <form class="caderno-form" method="post" action="{{ destino }}">
     <input type="hidden" name="mes" value="{{ mes.isoformat()[:7] }}">
@@ -18,6 +18,12 @@
         <label>Repetir todos os meses?<select name="recorrencia">
           <option value="fixa" {% if item.get('fixa') %}selected{% endif %}>Todo mês</option>
           <option value="esporadica" {% if not item.get('fixa') %}selected{% endif %}>Somente neste mês</option>
+        </select></label>
+        <label>Categoria de estudos<select name="categoria_estudo" {% if estudo %}required{% endif %}>
+          <option value="">{{ 'Selecione uma categoria' if estudo else 'Nenhuma' }}</option>
+          {% for chave, titulo in categorias_estudo.items() %}
+          <option value="{{ chave }}" {% if item.get('categoria_estudo') == chave %}selected{% endif %}>{{ titulo }}</option>
+          {% endfor %}
         </select></label>
         {% endif %}
         <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2">{{ item.get('descricao', '') }}</textarea></label>
@@ -51,7 +57,7 @@
   <details class="caderno-item" data-situacao="{{ item.situacao }}">
     <summary>
       <span class="caderno-marca {{ item.situacao }}" aria-hidden="true">{{ '✓' if item.situacao == 'paga' else '•' if item.situacao == 'parcial' else '!' if item.situacao == 'atrasada' else '○' }}</span>
-      <span class="caderno-nome">{{ item.nome }}{% if item.dia_vencimento %}<small class="caderno-vencimento">Vence dia {{ item.dia_vencimento }}</small>{% endif %}</span>
+      <span class="caderno-nome">{{ item.nome }}{% if item.dia_vencimento %}<small class="caderno-vencimento">Vence dia {{ item.dia_vencimento }}</small>{% elif item.categoria_estudo %}<small class="caderno-vencimento">{{ categorias_estudo[item.categoria_estudo] }}</small>{% endif %}</span>
       <span class="caderno-valor">{{ item.valor_exibido }}</span>
       {% if item.situacao != 'sem-valor' %}<span class="caderno-situacao {{ item.situacao }}">{{ situacoes[item.situacao] }}</span>{% endif %}
       <span class="caderno-chevron" aria-hidden="true">⌄</span>
@@ -128,6 +134,21 @@
           <summary>Contas e manutenção da casa</summary>
           <div class="caderno-itens">
             {% for item in imovel %}{{ linha_despesa(item, situacoes) }}{% endfor %}
+          </div>
+        </details>
+      </section>
+      <section class="caderno-veiculos" aria-labelledby="titulo-estudos">
+        <h3 id="titulo-estudos">Estudos</h3>
+        <details class="caderno-veiculo" {% if estudos or request.args.get('estudos') == '1' %}open{% endif %}>
+          <summary>Gastos com estudos</summary>
+          <details class="caderno-nova caderno-nova-estudo">
+            <summary>+ Nova despesa de estudos</summary>
+            {{ formulario({}, true, true) }}
+          </details>
+          <div class="caderno-itens">
+            {% for item in estudos %}{{ linha_despesa(item, situacoes) }}{% else %}
+            <p>Nenhuma despesa de estudos neste mês.</p>
+            {% endfor %}
           </div>
         </details>
       </section>

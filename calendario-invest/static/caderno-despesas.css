@@ -43,6 +43,7 @@
 .caderno-veiculo { margin-bottom:8px; border:1px solid var(--border); border-radius:12px; background:var(--panel); }
 .caderno-veiculo > summary { padding:12px 14px; font-weight:700; }
 .caderno-veiculo > .caderno-itens { margin:0 8px 8px; }
+.caderno-nova-estudo > summary { padding-inline:14px; }
 .caderno-nova > summary { color:var(--accent); font-weight:700; padding:10px 0; }
 .caderno-filtros { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:12px; margin:12px 0; }
 .caderno-itens { background:var(--panel); border:1px solid var(--border); border-radius:12px; }

@@ -260,6 +260,21 @@ class CalendarioInvestTestCase(unittest.TestCase):
             self.assertEqual(argumentos[-1], "imovel-agua")
             self.assertEqual(argumentos[1].obj["valor"], "92.50")
 
+    def test_caderno_salva_categoria_de_estudos(self):
+        conexao = MagicMock()
+        conexao.execute.return_value.rowcount = 1
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "connect") as conectar:
+            conectar.return_value.__enter__.return_value = conexao
+            resposta = self.client.post("/admin/despesas/nova", data={
+                "mes": "2026-12", "nome": "Curso de exemplo", "categoria_estudo": "cursos",
+            })
+            self.assertEqual(resposta.status_code, 303)
+            self.assertTrue(resposta.location.endswith("estudos=1#titulo-estudos"))
+            dados = conexao.execute.call_args.args[1][1].obj
+            self.assertEqual(dados["categoria_estudo"], "cursos")
+            self.assertEqual(dados["valor"], "")
+
     def test_carne_repete_previsto_sem_repetir_pagamento_ou_desconto(self):
         from datetime import date
 

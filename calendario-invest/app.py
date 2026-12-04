@@ -498,7 +498,8 @@ def despesas_administrador():
         elif mes_registro != mes:
             if not dados["fixa"]:
                 continue
-            dados = {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor")}
+            dados = {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor", "categoria_estudo")
+                     if campo in dados}
         despesas.append(dict(dados, id=id_, situacao=situacao_despesa(dados),
                              valor_exibido=moeda_despesa(Decimal(dados["valor"])) if dados["valor"] else "Valor a informar"))
     grupos = {}
@@ -518,7 +519,10 @@ def despesas_administrador():
     seguinte = (mes + timedelta(days=32)).replace(day=1) if mes < date(9999, 12, 1) else None
     meses = ("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto",
              "Setembro", "Outubro", "Novembro", "Dezembro")
-    return render_template("admin_despesas.html", despesas=despesas, veiculos=veiculos, imovel=grupos["imovel"],
+    estudos = [item for item in despesas if item.get("categoria_estudo") in CATEGORIAS_ESTUDO]
+    gerais = [item for item in despesas if item.get("categoria_estudo") not in CATEGORIAS_ESTUDO]
+    return render_template("admin_despesas.html", despesas=gerais, veiculos=veiculos, imovel=grupos["imovel"],
+                           estudos=estudos, categorias_estudo=CATEGORIAS_ESTUDO,
                            titulo_mes=f"{meses[mes.month - 1]} de {mes.year}",
                            anterior=anterior.isoformat()[:7] if anterior else None,
                            seguinte=seguinte.isoformat()[:7] if seguinte else None,
@@ -536,6 +540,10 @@ CATEGORIAS_IMOVEL = {
     "carne": "Carnê mensal da casa",
     "iptu": "IPTU", "condominio": "Condomínio", "manutencao": "Manutenção",
     "poda": "Poda de grama", "materiais": "Parafusos e materiais", "outros": "Outros",
+}
+CATEGORIAS_ESTUDO = {
+    "ia": "IA e ferramentas", "faculdade": "Faculdade", "cursos": "Cursos",
+    "pos": "Pós-graduação", "materiais": "Livros e materiais", "outros": "Outros estudos",
 }
 
 
@@ -641,6 +649,11 @@ def editar_despesa_administrador(despesa_id, veiculo=None, categoria=None):
     dados["fixa"] = (veiculo, categoria) == ("imovel", "carne") or (
         veiculo is None and request.form.get("recorrencia") == "fixa"
     )
+    categoria_estudo = request.form.get("categoria_estudo", "") if veiculo is None else ""
+    if categoria_estudo:
+        if categoria_estudo not in CATEGORIAS_ESTUDO:
+            abort(400)
+        dados["categoria_estudo"] = categoria_estudo
     try:
         dados.update({campo: ler_valor_despesa(request.form.get(campo, "")) for campo, _ in CAMPOS_VALOR})
     except (ValueError, InvalidOperation):
@@ -680,6 +693,8 @@ def editar_despesa_administrador(despesa_id, veiculo=None, categoria=None):
         """, (mes, Jsonb(dados), despesa_id, session["usuario_id"]))
         if resultado.rowcount != 1:
             return redirect(url_for("despesas_administrador", **destino, erro="Despesa não encontrada."))
+    if categoria_estudo:
+        return redirect(url_for("despesas_administrador", **destino, estudos=1, _anchor="titulo-estudos"), code=303)
     return redirect(url_for("despesas_administrador", **destino))
 
 
