@@ -5,7 +5,7 @@ comentadas. A versão atual reúne Português e Informática.
 
 ## Endereço de referência
 
-[wasxtech.com.br](https://wasxtech.com.br) é o endereço provisório do projeto.
+Acesse o projeto em [estudo.wasxtech.com.br](https://estudo.wasxtech.com.br).
 
 ## Telas do projeto
 
