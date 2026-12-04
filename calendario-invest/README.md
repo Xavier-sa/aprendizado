@@ -129,7 +129,14 @@ ampliada com instruções e navegação. Selecione **Entrar** para acessar sua c
    **Salvar depósito**.
 
 Os cartões concluídos ficam em cinza e exibem um pequeno **X**. Selecione
-novamente o cartão para editar ou remover o depósito.
+novamente o cartão para editar o depósito. Para voltar a deixá-lo pendente,
+desative **Registrar como concluído** e selecione **Marcar como pendente**.
+Nas alterações de depósitos, metas e bancos, o painel recarrega e mostra uma
+confirmação após o servidor salvar a ação.
+
+Os modais de depósitos, metas, bancos e simulação ficam em
+`templates/componentes/`. Nas ações de cada modal, use `primary` para a
+ação principal, `secondary` para ações de apoio e `danger` para exclusão.
 
 Para uma meta de R$ 23.450,00, a aplicação cria 217 posições. A soma de
 1 até 216 é R$ 23.436,00, portanto a posição 217 é necessária para que

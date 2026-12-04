@@ -1,0 +1,15 @@
+{% from 'componentes/modal.html' import fechar_modal %}
+<dialog id="depositModal" aria-labelledby="modalTitle">
+  <form id="depositForm">
+    <div class="modal-header"><div><p class="eyebrow">Depósito</p><h2 id="modalTitle">Número 1</h2></div>{{ fechar_modal() }}</div>
+    <label class="deposit-toggle"><input id="depositStatus" type="checkbox" role="switch" aria-describedby="depositStatusHelp" checked> Registrar como concluído</label>
+    <fieldset id="depositFields">
+    <label>Valor<input id="valor" name="valor" type="number" min="0.01" step="0.01" required></label>
+    <label>Banco de destino<select id="banco" name="banco_id" required></select></label>
+    <label>Método<select id="metodo" name="metodo" required><option>Pix</option><option>Depósito bancário</option><option>TED/Transferência</option><option>Simulação</option></select></label>
+    <label>Data<input id="data" name="data" type="date" required></label>
+    </fieldset>
+    <p id="depositStatusHelp" class="form-help" hidden>Ao salvar, o registro será removido e o depósito voltará a ficar pendente.</p>
+    <div class="modal-actions"><button class="primary" type="submit">Salvar depósito</button></div>
+  </form>
+</dialog>

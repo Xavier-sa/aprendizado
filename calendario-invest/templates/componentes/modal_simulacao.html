@@ -1,0 +1,14 @@
+{% from 'componentes/modal.html' import fechar_modal %}
+<dialog id="simulationDialog" aria-labelledby="simulationTitle">
+  <div class="modal-content">
+    <div class="modal-header"><h2 id="simulationTitle"></h2>{{ fechar_modal() }}</div>
+    <p id="simulationMessage"></p>
+    <p id="simulationError" role="alert"></p>
+    <div class="modal-actions">
+      <a class="primary button-link" id="simulationSignup" hidden>Criar conta gratuita</a>
+      <button class="primary" type="button" id="simulationConfirm" hidden>Confirmar</button>
+      <a class="secondary button-link" id="simulationLogin" hidden>Já tenho uma conta</a>
+      <button class="secondary" type="button" data-close>Continuar simulando</button>
+    </div>
+  </div>
+</dialog>

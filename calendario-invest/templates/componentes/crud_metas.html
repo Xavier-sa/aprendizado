@@ -1,0 +1,10 @@
+{% from 'componentes/modal.html' import fechar_modal %}
+<dialog id="goalModal" aria-labelledby="goalModalTitle">
+  <form id="goalForm">
+    <div class="modal-header"><div><p class="eyebrow" id="goalEyebrow">Nova meta</p><h2 id="goalModalTitle">Crie um objetivo</h2></div>{{ fechar_modal() }}</div>
+    <label>Nome da meta<input id="goalName" name="nome" maxlength="60" placeholder="Ex.: Reserva de emergência" required></label>
+    <label>Valor da meta<input id="goalValue" name="valor" type="number" min="0.01" step="0.01" {% if simulacao %}max="1000000"{% endif %} required></label>
+    <p class="calculation-preview" id="calculationPreview"></p>
+    <div class="modal-actions split"><button class="danger" id="removeGoal" type="button">Excluir meta</button><button class="primary" type="submit">{{ 'Atualizar simulação' if simulacao else 'Salvar meta' }}</button></div>
+  </form>
+</dialog>

@@ -68,7 +68,10 @@ node --check static/app.js
   Para mudanças visuais, capture a tela atualizada. Para mudanças internas,
   capture a verificação relevante, como a saída dos testes ou do CI.
   Use dados fictícios e exclua credenciais, códigos de pagamento reais e
-  dados pessoais do enquadramento. Indique o caminho da captura na entrega.
+  dados pessoais do enquadramento. Guarde as capturas finais em
+  `docs/IMAGENS/validacoes/AAAA-MM-DD-descricao/`, com nomes que identifiquem
+  a tela e, quando relevante, a largura e o tema. Use uma pasta distinta
+  para cada alteração e indique o caminho da captura na entrega.
 
 1. Execute os testes e as verificações de sintaxe.
 2. Confira `git diff --check`.

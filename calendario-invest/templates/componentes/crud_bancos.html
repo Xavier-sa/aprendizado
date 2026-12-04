@@ -1,0 +1,9 @@
+{% from 'componentes/modal.html' import fechar_modal %}
+<dialog id="banksModal" aria-labelledby="banksModalTitle">
+  <form id="bankForm">
+    <div class="modal-header"><div><p class="eyebrow">Organização</p><h2 id="banksModalTitle">Meus bancos</h2></div>{{ fechar_modal() }}</div>
+    <p class="form-help">Cadastre os bancos que você usa para organizar cada depósito.</p>
+    <div class="inline-form"><label>Nome do banco<input id="bankName" name="nome" maxlength="60" placeholder="Ex.: Nubank" required></label><button class="primary" type="submit">Adicionar</button></div>
+    <div class="bank-list" id="bankList"></div>
+  </form>
+</dialog>

@@ -35,8 +35,8 @@
     <section class="goal-switcher" aria-label="Suas metas">
       <div class="goal-tabs" id="goalTabs"></div>
       <div class="goal-actions">
-        <button class="new-goal" id="newGoal" type="button"{% if simulacao %} hidden{% endif %}><span>+</span> Nova meta</button>
-        {% if simulacao %}<button class="new-goal" id="saveSimulation" type="button">Salvar na minha conta</button>{% endif %}
+        <button class="new-goal primary" id="newGoal" type="button"{% if simulacao %} hidden{% endif %}><span aria-hidden="true">+</span> Nova meta</button>
+        {% if simulacao %}<button class="new-goal primary" id="saveSimulation" type="button">Salvar na minha conta</button>{% endif %}
         <button class="new-goal" id="openTree" type="button" aria-haspopup="dialog" disabled>Árvore Financeira</button>
       </div>
     </section>
@@ -69,55 +69,20 @@
   </main>
   {% if simulacao %}
   <p id="aviso-impressao-simulacao">Entre na sua conta para imprimir pelo Calendário Invest.</p>
-  <dialog id="simulationDialog" aria-labelledby="simulationTitle">
-    <div class="modal-header"><h2 id="simulationTitle"></h2><button class="icon-button close" type="button" data-close aria-label="Fechar">&times;</button></div>
-    <p id="simulationMessage"></p>
-    <div class="modal-actions" id="simulationAuth" hidden>
-      <a class="secondary button-link" id="simulationSignup">Criar conta gratuita</a>
-      <a class="secondary button-link" id="simulationLogin">Já tenho uma conta</a>
-    </div>
-    <div class="modal-actions">
-      <button class="secondary" type="button" data-close>Continuar simulando</button>
-      <button class="primary" type="button" id="simulationConfirm" hidden>Confirmar</button>
-    </div>
-    <p id="simulationError" role="alert"></p>
-  </dialog>
+  {% include 'componentes/modal_simulacao.html' %}
   {% endif %}
   {% include 'componentes/arvore_financeira.html' %}
 
-  <dialog id="depositModal">
-    <form id="depositForm">
-      <div class="modal-header"><div><p class="eyebrow">Depósito</p><h2 id="modalTitle">Número 1</h2></div><button class="icon-button close" type="button" data-close aria-label="Fechar">&times;</button></div>
-      <label>Valor<input id="valor" name="valor" type="number" min="0.01" step="0.01" required></label>
-      <label>Banco de destino<select id="banco" name="banco_id" required></select></label>
-      <label>Método<select id="metodo" name="metodo" required><option>Pix</option><option>Depósito bancário</option><option>TED/Transferência</option><option>Simulação</option></select></label>
-      <label>Data<input id="data" name="data" type="date" required></label>
-      <div class="modal-actions"><button class="danger" id="removeDeposit" type="button">Remover</button><button class="primary" type="submit">Salvar depósito</button></div>
-    </form>
-  </dialog>
+  {% include 'componentes/crud_depositos.html' %}
 
-  <dialog id="goalModal">
-    <form id="goalForm">
-      <div class="modal-header"><div><p class="eyebrow" id="goalEyebrow">Nova meta</p><h2 id="goalModalTitle">Crie um objetivo</h2></div><button class="icon-button close" type="button" data-close aria-label="Fechar">&times;</button></div>
-      <label>Nome da meta<input id="goalName" name="nome" maxlength="60" placeholder="Ex.: Reserva de emergência" required></label>
-      <label>Valor da meta<input id="goalValue" name="valor" type="number" min="0.01" step="0.01" {% if simulacao %}max="1000000"{% endif %} required></label>
-      <p class="calculation-preview" id="calculationPreview"></p>
-      <div class="modal-actions split"><button class="danger" id="removeGoal" type="button">Excluir meta</button><button class="primary" type="submit">{{ 'Atualizar simulação' if simulacao else 'Salvar meta' }}</button></div>
-    </form>
-  </dialog>
+  {% include 'componentes/crud_metas.html' %}
 
-  <dialog id="banksModal">
-    <form id="bankForm">
-      <div class="modal-header"><div><p class="eyebrow">Organização</p><h2>Meus bancos</h2></div><button class="icon-button close" type="button" data-close aria-label="Fechar">&times;</button></div>
-      <p class="form-help">Cadastre os bancos que você usa para organizar cada depósito.</p>
-      <div class="inline-form"><label>Nome do banco<input id="bankName" name="nome" maxlength="60" placeholder="Ex.: Nubank" required></label><button class="primary" type="submit">Adicionar</button></div>
-      <div class="bank-list" id="bankList"></div>
-    </form>
-  </dialog>
+  {% include 'componentes/crud_bancos.html' %}
 
+  {% include 'componentes/crud_acao.html' %}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="{{ url_for('static', filename='arvore-financeira.js') }}"></script>
-  <script src="/static/app.js"></script>
+  <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
   {% include 'rodape.html' %}
 </body>
 </html>

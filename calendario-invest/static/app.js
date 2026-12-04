@@ -1,3 +1,5 @@
+import { executarCrud, solicitarAcao, lerConfirmacao } from './crud.js';
+
 const estado = { meta: null, metas: [], bancos: [], numero: null, filtro: 'todos' };
 const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const grid = document.querySelector('#depositGrid');
@@ -45,7 +47,8 @@ function abrirAcaoSimulacao(acao) {
     ? (visitante ? 'Entre ou crie uma conta gratuita para imprimir seu calendário financeiro.' : 'Sua simulação está pronta para imprimir.')
     : (visitante ? 'Entre ou crie uma conta gratuita para salvar sua meta e continuar de onde parou.' : 'Salvar esta meta e os depósitos marcados como simulação na sua conta?');
   document.querySelector('#simulationError').textContent = '';
-  document.querySelector('#simulationAuth').hidden = !visitante;
+  document.querySelector('#simulationSignup').hidden = !visitante;
+  document.querySelector('#simulationLogin').hidden = !visitante;
   document.querySelector('#simulationSignup').href = '/cadastro' + suffix;
   document.querySelector('#simulationLogin').href = '/entrar' + suffix;
   confirmar.hidden = visitante;
@@ -217,27 +220,36 @@ function abrirDeposito(numero) {
   document.querySelector('#banco').value = item?.banco_id || '';
   document.querySelector('#metodo').value = item?.metodo || 'Pix';
   document.querySelector('#data').value = item?.data || dataLocal();
-  document.querySelector('#removeDeposit').hidden = !item;
+  depositModal.dataset.registrado = String(Boolean(item));
+  depositStatus.checked = true;
+  atualizarStatusDeposito();
   depositModal.showModal();
 }
 
-document.querySelector('#depositForm').addEventListener('submit', async (evento) => {
-  evento.preventDefault();
-  try {
-    const payload = Object.fromEntries(new FormData(evento.currentTarget));
-    aplicarDados(await api(`/api/metas/${estado.meta.id}/depositos/${estado.numero}`, { method: 'POST', body: JSON.stringify(payload) }));
-    depositModal.close();
-    mostrarToast('Depósito salvo com sucesso.');
-  } catch (erro) { mostrarToast(erro.message, true); }
-});
+const depositStatus = document.querySelector('#depositStatus');
+const depositForm = document.querySelector('#depositForm');
 
-document.querySelector('#removeDeposit').addEventListener('click', async () => {
-  if (!confirm('Remover este depósito?')) return;
-  try {
-    aplicarDados(await api(`/api/metas/${estado.meta.id}/depositos/${estado.numero}`, { method: 'DELETE' }));
-    depositModal.close();
-    mostrarToast('Depósito removido.');
-  } catch (erro) { mostrarToast(erro.message, true); }
+function atualizarStatusDeposito() {
+  const concluido = depositStatus.checked;
+  const registrado = depositModal.dataset.registrado === 'true';
+  document.querySelector('#depositFields').disabled = !concluido;
+  document.querySelector('#depositStatusHelp').hidden = concluido || !registrado;
+  const salvar = depositForm.querySelector('[type="submit"]');
+  salvar.disabled = !concluido && !registrado;
+  salvar.textContent = concluido ? 'Salvar depósito' : 'Marcar como pendente';
+}
+
+depositStatus.addEventListener('change', atualizarStatusDeposito);
+depositForm.addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  if (!depositStatus.checked && depositModal.dataset.registrado !== 'true') return;
+  const url = `/api/metas/${estado.meta.id}/depositos/${estado.numero}`;
+  const concluido = depositStatus.checked;
+  const opcoes = concluido
+    ? { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(depositForm))) }
+    : { method: 'DELETE' };
+  executarCrud(depositModal, () => api(url, opcoes),
+    concluido ? 'Depósito salvo com sucesso.' : 'Depósito marcado como pendente.');
 });
 
 function abrirMeta(nova) {
@@ -275,49 +287,36 @@ document.querySelector('#goalForm').addEventListener('submit', async (evento) =>
     return;
   }
   const criando = goalModal.dataset.mode === 'create';
-  try {
-    aplicarDados(await api(criando ? '/api/metas' : `/api/metas/${estado.meta.id}`, {
-      method: criando ? 'POST' : 'PUT', body: JSON.stringify(payload)
-    }));
-    goalModal.close();
-    mostrarToast(criando ? 'Nova meta criada.' : 'Meta atualizada.');
-  } catch (erro) { mostrarToast(erro.message, true); }
+  executarCrud(goalModal, () => api(criando ? '/api/metas' : `/api/metas/${estado.meta.id}`, {
+    method: criando ? 'POST' : 'PUT', body: JSON.stringify(payload)
+  }), criando ? 'Nova meta criada.' : 'Meta atualizada.');
 });
 
 document.querySelector('#removeGoal').addEventListener('click', async () => {
-  if (!confirm(`Excluir a meta "${estado.meta.nome}" e todos os seus depósitos?`)) return;
-  try {
-    aplicarDados(await api(`/api/metas/${estado.meta.id}`, { method: 'DELETE' }));
-    goalModal.close();
-    mostrarToast('Meta excluída.');
-  } catch (erro) { mostrarToast(erro.message, true); }
+  const { id, nome } = estado.meta;
+  if (await solicitarAcao(`Excluir a meta “${nome}” e todos os seus depósitos?`, 'Excluir meta')) {
+    executarCrud(goalModal, () => api(`/api/metas/${id}`, { method: 'DELETE' }), 'Meta excluída.');
+  }
 });
 
-document.querySelector('#bankForm').addEventListener('submit', async (evento) => {
+document.querySelector('#bankForm').addEventListener('submit', (evento) => {
   evento.preventDefault();
-  try {
-    aplicarDados(await api('/api/bancos', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(evento.currentTarget))) }));
-    evento.currentTarget.reset();
-    document.querySelector('#bankName').focus();
-    mostrarToast('Banco cadastrado.');
-  } catch (erro) { mostrarToast(erro.message, true); }
+  const body = JSON.stringify(Object.fromEntries(new FormData(evento.currentTarget)));
+  executarCrud(banksModal, () => api('/api/bancos', { method: 'POST', body }), 'Banco cadastrado.');
 });
 
 async function removerBanco(banco) {
-  if (!confirm(`Remover o banco "${banco.nome}"?`)) return;
-  try { aplicarDados(await api(`/api/bancos/${banco.id}`, { method: 'DELETE' })); mostrarToast('Banco removido.'); }
-  catch (erro) { mostrarToast(erro.message, true); }
+  if (await solicitarAcao(`Remover o banco “${banco.nome}”?`, 'Remover banco')) {
+    executarCrud(banksModal, () => api(`/api/bancos/${banco.id}`, { method: 'DELETE' }), 'Banco removido.');
+  }
 }
 
 async function renomearBanco(banco) {
-  const nome = prompt('Novo nome do banco:', banco.nome)?.trim();
+  const nome = await solicitarAcao('Renomear banco', 'Salvar nome', banco.nome);
   if (!nome || nome === banco.nome) return;
-  try {
-    aplicarDados(await api(`/api/bancos/${banco.id}`, {
-      method: 'PUT', body: JSON.stringify({ nome })
-    }));
-    mostrarToast('Banco renomeado.');
-  } catch (erro) { mostrarToast(erro.message, true); }
+  executarCrud(banksModal, () => api(`/api/bancos/${banco.id}`, {
+    method: 'PUT', body: JSON.stringify({ nome })
+  }), 'Banco renomeado.');
 }
 
 document.querySelector('#newGoal').addEventListener('click', () => abrirMeta(true));
@@ -329,7 +328,7 @@ document.querySelectorAll('[data-open-banks]').forEach((botao) => botao.addEvent
 document.querySelector('#goalValue').addEventListener('input', atualizarPreviaMeta);
 document.querySelectorAll('[data-close]').forEach((botao) => botao.addEventListener('click', () => botao.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach((dialogo) => dialogo.addEventListener('click', (evento) => {
-  if (evento.target === dialogo) dialogo.close();
+  if (evento.target === dialogo && dialogo.getAttribute('aria-busy') !== 'true') dialogo.close();
 }));
 document.querySelectorAll('.filter').forEach((botao) => botao.addEventListener('click', () => {
   estado.filtro = botao.dataset.filter;
@@ -371,6 +370,8 @@ if (modoSimulacao) {
   if (!visitante && ['salvar', 'imprimir'].includes(acao)) abrirAcaoSimulacao(acao);
 } else {
   api('/api/dados').then(aplicarDados).then(() => {
+    const confirmacao = lerConfirmacao();
+    if (confirmacao) mostrarToast(confirmacao);
     if (new URL(location.href).searchParams.get('simulacao') === 'salva') mostrarToast('Simulação salva na sua conta.');
   }).catch((erro) => mostrarToast(erro.message, true));
   imprimirMeta.addEventListener('click', () => window.print());
