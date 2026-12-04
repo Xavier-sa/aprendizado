@@ -26,3 +26,16 @@ pergunta, identifique primeiro a disciplina e siga as instruções do
    e eventual anulação.
 6. Execute `python validar_fontes.py` depois de alterar aulas ou referências.
 
+## Capturas da apresentação
+
+Ao alterar o menu, o índice de questões ou as aulas, compare a versão
+renderizada com as capturas da branch `docs/conhecimento-apresentacao`.
+Se uma tela documentada mudou visualmente ou surgiu uma nova tela essencial,
+atualize as capturas afetadas nessa branch no mesmo ciclo da mudança.
+
+Capture as telas reais do menu PHP. Salve as imagens em
+`docs/conhecimento/capturas/` na branch de apresentação, mantendo os nomes
+ao substituir imagens. Ao acrescentar ou trocar uma tela, ajuste as referências
+no `conhecimento/README.md` dessa branch e confira se as imagens abrem.
+Alterações internas sem efeito visual dispensam novas capturas.
+
