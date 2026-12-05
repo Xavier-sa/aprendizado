@@ -171,6 +171,10 @@
         <p>Nenhuma despesa neste mês.</p>
         {% endfor %}
       </div>
+      <div class="caderno-filtro-final" hidden>
+        <button class="caderno-pagas" type="button" id="mostrar-pagas" aria-pressed="false">✓ Pagas</button>
+        <p id="caderno-pagas-status" class="form-help" role="status"></p>
+      </div>
     </section>
     <dialog id="confirmar-pagamento" aria-labelledby="titulo-confirmar">
       <form method="dialog">

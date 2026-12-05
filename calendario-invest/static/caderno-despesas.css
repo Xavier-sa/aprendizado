@@ -44,6 +44,14 @@
 .caderno-veiculo > summary { padding:12px 14px; font-weight:700; }
 .caderno-veiculo > .caderno-itens { margin:0 8px 8px; }
 .caderno-nova-estudo > summary { padding-inline:14px; }
+.caderno-filtro-final { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:16px; }
+.caderno-filtro-final p { margin:0; }
+.caderno-pagas {
+  min-height:44px; padding:0 16px; border:1px solid #5b9c73; border-radius:var(--control-radius);
+  background:#eaf7ee; color:#145432; font-weight:700; cursor:pointer;
+}
+.caderno-pagas:hover { background:#d8f0e1; }
+.caderno-pagas[aria-pressed="true"] { background:#17613b; color:#fff; }
 .caderno-nova > summary { color:var(--accent); font-weight:700; padding:10px 0; }
 .caderno-filtros { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:12px; margin:12px 0; }
 .caderno-itens { background:var(--panel); border:1px solid var(--border); border-radius:12px; }

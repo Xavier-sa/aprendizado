@@ -492,6 +492,7 @@ def despesas_administrador():
         """, (mes, mes, usuario_id)).fetchall()
     despesas = []
     itens_categorias = {}
+    legados_imovel = {}
     for id_, nome, tipo, valor, pago, mes_registro, dados, chave in linhas:
         if chave.startswith(("veiculo-", "imovel-")):
             if dados is not None:
@@ -511,21 +512,36 @@ def despesas_administrador():
                 continue
             dados = {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor", "categoria_estudo")
                      if campo in dados}
-        despesas.append(dict(dados, id=id_, situacao=situacao_despesa(dados),
-                             valor_exibido=moeda_despesa(Decimal(dados["valor"])) if dados["valor"] else "Valor a informar"))
+        item = dict(dados, id=id_, situacao=situacao_despesa(dados),
+                    valor_exibido=moeda_despesa(Decimal(dados["valor"])) if dados["valor"] else "Valor a informar")
+        if chave in CHAVES_LEGADAS_IMOVEL.values():
+            legados_imovel[chave] = (item, mes_registro == mes)
+        else:
+            despesas.append(item)
+    extras_imovel = []
+    for categoria, chave in CHAVES_LEGADAS_IMOVEL.items():
+        if chave not in legados_imovel:
+            continue
+        item, tem_lancamento = legados_imovel[chave]
+        chave_atual = chave_categoria_despesa("imovel", categoria)
+        if chave_atual not in itens_categorias:
+            itens_categorias[chave_atual] = item
+        elif tem_lancamento:
+            extras_imovel.append(dict(item, nome=f"{item['nome']} (lançamento anterior)"))
     grupos = {}
     for grupo in (*VEICULOS_DESPESAS, "imovel"):
         itens = []
         categorias = CATEGORIAS_IMOVEL if grupo == "imovel" else CATEGORIAS_VEICULARES
         for categoria, nome in categorias.items():
             dados = itens_categorias.get(chave_categoria_despesa(grupo, categoria), {"valor": ""})
-            itens.append(dict(dados, nome=nome, grupo=grupo, categoria=categoria,
+            itens.append(dict(dados, nome=dados.get("nome") or nome, grupo=grupo, categoria=categoria,
                               dia_vencimento=10 if (grupo, categoria) == ("imovel", "carne") else None,
                               situacao=situacao_despesa(dados),
                               valor_exibido=moeda_despesa(Decimal(dados["valor"])) if dados["valor"] else "Valor a informar"))
         grupos[grupo] = itens
     veiculos = {titulo: grupos[grupo] for grupo, titulo in VEICULOS_DESPESAS.items()}
-    despesas_registradas = despesas + list(itens_categorias.values())
+    grupos["imovel"].extend(extras_imovel)
+    despesas_registradas = despesas + list(itens_categorias.values()) + extras_imovel
     anterior = (mes - timedelta(days=1)).replace(day=1) if mes != date.min else None
     seguinte = (mes + timedelta(days=32)).replace(day=1) if mes < date(9999, 12, 1) else None
     meses = ("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto",
@@ -552,6 +568,7 @@ CATEGORIAS_IMOVEL = {
     "iptu": "IPTU", "condominio": "Condomínio", "manutencao": "Manutenção",
     "poda": "Poda de grama", "materiais": "Parafusos e materiais", "outros": "Outros",
 }
+CHAVES_LEGADAS_IMOVEL = {"agua": "agua", "luz": "luz", "internet": "internet-celular", "gas": "gas"}
 CATEGORIAS_ESTUDO = {
     "ia": "IA e ferramentas", "faculdade": "Faculdade", "cursos": "Cursos",
     "pos": "Pós-graduação", "materiais": "Livros e materiais", "outros": "Outros estudos",
@@ -673,6 +690,16 @@ def editar_despesa_administrador(despesa_id, veiculo=None, categoria=None):
         preparar_despesas_mensais(conexao)
         if veiculo is not None:
             chave = chave_categoria_despesa(veiculo, categoria)
+            legado = CHAVES_LEGADAS_IMOVEL.get(categoria) if veiculo == "imovel" else None
+            if legado:
+                existente = conexao.execute("""
+                    SELECT d.chave, d.nome FROM despesas_admin d
+                    LEFT JOIN despesas_admin_mes m ON m.despesa_id = d.id AND m.mes = %s
+                    WHERE d.usuario_id = %s AND d.chave IN (%s, %s)
+                    ORDER BY (m.despesa_id IS NOT NULL) DESC, (d.chave = %s) DESC LIMIT 1
+                """, (mes, session["usuario_id"], chave, legado, chave)).fetchone()
+                if existente:
+                    chave, dados["nome"] = existente
             conexao.execute("""
                 INSERT INTO despesas_admin (id, usuario_id, chave, nome, tipo)
                 VALUES (%s, %s, %s, %s, 'avulsa')

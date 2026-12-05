@@ -127,6 +127,9 @@ lançados e entram no resumo do caderno.
 Em **Despesas do imóvel**, as contas e os gastos de manutenção seguem
 o mesmo registro mensal. Use **Outros** e a observação para gastos que
 não se encaixam nas categorias disponíveis.
+Contas de água, luz, internet e gás cadastradas no formato anterior aparecem
+na seção do imóvel com os lançamentos mensais preservados. O filtro **Pagas**,
+no fim da lista, inclui todas as seções do caderno.
 O **Carnê mensal da casa** vence no dia 10. A partir do primeiro lançamento,
 o valor previsto é reaproveitado nos meses seguintes. Pagamentos e descontos
 ficam no mês em que foram registrados.

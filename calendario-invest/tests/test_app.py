@@ -268,6 +268,7 @@ class CalendarioInvestTestCase(unittest.TestCase):
     def test_imovel_reutiliza_lancamento_mensal_com_chave_propria(self):
         conexao = MagicMock()
         conexao.execute.return_value.rowcount = 1
+        conexao.execute.return_value.fetchone.return_value = None
         with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
              patch.object(modulo, "connect") as conectar:
             conectar.return_value.__enter__.return_value = conexao
@@ -282,6 +283,29 @@ class CalendarioInvestTestCase(unittest.TestCase):
             argumentos = conexao.execute.call_args.args[1]
             self.assertEqual(argumentos[-1], "imovel-agua")
             self.assertEqual(argumentos[1].obj["valor"], "92.50")
+
+    def test_imovel_exibe_e_edita_conta_legada_sem_nova_chave(self):
+        from datetime import date
+
+        db = MagicMock()
+        db.execute.return_value.rowcount = 1
+        db.execute.return_value.fetchone.return_value = ("internet-celular", "Internet e celular")
+        db.execute.return_value.fetchall.return_value = [
+            ("id", "Internet e celular", "mensal", 90, False, date(2026, 12, 1),
+             dict(nome="Internet e celular", valor="95.00", valor_pago="90.00", desconto="5.00", fixa=False),
+             "internet-celular")
+        ]
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "connect") as conectar:
+            conectar.return_value.__enter__.return_value = db
+            pagina = self.client.get("/admin/despesas?mes=2026-12").get_data(as_text=True)
+            imovel, gerais = pagina.split('id="titulo-imovel"', 1)[1].split('caderno-itens-gerais', 1)
+            self.assertIn("Internet e celular", imovel)
+            self.assertNotIn("Internet e celular", gerais)
+            self.assertIn('id="mostrar-pagas"', gerais)
+            resposta = self.client.post("/admin/despesas/imovel/internet", data={"mes": "2026-12", "valor": "98"})
+            self.assertEqual(resposta.status_code, 303)
+            self.assertEqual(db.execute.call_args.args[1][-1], "internet-celular")
 
     def test_caderno_salva_categoria_de_estudos(self):
         conexao = MagicMock()
