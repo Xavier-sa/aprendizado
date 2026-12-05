@@ -1,3 +1,4 @@
+{% from 'componentes/navegacao_admin.html' import menu_admin %}
 {% macro dinheiro(campo, titulo, item) %}
   <label>{{ titulo }}<input name="{{ campo }}" inputmode="decimal" placeholder="0,00" value="{{ item.get(campo, '')|replace('.', ',') }}"></label>
 {% endmacro %}
@@ -81,10 +82,7 @@
   <main class="admin-shell">
     <header class="admin-header">
       <div><h1>Meu caderno de despesas</h1><p class="subtitle">Organize suas contas e acompanhe seus pagamentos.</p></div>
-      <div class="admin-links">
-        <a class="secondary button-link" href="{{ url_for('administrar_usuarios') }}">Usuários</a>
-        <a class="secondary button-link" href="{{ url_for('index') }}">Voltar ao calendário</a>
-      </div>
+      {{ menu_admin('despesas') }}
     </header>
     {% if erro %}<p class="auth-error" role="alert">{{ erro }}</p>{% endif %}
     <nav class="caderno-mes" aria-label="Navegação mensal">

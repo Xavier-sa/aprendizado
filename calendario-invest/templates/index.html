@@ -1,3 +1,4 @@
+{% from 'componentes/navegacao_admin.html' import atalho %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -21,7 +22,10 @@
       </div>
       <div class="top-actions">
         {% if usuario %}<span class="user-name">{{ usuario[1] }}</span>{% endif %}
-        {% if usuario and usuario[3] == 'admin' %}<a class="secondary button-link" href="/admin/despesas">Despesas</a><a class="secondary button-link" href="/admin/usuarios">Usuários</a>{% endif %}
+        {% if usuario and usuario[3] == 'admin' %}
+          {{ atalho('despesas_administrador', 'Despesas', 'despesas') }}
+          {{ atalho('administrar_usuarios', 'Usuários', 'usuarios') }}
+        {% endif %}
         <button class="secondary" id="manageBanks" type="button" {% if simulacao %}hidden{% endif %}>Bancos</button>
         <button class="secondary" id="editGoal" type="button">Editar meta</button>
         <button class="icon-button" id="themeButton" type="button" aria-label="Alternar tema">&#9680;</button>

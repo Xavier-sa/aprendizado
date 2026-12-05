@@ -81,6 +81,9 @@ python3 -m venv .venv
 
 No Windows, use `.venv\Scripts\python.exe` no lugar de `.venv/bin/python`.
 
+Em telas de até 640 px, os atalhos administrativos usam ícones de acesso
+rápido com 36 px. No desktop, os atalhos exibem ícone e texto.
+
 ## Execução local
 
 Inicie o servidor:

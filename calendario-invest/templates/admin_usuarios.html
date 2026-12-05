@@ -1,3 +1,4 @@
+{% from 'componentes/navegacao_admin.html' import menu_admin %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -12,10 +13,10 @@
   <main class="admin-shell">
     <header class="admin-header">
       <div><p class="eyebrow">Administração</p><h1>Usuários</h1><p class="subtitle">Gerencie acesso e dados básicos das contas.</p></div>
-      <div class="admin-links"><a class="secondary button-link" href="{{ url_for('despesas_administrador') }}">Despesas</a><a class="secondary button-link" href="{{ url_for('index') }}">Voltar ao calendário</a></div>
+      {{ menu_admin('usuarios') }}
     </header>
     {% if erro %}<p class="auth-error" role="alert">{{ erro }}</p>{% endif %}
-    <section class="support-card" aria-labelledby="titulo-natal">
+    <section class="admin-preferencia" aria-labelledby="titulo-natal">
       <h2 id="titulo-natal">Abertura de Natal</h2>
       {% if temporada_natal %}
       <p>Status na página inicial: <strong>{{ 'Ativa' if natal_ativo else 'Desativada' }}</strong>.</p>

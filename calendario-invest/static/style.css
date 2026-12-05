@@ -314,6 +314,11 @@ button:focus-visible,.button-link:focus-visible,input:focus-visible,select:focus
 .admin-shell { width:min(1080px,calc(100% - 32px)); margin:auto; padding:32px 0 48px; }
 .admin-header { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:22px; }
 .admin-links { display:flex; flex-wrap:wrap; gap:10px; }
+.admin-atalho { gap:7px; }
+.atalho-icone { flex:none; }
+.admin-preferencia { margin-bottom:16px; padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--panel); }
+.admin-preferencia h2 { margin:0 0 6px; font-size:1.05rem; }
+.admin-preferencia p { margin:0 0 10px; color:var(--muted); }
 .natal-config { display:flex; padding:0; }
 .natal-config button { min-height:var(--control-height); padding:0 15px; border-radius:var(--control-radius); cursor:pointer; }
 .users-list { display:grid; gap:12px; }
@@ -329,6 +334,26 @@ button:focus-visible,.button-link:focus-visible,input:focus-visible,select:focus
 .status.inactive { color:var(--danger); background:color-mix(in srgb,var(--danger) 12%,transparent); }
 button:disabled,select:disabled { opacity:.5; cursor:not-allowed; }
 @media (max-width:760px) { .admin-header { align-items:flex-start; flex-direction:column; } .user-edit-form { grid-template-columns:1fr; } }
+@media (max-width:640px) {
+  .admin-shell { padding-block:18px 36px; }
+  .admin-header { gap:12px; margin-bottom:14px; }
+  .admin-links,.painel .top-actions { gap:6px; }
+  .admin-links .admin-atalho,.painel .top-actions .admin-atalho {
+    width:36px; min-height:36px; padding:0; border-radius:9px;
+  }
+  .admin-atalho > span { display:none; }
+  .painel .top-actions :is(button.secondary,.icon-button) { min-height:36px; }
+  .painel .top-actions .icon-button { width:36px; }
+  .admin-preferencia,.user-card { padding:12px; }
+  .user-edit-form { padding:0; grid-template-columns:minmax(0,1fr) auto; }
+  .user-edit-form label { min-width:0; }
+  .user-edit-form label:nth-child(-n+2) { grid-column:1/-1; }
+  .user-edit-form input,.user-edit-form select { height:38px; font-size:1rem; }
+  .user-actions form { padding:0; }
+  .user-edit-form .primary,.natal-config button,.user-actions button {
+    width:auto; min-height:36px; padding-inline:10px; font-size:.85rem;
+  }
+}
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
 
 @property --arvore-angulo {
