@@ -6,11 +6,9 @@
   <title>Apoie o WX Meta</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="module" src="{{ url_for('static', filename='tema.js') }}"></script>
 </head>
 <body>
-  <script>
-    if (localStorage.getItem('tema-claro') === 'true') document.body.classList.add('soft-theme');
-  </script>
   <main class="app-shell support-shell">
     <a class="secondary button-link" href="{{ url_for('index') }}">Voltar ao calendário</a>
     <section class="support-card" aria-labelledby="support-title">

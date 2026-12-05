@@ -8,17 +8,26 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% if natal_ano %}<link rel="stylesheet" href="{{ url_for('recurso_natal', arquivo='abertura.css') }}">{% endif %}
 </head>
-<body>
+<body class="pagina-inicio">
   <main class="app-shell inicio">
     <header class="topbar">
       <p class="eyebrow">Calendário Invest</p>
-      <a class="secondary button-link" href="{{ url_for('entrar') }}">{{ 'Meu painel' if session.get('usuario_id') else 'Entrar' }}</a>
+      <div class="inicio-acoes">
+        <div class="inicio-tema" id="homeTheme" role="group" aria-label="Tema" hidden>
+          <span class="inicio-tema__titulo" aria-hidden="true">Tema</span>
+          <div class="inicio-tema__opcoes">
+            <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
+            <label><input type="radio" name="tema" value="escuro"><span>Escuro</span></label>
+          </div>
+        </div>
+        <a class="secondary button-link" href="{{ url_for('entrar') }}">{{ 'Meu painel' if session.get('usuario_id') else 'Entrar' }}</a>
+      </div>
     </header>
     <section class="inicio-destaque">
       <div>
         <h1>Uma meta distante começa com um passo possível</h1>
         <p class="subtitle">Escolha quanto quer guardar. O calendário divide sua meta em depósitos de valores crescentes, e você acompanha o avanço a cada registro.</p>
-        <a class="secondary button-link inicio-cta" href="{{ url_for('index' if session.get('usuario_id') else 'simular') }}">{{ 'Abrir meu painel' if session.get('usuario_id') else 'Experimentar sem conta' }}</a>
+        <a class="primary button-link inicio-cta" href="{{ url_for('index' if session.get('usuario_id') else 'simular') }}">{{ 'Abrir meu painel' if session.get('usuario_id') else 'Experimentar sem conta' }}</a>
       </div>
     </section>
     <section class="inicio-tutorial" aria-labelledby="tutorial">
@@ -70,6 +79,7 @@
     </div>
   </dialog>
   <script src="{{ url_for('static', filename='tutorial.js') }}" defer></script>
+  <script type="module" src="{{ url_for('static', filename='tema.js') }}"></script>
   {% include 'rodape.html' %}
   {% if natal_ano %}
   {% include 'componentes/abertura_natal.html' %}

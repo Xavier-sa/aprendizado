@@ -1,4 +1,5 @@
 import { executarCrud, solicitarAcao, lerConfirmacao } from './crud.js';
+import './tema.js';
 
 const estado = { meta: null, metas: [], bancos: [], numero: null, filtro: 'todos' };
 const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -335,11 +336,6 @@ document.querySelectorAll('.filter').forEach((botao) => botao.addEventListener('
   document.querySelectorAll('.filter').forEach((item) => item.classList.toggle('active', item === botao));
   montarTabela();
 }));
-document.querySelector('#themeButton').addEventListener('click', () => {
-  document.body.classList.toggle('soft-theme');
-  localStorage.setItem('tema-claro', document.body.classList.contains('soft-theme'));
-});
-if (localStorage.getItem('tema-claro') === 'true') document.body.classList.add('soft-theme');
 
 if (modoSimulacao) {
   simulacao = lerSimulacao();

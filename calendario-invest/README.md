@@ -94,6 +94,10 @@ Acesse `http://127.0.0.1:5000` no navegador. Encerre o servidor com
 
 ## Como usar
 
+Na página inicial, escolha **Claro** ou **Escuro** no controle **Tema**. A preferência
+fica salva neste navegador e também é aplicada na simulação, no painel e na
+página de apoio.
+
 Em dezembro, administradores podem ligar ou desligar a abertura de Natal em
 **Usuários → Abertura de Natal**. Ela aparece na página inicial, uma vez por
 sessão do navegador. Começa desativada e a configuração é compartilhada entre
