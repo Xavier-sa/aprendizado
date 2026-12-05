@@ -40,6 +40,7 @@ def caminho_dados(ambiente=None):
 
 DATA_FILE = caminho_dados()
 DATABASE_URL = os.environ.get("DATABASE_URL")
+VERSAO_TERMOS = "2026-12-04"
 _banco_preparado = False
 _bloqueio_preparo_banco = Lock()
 META_PADRAO = 23450
@@ -110,6 +111,11 @@ def preparar_banco(conexao):
     """)
     conexao.execute("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS papel VARCHAR(20) NOT NULL DEFAULT 'usuario'")
     conexao.execute("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS ativo BOOLEAN NOT NULL DEFAULT TRUE")
+    conexao.execute("""
+        ALTER TABLE usuarios
+        ADD COLUMN IF NOT EXISTS termos_versao TEXT,
+        ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ
+    """)
     conexao.execute("""
         CREATE TABLE IF NOT EXISTS calendario_estado_usuario (
             usuario_id UUID PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -325,8 +331,9 @@ def cadastrar_usuario(nome, email, senha):
             return None
         dados = dados_iniciais()
         conexao.execute(
-            "INSERT INTO usuarios (id, nome, email, senha_hash) VALUES (%s, %s, %s, %s)",
-            (usuario_id, nome, email, generate_password_hash(senha)),
+            """INSERT INTO usuarios (id, nome, email, senha_hash, termos_versao, termos_aceitos_em)
+               VALUES (%s, %s, %s, %s, %s, NOW())""",
+            (usuario_id, nome, email, generate_password_hash(senha), VERSAO_TERMOS),
         )
         conexao.execute(
             "INSERT INTO calendario_estado_usuario (usuario_id, dados) VALUES (%s, %s)",
@@ -389,6 +396,10 @@ def cadastro():
             erro = "Informe um e-mail válido."
         elif len(senha) < 8:
             erro = "A senha deve ter pelo menos 8 caracteres."
+        elif request.form.get("aceite_termos") != VERSAO_TERMOS:
+            erro = "Leia e aceite os Termos de uso para criar sua conta."
+        elif request.form.get("ciencia_privacidade") != "1":
+            erro = "Confirme que está ciente do aviso de privacidade."
         elif not DATABASE_URL:
             erro = "O banco de dados não está configurado."
         else:
@@ -400,7 +411,7 @@ def cadastro():
                 session["usuario_id"] = usuario_id
                 session.permanent = True
                 return redirect(destino_autenticacao())
-    return render_template("auth.html", modo="cadastro", erro=erro)
+    return render_template("auth.html", modo="cadastro", erro=erro, versao_termos=VERSAO_TERMOS)
 
 
 @app.post("/sair")

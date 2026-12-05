@@ -107,6 +107,29 @@ class CalendarioInvestTestCase(unittest.TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertIn("pelo menos 8 caracteres".encode(), resposta.data)
 
+    def test_cadastro_exibe_documentos_e_exige_aceite_da_versao_atual(self):
+        visitante = modulo.app.test_client()
+        pagina = visitante.get("/cadastro")
+        self.assertIn(b'href="/termos"', pagina.data)
+        self.assertIn(b'href="/privacidade"', pagina.data)
+        self.assertIn(b'id="documento-privacidade"', pagina.data)
+        self.assertIn(b'id="documento-termos"', pagina.data)
+        self.assertNotIn(b'href="/privacidade"', visitante.get("/").data)
+        dados = dict(nome="Pessoa", email="pessoa@example.com", senha="exemplo123")
+        with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), \
+             patch.object(modulo, "cadastrar_usuario", return_value="id") as cadastrar:
+            for versao in ("", "2000-01-01"):
+                resposta = visitante.post("/cadastro", data=dict(dados, aceite_termos=versao))
+                self.assertIn(b"Leia e aceite os Termos de uso", resposta.data)
+            resposta = visitante.post("/cadastro", data=dict(dados, aceite_termos=modulo.VERSAO_TERMOS))
+            self.assertIn(b"aviso de privacidade", resposta.data)
+            cadastrar.assert_not_called()
+            resposta = visitante.post("/cadastro", data=dict(
+                dados, aceite_termos=modulo.VERSAO_TERMOS, ciencia_privacidade="1",
+            ))
+            self.assertEqual(resposta.status_code, 302)
+            cadastrar.assert_called_once_with("Pessoa", "pessoa@example.com", "exemplo123")
+
     def test_usuario_comum_nao_acessa_administracao(self):
         with patch.object(modulo, "buscar_usuario_por_id", return_value=(
             "00000000-0000-0000-0000-000000000001", "Pessoa", "pessoa@example.com", "usuario", True
@@ -398,7 +421,8 @@ class CalendarioInvestTestCase(unittest.TestCase):
 
     def test_login_e_cadastro_retornam_para_a_acao_escolhida(self):
         linha = ("id", "Pessoa", "pessoa@example.com", modulo.generate_password_hash("exemplo123"), True)
-        dados = dict(nome="Pessoa", email=linha[2], senha="exemplo123")
+        dados = dict(nome="Pessoa", email=linha[2], senha="exemplo123",
+                     aceite_termos=modulo.VERSAO_TERMOS, ciencia_privacidade="1")
         with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), \
              patch.object(modulo, "buscar_usuario_por_email", return_value=linha), \
              patch.object(modulo, "cadastrar_usuario", return_value="id"):

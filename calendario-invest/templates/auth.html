@@ -1,3 +1,4 @@
+{% from 'componentes/conteudo_legal.html' import documento %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -22,15 +23,44 @@
       {% endif %}
       <label>E-mail<input name="email" type="email" maxlength="254" autocomplete="email" required value="{{ request.form.get('email', '') }}"></label>
       <label>Senha<input name="senha" type="password" minlength="8" autocomplete="{{ 'new-password' if modo == 'cadastro' else 'current-password' }}" required></label>
+      {% if modo == 'cadastro' %}
+      <div class="auth-documentos">
+        <div class="auth-aceite">
+          <input type="checkbox" id="aceite-termos" name="aceite_termos" value="{{ versao_termos }}" required {% if request.form.get('aceite_termos') == versao_termos %}checked{% endif %}>
+          <div><label for="aceite-termos">Li e aceito os Termos de uso.</label>
+          <a href="/termos" target="_blank" rel="noopener" data-documento="termos">Ler os Termos de uso</a></div>
+        </div>
+        <div class="auth-aceite">
+          <input type="checkbox" id="ciencia-privacidade" name="ciencia_privacidade" value="1" required {% if request.form.get('ciencia_privacidade') == '1' %}checked{% endif %}>
+          <div><label for="ciencia-privacidade">Estou ciente do aviso de privacidade.</label>
+          <a href="/privacidade" target="_blank" rel="noopener" data-documento="privacidade">Ler o aviso de Privacidade e LGPD</a></div>
+        </div>
+      </div>
+      {% endif %}
       <button class="primary" type="submit">{{ 'Criar conta' if modo == 'cadastro' else 'Entrar' }}</button>
     </form>
     {% if modo == 'cadastro' %}
     <p class="auth-switch">Já tem conta? <a href="{{ url_for('entrar', acao=request.args.get('acao')) }}">Entrar</a></p>
     {% else %}
     <p class="auth-switch">Ainda não tem conta? <a href="{{ url_for('cadastro', acao=request.args.get('acao')) }}">Criar conta</a></p>
+    {% include 'componentes/links_legais.html' %}
     {% endif %}
     {% if request.args.get('acao') in ('salvar', 'imprimir') %}<p class="auth-switch"><a href="{{ url_for('simular') }}">Continuar simulando</a></p>{% endif %}
   </main>
+  {% if modo == 'cadastro' %}
+  {% for id, titulo in [('termos', 'Termos de uso'), ('privacidade', 'Privacidade e LGPD')] %}
+  <dialog class="auth-modal legal" id="documento-{{ id }}" aria-labelledby="titulo-{{ id }}">
+    <div class="modal-content">
+      <h2 id="titulo-{{ id }}">{{ titulo }}</h2>
+      <div class="auth-modal__texto">{{ documento(id == 'privacidade') }}</div>
+      <form method="dialog" class="modal-actions">
+        <button class="secondary" type="submit" autofocus>Fechar</button>
+      </form>
+    </div>
+  </dialog>
+  {% endfor %}
+  <script src="{{ url_for('static', filename='cadastro.js') }}" defer></script>
+  {% endif %}
   {% include 'rodape.html' %}
 </body>
 </html>

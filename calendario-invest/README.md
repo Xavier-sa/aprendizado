@@ -94,6 +94,11 @@ Acesse `http://127.0.0.1:5000` no navegador. Encerre o servidor com
 
 ## Como usar
 
+O cadastro permite ler os Termos de uso e o aviso de Privacidade e LGPD em
+modais, com caixas separadas para o aceite dos Termos e a ciência do aviso.
+O aceite dos Termos é registrado com a versão e a data. Os documentos
+continuam acessíveis no login e no painel.
+
 Na página inicial, escolha **Claro** ou **Escuro** no controle **Tema**. A preferência
 fica salva neste navegador e também é aplicada na simulação, no painel e na
 página de apoio.

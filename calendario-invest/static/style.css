@@ -179,8 +179,9 @@ dialog[aria-busy="true"] :is(.primary,.secondary,.danger,.icon-button):disabled 
 button:focus-visible,.button-link:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
 [hidden] { display:none!important; }
 .rodape { display:flex; flex-wrap:wrap; gap:12px 24px; border-top:1px solid var(--border); color:var(--muted); padding:18px 0; }
-.rodape nav { display:flex; flex-wrap:wrap; gap:8px 16px; }
-.rodape a,.legal a { color:var(--accent); }
+.links-legais { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:20px; font-size:.85rem; }
+.links-legais a,.legal a,.auth-documentos a { color:var(--accent); text-underline-offset:3px; }
+.soft-theme .links-legais a { color:#176343; }
 .legal { max-width:760px; line-height:1.65; }
 .pagina-inicio {
   --inicio-brilho:#194839;
@@ -291,6 +292,14 @@ button:focus-visible,.button-link:focus-visible,input:focus-visible,select:focus
 .auth-brand { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
 .auth-brand h1 { margin:2px 0 0; font-size:1.65rem; }
 .auth-form { display:grid; gap:14px; margin-top:18px; }
+.auth-documentos { padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--panel-2); font-size:.85rem; }
+.auth-aceite + .auth-aceite { margin-top:12px; }
+.auth-aceite { display:flex; align-items:flex-start; gap:10px; }
+.auth-aceite input { flex:none; width:24px; height:24px; margin:0; accent-color:var(--accent); cursor:pointer; }
+.auth-aceite label { margin-bottom:3px; color:var(--text); cursor:pointer; }
+.auth-modal { width:min(620px,calc(100% - 24px)); }
+.auth-modal h2,.auth-modal__texto > :last-child { margin-bottom:0; }
+.auth-modal form { padding:0; }
 .auth-form .primary { width:100%; min-height:44px; margin-top:4px; border-radius:9px; cursor:pointer; }
 .auth-error { padding:10px 12px; border:1px solid color-mix(in srgb,var(--danger) 45%,transparent); border-radius:10px; color:var(--danger); background:color-mix(in srgb,var(--danger) 10%,transparent); }
 .auth-switch { margin:18px 0 0; text-align:center; color:var(--muted); }
@@ -381,7 +390,7 @@ button:disabled,select:disabled { opacity:.5; cursor:not-allowed; }
   .arvore-financeira { display:none !important; }
   body.painel { min-height:0; color:#111; background:#fff; }
   .painel .app-shell { width:100%; padding:0; }
-  .painel :is(.top-actions,.goal-switcher,.support-link,.subtitle,.filters,.grid-header p,.progress-track,.empty-state,dialog,.toast,footer) { display:none !important; }
+  .painel :is(.top-actions,.goal-switcher,.support-link,.subtitle,.filters,.grid-header p,.progress-track,.empty-state,dialog,.toast,.links-legais,footer) { display:none !important; }
   .painel .topbar { margin-bottom:3mm; }
   .painel .eyebrow,.painel .summary article span { color:#333; }
   .painel h1 { font-size:17pt; }
