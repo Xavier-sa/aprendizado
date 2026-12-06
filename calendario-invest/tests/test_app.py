@@ -238,6 +238,26 @@ class CalendarioInvestTestCase(unittest.TestCase):
         self.assertEqual(gravacoes[-1][1].obj["desconto"], "25.00")
         self.assertFalse(gravacoes[-1][1].obj["fixa"])
 
+    def test_excluir_despesa_exige_csrf_e_restringe_ao_mes_e_dono(self):
+        conexao = MagicMock()
+        rota = "/admin/despesas/00000000-0000-0000-0000-000000000001/excluir"
+        with self.client.session_transaction() as sessao:
+            sessao["despesa_csrf"] = "confirmacao"
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "connect") as conectar:
+            conectar.return_value.__enter__.return_value = conexao
+            self.assertEqual(self.client.post(rota, data={"mes": "2026-12"}).status_code, 403)
+            conectar.assert_not_called()
+            conexao.execute.return_value.rowcount = 0
+            dados = {"mes": "2026-12", "csrf": "confirmacao"}
+            self.assertEqual(self.client.post(rota, data=dados).status_code, 404)
+            conexao.execute.return_value.rowcount = 1
+            self.assertEqual(self.client.post(rota, data=dados).status_code, 303)
+            consulta, parametros = conexao.execute.call_args.args
+            self.assertIn("id = %s AND usuario_id = %s", consulta)
+            self.assertEqual(parametros[0].isoformat(), "2026-12-01")
+            self.assertEqual(parametros[1].obj, {"excluida": True})
+
     def test_veiculos_preservam_categorias_e_separam_valores_por_mes(self):
         from datetime import date
 

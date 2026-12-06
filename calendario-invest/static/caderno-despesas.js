@@ -45,6 +45,13 @@ const valorConfirmado = document.querySelector('#pagamento-confirmado');
 const erroPagamento = document.querySelector('#pagamento-erro');
 let formularioPagamento;
 
+for (const formulario of document.querySelectorAll('.caderno-exclusao')) {
+  formulario.hidden = false;
+  formulario.addEventListener('submit', (evento) => {
+    if (!window.confirm('Remover esta despesa do mês exibido?')) evento.preventDefault();
+  });
+}
+
 for (const formulario of document.querySelectorAll('.caderno-form')) {
   const painel = formulario.closest('details');
   const cancelar = formulario.querySelector('.caderno-cancelar');

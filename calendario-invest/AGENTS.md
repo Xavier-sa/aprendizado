@@ -55,6 +55,10 @@ node --check static/app.js
 
 ## Regras para alterações
 
+- Ao criar um cadastro, cubra criação, consulta, edição e remoção ou
+  arquivamento no backend. Preserve autorização, histórico e vínculos.
+  Exponha os controles na interface conforme o fluxo de uso.
+
 - Não versione `.venv/`, caches, logs ou arquivos temporários.
 - Não apague `depositos.json` nem registros reais durante testes.
 - Use um arquivo temporário nos testes que exercitem persistência.

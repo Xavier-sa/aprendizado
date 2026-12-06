@@ -57,13 +57,19 @@
 {% macro linha_despesa(item, situacoes) %}
   <details class="caderno-item" data-situacao="{{ item.situacao }}">
     <summary>
-      <span class="caderno-marca {{ item.situacao }}" aria-hidden="true">{{ '✓' if item.situacao == 'paga' else '•' if item.situacao == 'parcial' else '!' if item.situacao == 'atrasada' else '○' }}</span>
-      <span class="caderno-nome">{{ item.nome }}{% if item.dia_vencimento %}<small class="caderno-vencimento">Vence dia {{ item.dia_vencimento }}</small>{% elif item.categoria_estudo %}<small class="caderno-vencimento">{{ categorias_estudo[item.categoria_estudo] }}</small>{% endif %}</span>
+      <span class="caderno-nome">{{ item.nome }}{% if item.dia_vencimento %}<small class="caderno-vencimento">Vence dia {{ item.dia_vencimento }}</small>{% elif item.categoria_estudo and categorias_estudo[item.categoria_estudo] != item.nome %}<small class="caderno-vencimento">{{ categorias_estudo[item.categoria_estudo] }}</small>{% endif %}</span>
       <span class="caderno-valor">{{ item.valor_exibido }}</span>
       {% if item.situacao != 'sem-valor' %}<span class="caderno-situacao {{ item.situacao }}">{{ situacoes[item.situacao] }}</span>{% endif %}
-      <span class="caderno-chevron" aria-hidden="true">⌄</span>
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
     </summary>
     {{ formulario(item) }}
+    {% if item.id %}
+    <form class="caderno-exclusao" method="post" action="{{ url_for('excluir_despesa_administrador', despesa_id=item.id) }}" hidden>
+      <input type="hidden" name="mes" value="{{ mes.isoformat()[:7] }}">
+      <input type="hidden" name="csrf" value="{{ session.get('despesa_csrf', '') }}">
+      <button type="submit" class="secondary">Remover deste mês</button>
+    </form>
+    {% endif %}
   </details>
 {% endmacro %}
 <!doctype html>
@@ -138,7 +144,7 @@
       <section class="caderno-veiculos" aria-labelledby="titulo-estudos">
         <h3 id="titulo-estudos">Estudos</h3>
         <details class="caderno-veiculo" {% if estudos or request.args.get('estudos') == '1' %}open{% endif %}>
-          <summary>Gastos com estudos</summary>
+          <summary>Despesas de estudos <span class="caderno-contagem">{{ estudos|length }}</span></summary>
           <details class="caderno-nova caderno-nova-estudo">
             <summary>+ Nova despesa de estudos</summary>
             {{ formulario({}, true, true) }}
@@ -150,6 +156,7 @@
           </div>
         </details>
       </section>
+      <h3 class="caderno-titulo-gerais">Despesas gerais</h3>
       <div class="caderno-filtros" hidden>
         <label>Buscar despesa<input id="busca-despesa" type="search" placeholder="Digite o nome"></label>
         <label>Situação<select id="filtro-despesa">

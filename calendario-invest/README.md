@@ -118,6 +118,12 @@ aba atual. Entre ou crie uma conta quando quiser salvar a meta ou usar
 o botão de impressão. Consulte o [fluxo de acesso público](docs/ACESSO-PUBLICO.md).
 
 Na conta administradora, abra **Despesas** para acessar o caderno mensal.
+As seções de veículos, imóvel e estudos têm fundos próprios. Cada despesa
+mostra a situação em um selo e oferece o controle **Editar** na própria linha.
+Veja a validação em [celular e desktop](docs/IMAGENS/validacoes/2026-12-06-caderno-legibilidade/).
+Use **Remover deste mês**, dentro de uma despesa, para retirá-la do caderno
+do mês exibido. A ação pede confirmação e preserva os demais meses e a
+recorrência.
 Use as setas para trocar de mês, busque pelo nome e abra uma linha para editar
 ou registrar o total pago no mês. Veja a evolução e as capturas em
 [Caderno de despesas](docs/CADERNO-DESPESAS.md).

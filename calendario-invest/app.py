@@ -493,6 +493,8 @@ def configurar_natal():
 @admin_obrigatorio
 def despesas_administrador():
     usuario_id = session["usuario_id"]
+    if "despesa_csrf" not in session:
+        session["despesa_csrf"] = uuid4().hex
     mes = mes_despesas(request.args.get("mes"))
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
         preparar_despesas_mensais(conexao)
@@ -504,21 +506,26 @@ def despesas_administrador():
             LEFT JOIN LATERAL (
                 SELECT mes, dados FROM despesas_admin_mes
                 WHERE despesa_id = d.id AND mes <= %s
+                  AND (mes = %s OR NOT (dados @> '{"excluida": true}') OR dados ? 'valor')
                 ORDER BY mes DESC LIMIT 1
             ) m ON TRUE
             WHERE d.usuario_id = %s
             ORDER BY d.nome
-        """, (mes, mes, usuario_id)).fetchall()
+        """, (mes, mes, mes, usuario_id)).fetchall()
     despesas = []
     itens_categorias = {}
     legados_imovel = {}
     for id_, nome, tipo, valor, pago, mes_registro, dados, chave in linhas:
+        if mes_registro == mes and dados and dados.get("excluida"):
+            continue
         if chave.startswith(("veiculo-", "imovel-")):
             if dados is not None:
                 if mes_registro == mes:
-                    itens_categorias[chave] = dados
+                    itens_categorias[chave] = dict(dados, id=id_)
                 elif chave == "imovel-carne" and mes_registro and mes_registro < mes:
-                    itens_categorias[chave] = {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor")}
+                    itens_categorias[chave] = dict(
+                        {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor")}, id=id_
+                    )
             continue
         if dados is None:
             if chave.startswith("caderno-"):
@@ -753,6 +760,28 @@ def editar_despesa_administrador(despesa_id, veiculo=None, categoria=None):
     if categoria_estudo:
         return redirect(url_for("despesas_administrador", **destino, estudos=1, _anchor="titulo-estudos"), code=303)
     return redirect(url_for("despesas_administrador", **destino))
+
+
+@app.post("/admin/despesas/<uuid:despesa_id>/excluir")
+@login_obrigatorio
+@admin_obrigatorio
+def excluir_despesa_administrador(despesa_id):
+    esperado = session.get("despesa_csrf")
+    recebido = request.form.get("csrf", "")
+    if not esperado or not compare_digest(esperado.encode(), recebido.encode()):
+        abort(403)
+    mes = mes_despesas(request.form.get("mes"))
+    with connect(DATABASE_URL, connect_timeout=10) as conexao:
+        preparar_despesas_mensais(conexao)
+        resultado = conexao.execute("""
+            INSERT INTO despesas_admin_mes (despesa_id, mes, dados)
+            SELECT id, %s, %s FROM despesas_admin WHERE id = %s AND usuario_id = %s
+            ON CONFLICT (despesa_id, mes) DO UPDATE
+            SET dados = despesas_admin_mes.dados || EXCLUDED.dados
+        """, (mes, Jsonb({"excluida": True}), despesa_id, session["usuario_id"]))
+        if resultado.rowcount != 1:
+            abort(404)
+    return redirect(url_for("despesas_administrador", mes=mes.strftime("%Y-%m")), code=303)
 
 
 @app.post("/admin/usuarios/<usuario_id>/editar")
