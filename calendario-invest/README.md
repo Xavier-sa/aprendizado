@@ -40,6 +40,11 @@ A atualização preparada na branch `calendario-invest` identifica as seções
 com fundos suaves, exibe a situação em selos e dá um rótulo explícito à
 edição de cada despesa. As capturas usam dados fictícios.
 
+O caderno também permite remover uma despesa apenas do mês exibido, com
+confirmação e verificação de acesso à conta. Os demais meses e a recorrência
+são preservados. A regra de manutenção exige criação, consulta, edição e
+remoção ou arquivamento no backend para novos cadastros.
+
 - [Celular, 390 px](docs/IMAGENS/validacoes/2026-12-06-caderno-legibilidade/caderno-390.png)
 - [Desktop, 1280 px](docs/IMAGENS/validacoes/2026-12-06-caderno-legibilidade/caderno-1280.png)
 | Caderno de despesas | Cadastro de despesas pontuais ou recorrentes, busca, filtros, previsão, pagamentos parciais ou integrais, descontos e saldo por mês. |
