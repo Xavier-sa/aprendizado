@@ -6,13 +6,13 @@ import json
 import math
 import os
 import re
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, send_from_directory, session, url_for
+from flask import Flask, abort, g, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from psycopg import Error as ErroPostgres, connect
 from psycopg.types.json import Jsonb
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -24,7 +24,26 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=bool(os.environ.get("VERCEL")),
     PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+    MAX_CONTENT_LENGTH=128 * 1024,
 )
+limite_requisicoes = BoundedSemaphore(8)
+
+
+@app.before_request
+def limitar_concorrencia():
+    if request.endpoint in (None, "static"):
+        return
+    if not limite_requisicoes.acquire(blocking=False):
+        return jsonify(erro="Servidor ocupado. Tente novamente em instantes."), 503, {"Retry-After": "2"}
+    g.requisicao_admitida = True
+
+
+@app.teardown_request
+def liberar_requisicao(_erro):
+    if g.pop("requisicao_admitida", False):
+        limite_requisicoes.release()
+
+
 ARQUIVO_INICIAL = Path(__file__).with_name("depositos.json")
 
 

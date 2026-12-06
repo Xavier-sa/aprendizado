@@ -188,6 +188,21 @@ do projeto.
 
 ## Testes
 
+### Proteção contra picos
+
+O Flask admite até oito requisições dinâmicas simultâneas por processo.
+Quando a capacidade local se esgota, responde com HTTP 503 e indica uma
+nova tentativa em dois segundos. O corpo das requisições lidas pelo Flask
+tem limite de 128 KiB.
+
+Para filtrar tráfego antes do Flask, configure no
+[firewall da Vercel](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
+limites iniciais por IP de 10 POSTs por minuto para entrada e cadastro e
+120 requisições por minuto para a API, com resposta 429. Use os gráficos
+do firewall, a latência e as conexões do Neon para ajustar os valores.
+Dez mil requisições só servem como referência de capacidade quando se mede
+o intervalo, a concorrência e quais rotas recebem esse volume.
+
 ### Deploy automático
 
 O GitHub Actions valida cada push na branch `calendario-invest`. Se os dois
