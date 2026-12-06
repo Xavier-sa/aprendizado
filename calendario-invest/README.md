@@ -33,6 +33,15 @@ mostra a opção de contribuição voluntária quando o Pix está habilitado.
 | Árvore Financeira e impressão | A árvore acompanha a evolução da meta ativa. A lista de depósitos pode ser impressa ou salva em PDF pelo navegador. |
 | Experiência de uso | Temas claro e escuro, controles e modais padronizados, contraste revisado e layout responsivo. Alterações de metas, bancos e depósitos recarregam o painel após confirmação da API. |
 | Administração | Gerenciar contas e manter um caderno mensal de despesas. Cada administrador vê somente os lançamentos da própria conta. |
+
+### Caderno de despesas em revisão
+
+A atualização preparada na branch `calendario-invest` identifica as seções
+com fundos suaves, exibe a situação em selos e dá um rótulo explícito à
+edição de cada despesa. As capturas usam dados fictícios.
+
+- [Celular, 390 px](docs/IMAGENS/validacoes/2026-12-06-caderno-legibilidade/caderno-390.png)
+- [Desktop, 1280 px](docs/IMAGENS/validacoes/2026-12-06-caderno-legibilidade/caderno-1280.png)
 | Caderno de despesas | Cadastro de despesas pontuais ou recorrentes, busca, filtros, previsão, pagamentos parciais ou integrais, descontos e saldo por mês. |
 | Veículos, imóvel e estudos | Grupos mensais para carro e moto, contas e manutenção do imóvel, e categorias de estudos como IA, faculdade, cursos e pós-graduação. O carnê do imóvel reaproveita o valor previsto e mantém pagamentos e descontos no mês original. |
 | Abertura de Natal | Animação na página inicial disponível em dezembro pelo horário de São Paulo. O administrador pode ativar ou desativar em **Usuários → Abertura de Natal**. |
