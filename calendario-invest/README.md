@@ -179,6 +179,13 @@ Para uma meta de R$ 23.450,00, a aplicação cria 217 posições. A soma de
 1 até 216 é R$ 23.436,00, portanto a posição 217 é necessária para que
 a tabela nunca fique abaixo da meta.
 
+## Manutenção da documentação
+
+Toda alteração feita em qualquer branch deve ser resumida neste `README.md`.
+A branch `docs/calendario-invest-capturas` deve permanecer sincronizada com a
+`main`, garantindo que a documentação e as capturas representem o estado atual
+do projeto.
+
 ## Testes
 
 ### Deploy automático

@@ -60,6 +60,10 @@ node --check static/app.js
 - Use um arquivo temporário nos testes que exercitem persistência.
 - Não adicione credenciais, tokens, chaves ou dados bancários reais.
 - Atualize o README e a documentação quando o comportamento mudar.
+- Em toda alteração feita em qualquer branch, atualize o `README.md` com um
+  resumo do que mudou e mantenha a branch `docs/calendario-invest-capturas`
+  sincronizada com a `main`, para que a documentação e as capturas reflitam
+  sempre o estado atual do projeto.
 - Não altere outros projetos do repositório `aprendizado`.
 
 ## Validação antes do commit
