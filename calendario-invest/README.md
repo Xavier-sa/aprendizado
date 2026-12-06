@@ -181,6 +181,10 @@ a tabela nunca fique abaixo da meta.
 
 ## Manutenção da documentação
 
+O [guia de agentes](docs/AGENTES.md#checklist-de-redes-e-conectividade)
+inclui o papel de Redes e conectividade e um checklist de revisão para
+domínio, HTTPS, conexão com o Neon e incidentes de rede.
+
 Toda alteração feita em qualquer branch deve ser resumida neste `README.md`.
 A branch `docs/calendario-invest-capturas` deve permanecer sincronizada com a
 `main`, garantindo que a documentação e as capturas representem o estado atual

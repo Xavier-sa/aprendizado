@@ -11,8 +11,34 @@ tarefa integra os resultados e revisa o diff.
 | DevOps | GitHub Actions, testes, permissões e fluxo de integração. | Conferir gatilhos, jobs obrigatórios e uso de segredos. |
 | Vercel | Deploy, domínio, configuração de ambiente e diagnóstico de publicação. | Confirmar projeto, branch, commit e resposta do domínio após publicar. |
 | Capacidade e disponibilidade | Limites no Flask, firewall da Vercel e saúde do Neon. | Testar saturação em ambiente isolado, acompanhar latência, conexões e respostas 429, 503 e 5xx. Confirmar o README e a sincronização da branch de capturas na entrega. |
+| Redes e conectividade | Resolução DNS, HTTPS público, conectividade com o Neon e diagnóstico de rede. | Usar o checklist abaixo quando houver mudança de domínio, integração ou incidente de conectividade. |
 | Segurança e privacidade | Sessão, controles administrativos, isolamento de dados e exposição no Git. | Revisar de forma defensiva e testar com dados fictícios. Tratar relatos sensíveis em privado. |
 | Revisão jurídica e fiscal | Termos, LGPD, licença do código e apoio voluntário. | Consultar fontes oficiais brasileiras, documentar premissas e encaminhar decisões de enquadramento para revisão profissional. |
+
+## Checklist de redes e conectividade
+
+As 30 siglas do vídeo foram classificadas pelo uso no Calendário Invest.
+Marque cada item quando a verificação aplicável tiver evidência.
+
+### Cobertura existente
+
+- [ ] **DNS, HTTP, HTTPS** — Vercel e Segurança e privacidade. Após mudança de domínio ou deploy, conferir resolução DNS, redirecionamento HTTP para HTTPS, certificado e resposta do domínio.
+- [ ] **TCP** — Backend. Em incidentes, verificar a conexão com o Neon, o tempo limite de conexão e a consulta de leitura em ambiente autorizado.
+
+### Cobertura acrescentada ao papel de Redes e conectividade
+
+- [ ] **IP, WAN** — Em falhas de acesso, comparar o resultado por duas redes e consultar o estado da Vercel e do Neon.
+- [ ] **TTL** — Antes de mudar registros DNS, registrar o TTL e considerar o tempo de cache na validação. O TTL de pacotes é relevante em diagnósticos de rota.
+- [ ] **ICMP, MTU** — Se houver suspeita de problema de rota ou de tamanho de pacote, usar diagnósticos autorizados e confirmar o impacto por HTTPS. A ausência de resposta a ping, por si só, é inconclusiva.
+- [ ] **NTP** — Se houver divergência em horários de logs ou certificados, conferir o relógio do ambiente sob controle da equipe e distinguir sincronização de relógio de fuso horário.
+
+### Aplicáveis somente se a infraestrutura ou as integrações mudarem
+
+- [ ] **UDP, NAT, VPN, QoS** — Redes e conectividade. Revisar quando uma integração depender de UDP ou a equipe passar a operar rede privada, VPN ou priorização de tráfego.
+- [ ] **SMTP, POP3, IMAP** — Backend e Segurança e privacidade. Revisar SMTP se houver envio de e-mail e POP3 ou IMAP se o projeto passar a ler caixas postais.
+- [ ] **FTP** — DevOps. Revisar requisitos de transferência se surgir integração legada e priorizar um canal autenticado e criptografado.
+- [ ] **DHCP, MAC, LAN, SSID, ARP, VLAN, PoE** — Redes e conectividade. Revisar se o projeto passar a operar rede local ou equipamentos próprios.
+- [ ] **BGP, OSPF, STP, RIP, SNMP** — Redes e conectividade. No ambiente gerenciado, correlacionar incidentes com os provedores. Revisar a configuração desses protocolos se a equipe assumir roteadores, switches ou monitoramento de equipamentos.
 
 ## Limites operacionais
 
