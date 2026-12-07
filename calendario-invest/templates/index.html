@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0b1018">
   <title>Calendário Invest</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=20261207-marca-dagua">
 </head>
 <body class="painel{% if simulacao %} simulacao{% if not autenticado %} visitante{% endif %}{% endif %}">
   <main class="app-shell">
@@ -59,6 +59,10 @@
           <button class="filter active" type="button" data-filter="todos">Todos</button>
           <button class="filter" type="button" data-filter="pendentes">Pendentes</button>
           <button class="filter" type="button" data-filter="concluidos">Concluídos</button>
+          <button class="filter" id="openDepositSearch" type="button" aria-haspopup="dialog" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+            Buscar valor
+          </button>
           {% include 'componentes/botao_imprimir.html' %}
         </div>
       </div>
@@ -69,6 +73,11 @@
         <button class="primary compact" type="button" data-open-banks>Cadastrar banco</button>
       </div>
       <div class="grid" id="depositGrid"></div>
+      <nav class="grid-pagination" id="gridPagination" aria-label="Páginas dos números" hidden>
+        <button class="secondary compact" id="previousGridPage" type="button">Anterior</button>
+        <span id="gridPageStatus" aria-live="polite"></span>
+        <button class="secondary compact" id="nextGridPage" type="button">Próxima</button>
+      </nav>
     </section>
     {% include 'componentes/links_legais.html' %}
   </main>
@@ -80,14 +89,28 @@
 
   {% include 'componentes/crud_depositos.html' %}
 
+  {% from 'componentes/modal.html' import fechar_modal %}
+  <dialog id="depositSearch" aria-labelledby="depositSearchTitle">
+    <form id="depositSearchForm">
+      <div class="modal-header"><h2 id="depositSearchTitle">Buscar valor</h2>{{ fechar_modal() }}</div>
+      <label>Valor em reais<input id="depositSearchValue" type="number" min="1" step="1" inputmode="numeric" required autofocus></label>
+      <p class="form-help" id="depositSearchStatus" role="status"></p>
+      <div class="modal-actions"><button class="primary" id="selectDepositSearch" type="submit" disabled>Selecionar</button></div>
+    </form>
+  </dialog>
+
   {% include 'componentes/crud_metas.html' %}
 
   {% include 'componentes/crud_bancos.html' %}
 
   {% include 'componentes/crud_acao.html' %}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <svg class="print-watermark" viewBox="0 0 1000 680" aria-hidden="true">
+    <text id="printWatermark" x="500" y="340" text-anchor="middle" dominant-baseline="central"
+          textLength="1020" lengthAdjust="spacingAndGlyphs" transform="rotate(33 500 340)"></text>
+  </svg>
   <script src="{{ url_for('static', filename='arvore-financeira.js') }}"></script>
-  <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='app.js') }}?v=20261207-marca-dagua"></script>
   {% include 'rodape.html' %}
 </body>
 </html>

@@ -261,6 +261,12 @@ adiciona várias metas e bancos e migra os dados antigos automaticamente.
 
 ## Melhorias futuras
 
+A lupa **Buscar valor** encontra um número da meta em qualquer página e abre o depósito com o valor preenchido. Na simulação, o resultado permite marcar ou desmarcar o número diretamente.
+
+### Grade paginada e impressão para marcação manual
+
+A grade divide automaticamente os números em páginas quando eles não cabem na tela. Na impressão aparecem apenas os números em quadradinhos e uma única marca-d'água clara, com o valor da meta em tamanho grande atravessando a folha na diagonal.
+
 - Adicionar autenticação para separar os dados de diferentes pessoas.
 - Permitir renomear bancos cadastrados.
 - Migrar a persistência para um banco de dados quando o uso local deixar de

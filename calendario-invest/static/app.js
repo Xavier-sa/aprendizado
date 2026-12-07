@@ -1,9 +1,18 @@
 import { executarCrud, solicitarAcao, lerConfirmacao } from './crud.js';
 import './tema.js';
 
-const estado = { meta: null, metas: [], bancos: [], numero: null, filtro: 'todos' };
+const estado = { meta: null, metas: [], bancos: [], numero: null, filtro: 'todos', pagina: 1 };
 const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const grid = document.querySelector('#depositGrid');
+const abrirBusca = document.querySelector('#openDepositSearch');
+const busca = document.querySelector('#depositSearch');
+const valorBusca = document.querySelector('#depositSearchValue');
+const statusBusca = document.querySelector('#depositSearchStatus');
+const selecionarBusca = document.querySelector('#selectDepositSearch');
+const paginacao = document.querySelector('#gridPagination');
+const paginaAnterior = document.querySelector('#previousGridPage');
+const proximaPagina = document.querySelector('#nextGridPage');
+const estadoPagina = document.querySelector('#gridPageStatus');
 const imprimirMeta = document.querySelector('#printGoal');
 const abrirArvore = document.querySelector('#openTree');
 const arvoreModal = document.querySelector('#arvoreModal');
@@ -107,7 +116,7 @@ function aplicarDados(dados) {
 function renderizar() {
   const meta = estado.meta;
   if (!meta) return;
-  grid.classList.toggle('impressao-compacta', meta.quantidade > 120 && meta.quantidade <= 288);
+  grid.classList.toggle('impressao-compacta', meta.quantidade > 120);
   document.querySelector('#tituloMeta').textContent = `${meta.nome} · ${moeda.format(meta.meta)}`;
   document.querySelector('#totalDepositado').textContent = moeda.format(meta.total);
   document.querySelector('#restante').textContent = moeda.format(meta.restante);
@@ -115,9 +124,40 @@ function renderizar() {
   const percentual = Math.min(100, (meta.total / meta.meta) * 100);
   document.querySelector('#progressBar').style.width = `${percentual}%`;
   document.querySelector('.progress-track').setAttribute('aria-label', `${percentual.toFixed(1)}% da meta`);
+  montarMarcaDagua();
   renderizarMetas();
   renderizarBancos();
   montarTabela();
+}
+
+function montarMarcaDagua() {
+  const marca = document.querySelector('#printWatermark');
+  const numeroMeta = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(estado.meta.meta);
+  marca.textContent = numeroMeta;
+  marca.setAttribute('font-size', Math.min(230, 1700 / numeroMeta.length));
+}
+
+function quantidadePorPagina() {
+  const colunas = matchMedia('(max-width: 520px)').matches ? 5 : 12;
+  const topo = grid.getBoundingClientRect().top;
+  const linhas = Math.max(4, Math.min(10, Math.floor((innerHeight - topo - 86) / 65)));
+  return colunas * linhas;
+}
+
+function atualizarPaginacao() {
+  const visiveis = [...grid.children].filter((item) => item.dataset.filtroOculto !== 'true');
+  const porPagina = quantidadePorPagina();
+  const totalPaginas = Math.max(1, Math.ceil(visiveis.length / porPagina));
+  estado.pagina = Math.min(estado.pagina, totalPaginas);
+  const inicio = (estado.pagina - 1) * porPagina;
+  const fim = inicio + porPagina;
+
+  [...grid.children].forEach((item) => { item.hidden = true; });
+  visiveis.forEach((item, indice) => { item.hidden = indice < inicio || indice >= fim; });
+  paginacao.hidden = totalPaginas <= 1;
+  estadoPagina.textContent = `${estado.pagina} / ${totalPaginas}`;
+  paginaAnterior.disabled = estado.pagina === 1;
+  proximaPagina.disabled = estado.pagina === totalPaginas;
 }
 
 function renderizarMetas() {
@@ -160,7 +200,40 @@ function renderizarBancos() {
   }
   document.querySelector('#emptyBanks').hidden = modoSimulacao || estado.bancos.length > 0;
   grid.hidden = !modoSimulacao && estado.bancos.length === 0;
+  abrirBusca.disabled = grid.hidden;
 }
+
+function atualizarBusca() {
+  const numero = valorBusca.valueAsNumber;
+  const encontrado = Number.isInteger(numero) && numero >= 1 && numero <= estado.meta.quantidade;
+  selecionarBusca.disabled = !encontrado;
+  const concluido = encontrado && Boolean(estado.meta.depositos[numero]);
+  if (encontrado) {
+    statusBusca.textContent = `${moeda.format(numero)} · ${concluido ? 'Concluído' : 'Pendente'}`;
+    selecionarBusca.textContent = modoSimulacao
+      ? (concluido ? 'Desmarcar' : 'Marcar')
+      : (concluido ? 'Editar depósito' : 'Selecionar');
+  } else {
+    statusBusca.textContent = valorBusca.value || valorBusca.validity.badInput
+      ? 'Nenhum número da meta corresponde a esse valor.'
+      : `Informe um valor inteiro de 1 a ${estado.meta.quantidade}.`;
+    selecionarBusca.textContent = 'Selecionar';
+  }
+}
+
+abrirBusca.addEventListener('click', () => {
+  valorBusca.value = '';
+  atualizarBusca();
+  busca.showModal();
+});
+valorBusca.addEventListener('input', atualizarBusca);
+document.querySelector('#depositSearchForm').addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  atualizarBusca();
+  if (selecionarBusca.disabled) return;
+  busca.close();
+  abrirDeposito(valorBusca.valueAsNumber);
+});
 
 function montarTabela() {
   grid.replaceChildren();
@@ -186,10 +259,11 @@ function montarTabela() {
         botao.setAttribute('aria-label', `Depósito ${numero} concluído em ${item.banco}. Editar.`);
       }
     }
-    botao.hidden = estado.filtro === 'pendentes' ? Boolean(item) : estado.filtro === 'concluidos' ? !item : false;
+    botao.dataset.filtroOculto = estado.filtro === 'pendentes' ? String(Boolean(item)) : estado.filtro === 'concluidos' ? String(!item) : 'false';
     botao.addEventListener('click', () => abrirDeposito(numero));
     grid.appendChild(botao);
   }
+  atualizarPaginacao();
 }
 
 async function selecionarMeta(metaId) {
@@ -331,11 +405,27 @@ document.querySelectorAll('[data-close]').forEach((botao) => botao.addEventListe
 document.querySelectorAll('dialog').forEach((dialogo) => dialogo.addEventListener('click', (evento) => {
   if (evento.target === dialogo && dialogo.getAttribute('aria-busy') !== 'true') dialogo.close();
 }));
-document.querySelectorAll('.filter').forEach((botao) => botao.addEventListener('click', () => {
+document.querySelectorAll('[data-filter]').forEach((botao) => botao.addEventListener('click', () => {
   estado.filtro = botao.dataset.filter;
-  document.querySelectorAll('.filter').forEach((item) => item.classList.toggle('active', item === botao));
+  estado.pagina = 1;
+  document.querySelectorAll('[data-filter]').forEach((item) => item.classList.toggle('active', item === botao));
   montarTabela();
 }));
+paginaAnterior.addEventListener('click', () => { estado.pagina -= 1; atualizarPaginacao(); });
+proximaPagina.addEventListener('click', () => { estado.pagina += 1; atualizarPaginacao(); });
+let temporizadorRedimensionamento;
+addEventListener('resize', () => {
+  clearTimeout(temporizadorRedimensionamento);
+  temporizadorRedimensionamento = setTimeout(atualizarPaginacao, 120);
+});
+addEventListener('beforeprint', () => {
+  document.body.classList.add('print-ready');
+  [...grid.children].forEach((item) => { item.hidden = true; });
+});
+addEventListener('afterprint', () => {
+  document.body.classList.remove('print-ready');
+  atualizarPaginacao();
+});
 
 if (modoSimulacao) {
   simulacao = lerSimulacao();
