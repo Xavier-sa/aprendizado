@@ -539,7 +539,7 @@ def despesas_administrador():
             if not dados["fixa"]:
                 continue
             dados = {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor", "categoria_estudo",
-                         "categoria_lazer", "valor_diario", "banco_sobra")
+                         "categoria_lazer", "categoria_pendentes", "valor_diario", "banco_sobra")
                      if campo in dados}
         if dados.get("valor_diario"):
             dados = dict(dados, valor=str(Decimal(dados["valor_diario"]) * monthrange(mes.year, mes.month)[1]))
@@ -548,6 +548,8 @@ def despesas_administrador():
         if chave in CHAVES_LEGADAS_IMOVEL.values():
             legados_imovel[chave] = (item, mes_registro == mes)
         else:
+            if not item.get("categoria_estudo") and not item.get("categoria_lazer"):
+                item.setdefault("categoria_pendentes", item["nome"].strip().casefold() in NOMES_PENDENTES)
             despesas.append(item)
     extras_imovel = []
     for categoria, chave in CHAVES_LEGADAS_IMOVEL.items():
@@ -575,11 +577,13 @@ def despesas_administrador():
     despesas_registradas = despesas + list(itens_categorias.values()) + extras_imovel
     estudos = [item for item in despesas if item.get("categoria_estudo") in CATEGORIAS_ESTUDO]
     lazer = [item for item in despesas if item.get("categoria_lazer")]
+    pendentes = [item for item in despesas if item.get("categoria_pendentes")]
     gerais = [item for item in despesas if item.get("categoria_estudo") not in CATEGORIAS_ESTUDO
-              and not item.get("categoria_lazer")]
+              and not item.get("categoria_lazer") and not item.get("categoria_pendentes")]
     return render_template("admin_despesas.html", despesas=gerais, veiculos=veiculos, imovel=grupos["imovel"],
                            estudos=estudos, categorias_estudo=CATEGORIAS_ESTUDO,
                            lazer=lazer, resumo_lazer=resumo_despesas(lazer),
+                           pendentes=pendentes, resumo_pendentes=resumo_despesas(pendentes),
                            navegacao_mes=navegacao_mensal(mes, atual),
                            resumo=resumo_despesas(despesas_registradas),
                            mes=mes, campos_valor=CAMPOS_VALOR, erro=request.args.get("erro"))
@@ -587,7 +591,7 @@ def despesas_administrador():
 
 VEICULOS_DESPESAS = {"carro": "Carro", "moto": "Moto"}
 CATEGORIAS_VEICULARES = {
-    "ipva": "IPVA", "licenciamento": "Licenciamento", "pneus": "Pneus",
+    "ipva": "IPVA", "licenciamento": "Licenciamento", "gasolina": "Gasolina", "pneus": "Pneus",
     "oleo": "Óleo", "pecas": "Peças", "remendo": "Remendo", "outros": "Outros",
 }
 CATEGORIAS_IMOVEL = {
@@ -600,6 +604,10 @@ CHAVES_LEGADAS_IMOVEL = {"agua": "agua", "luz": "luz", "internet": "internet-cel
 CATEGORIAS_ESTUDO = {
     "ia": "IA e ferramentas", "faculdade": "Faculdade", "cursos": "Cursos",
     "pos": "Pós-graduação", "materiais": "Livros e materiais", "outros": "Outros estudos",
+}
+NOMES_PENDENTES = {
+    "cartão de crédito", "empréstimo shopee", "inter", "itaú", "mercado pago",
+    "neon", "nubank", "pagbank", "picpay",
 }
 
 
@@ -726,8 +734,11 @@ def editar_despesa_administrador(despesa_id, veiculo=None, categoria=None):
     )
     categoria_estudo = request.form.get("categoria_estudo", "") if veiculo is None else ""
     categoria_lazer = veiculo is None and request.form.get("categoria_lazer") == "1"
-    if categoria_lazer and categoria_estudo:
+    pendentes = request.form.get("categoria_pendentes") if veiculo is None else None
+    if sum(map(bool, (categoria_lazer, categoria_estudo, pendentes == "1"))) > 1:
         return redirect(url_for("despesas_administrador", **destino, erro="Escolha apenas uma categoria."))
+    if pendentes in {"0", "1"}:
+        dados["categoria_pendentes"] = pendentes == "1"
     if categoria_lazer:
         dados["categoria_lazer"] = True
     if categoria_estudo:
@@ -787,6 +798,8 @@ def editar_despesa_administrador(despesa_id, veiculo=None, categoria=None):
         """, (mes, Jsonb(dados), despesa_id, session["usuario_id"]))
         if resultado.rowcount != 1:
             return redirect(url_for("despesas_administrador", **destino, erro="Despesa não encontrada."))
+    if pendentes == "1":
+        return redirect(url_for("despesas_administrador", **destino, pendentes=1, _anchor="titulo-pendentes"), code=303)
     if categoria_lazer:
         return redirect(url_for("despesas_administrador", **destino, lazer=1, _anchor="titulo-lazer"), code=303)
     if categoria_estudo:

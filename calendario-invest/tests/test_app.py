@@ -276,6 +276,8 @@ class CalendarioInvestTestCase(unittest.TestCase):
             self.assertIn("R$ 240,00", pagina)
             self.assertNotIn("R$ 87,00", pagina)
             self.assertIn("/admin/despesas/veiculos/moto/oleo", pagina)
+            self.assertIn("/admin/despesas/veiculos/carro/gasolina", pagina)
+            self.assertIn("/admin/despesas/veiculos/moto/gasolina", pagina)
             rota = "/admin/despesas/veiculos/moto/oleo"
             resposta = self.client.post(rota, data={"mes": "2026-12", "valor": "50", "recorrencia": "fixa"})
             self.assertEqual(resposta.status_code, 303)
@@ -341,6 +343,28 @@ class CalendarioInvestTestCase(unittest.TestCase):
             dados = conexao.execute.call_args.args[1][1].obj
             self.assertEqual(dados["categoria_estudo"], "cursos")
             self.assertEqual(dados["valor"], "")
+
+    def test_caderno_agrupa_dividas_sem_duplicar_e_aceita_excecao(self):
+        from datetime import date
+
+        conexao = MagicMock()
+        conexao.execute.return_value.fetchall.return_value = [
+            ("banco", "Nubank", "mensal", None, False, None, None, "nubank"),
+            ("cartao", "Cartão de crédito", "avulsa", None, False, date(2026, 12, 1),
+             dict(nome="Cartão de crédito", valor="120.00", valor_pago="30.00"), "caderno-cartao"),
+            ("neon", "Neon", "avulsa", None, False, date(2026, 12, 1),
+             dict(nome="Neon", valor="", categoria_pendentes=False), "caderno-neon"),
+        ]
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "connect") as conectar:
+            conectar.return_value.__enter__.return_value = conexao
+            pagina = self.client.get("/admin/despesas?mes=2026-12").get_data(as_text=True)
+        pendentes, gerais = pagina.split("Despesas gerais", 1)
+        self.assertIn("Saldo a pagar: R$ 90,00", pendentes)
+        self.assertIn("Nubank", pendentes)
+        self.assertNotIn("Cartão de crédito", gerais)
+        self.assertNotIn("Nubank", gerais)
+        self.assertIn("Neon", gerais)
 
     def test_crud_lazer_calcula_reserva_mensal_e_preserva_banco(self):
         from datetime import date

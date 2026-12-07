@@ -32,6 +32,11 @@
           <option value="">Não</option>
           <option value="1" {% if item.get('categoria_lazer') %}selected{% endif %}>Sim</option>
         </select></label>
+        <label>Despesas pendentes<select name="categoria_pendentes">
+          <option value="">Classificar pelo nome</option>
+          <option value="1" {% if item.get('categoria_pendentes') is sameas true %}selected{% endif %}>Banco, cartão ou dívida</option>
+          <option value="0" {% if item.get('categoria_pendentes') is sameas false %}selected{% endif %}>Não incluir nesta seção</option>
+        </select></label>
         {% endif %}
         {% endif %}
         <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2">{{ item.get('descricao', '') }}</textarea></label>
@@ -171,6 +176,18 @@
           <div class="caderno-itens">
             {% for item in lazer %}{{ linha_despesa(item, situacoes) }}{% else %}
             <p>Nenhuma despesa de lazer neste mês. Use <strong>Nova despesa</strong> para cadastrar.</p>
+            {% endfor %}
+          </div>
+        </details>
+      </section>
+      <section class="caderno-veiculos" aria-labelledby="titulo-pendentes">
+        <h3 id="titulo-pendentes">Despesas pendentes</h3>
+        <details class="caderno-veiculo" {% if pendentes or request.args.get('pendentes') == '1' %}open{% endif %}>
+          <summary>Saldo a pagar: {{ resumo_pendentes.restante }}</summary>
+          {% if resumo_pendentes.pendentes %}<p class="form-help">O saldo considera só os valores informados.</p>{% endif %}
+          <div class="caderno-itens">
+            {% for item in pendentes %}{{ linha_despesa(item, situacoes) }}{% else %}
+            <p>Nenhum lançamento de banco, cartão ou dívida neste mês.</p>
             {% endfor %}
           </div>
         </details>

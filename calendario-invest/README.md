@@ -134,7 +134,7 @@ ou registrar o total pago no mês. Veja a evolução e as capturas em
 [Caderno de despesas](docs/CADERNO-DESPESAS.md).
 
 Em **Despesas fixas de veículos**, abra **Carro** ou **Moto** para registrar
-IPVA, licenciamento, pneus, óleo, peças, remendo e outros gastos. As categorias
+IPVA, licenciamento, gasolina, pneus, óleo, peças, remendo e outros gastos. As categorias
 aparecem todos os meses. Os valores e pagamentos ficam no mês em que foram
 lançados e entram no resumo do caderno.
 
@@ -156,6 +156,11 @@ Em **Lazer e entretenimento**, o caderno mostra o total previsto da
 categoria. Para um gasto diário, informe a reserva por dia e o banco da
 reserva. O valor previsto usa todos os dias do mês selecionado. O banco
 é uma indicação de onde guardar o dinheiro.
+
+Em **Despesas pendentes**, consulte bancos, cartões e dívidas e veja o saldo
+a pagar dos lançamentos com valor informado. Nomes conhecidos são agrupados
+automaticamente. Ao editar, você pode incluir ou tirar um lançamento da seção.
+[Veja as capturas em celular e desktop](docs/IMAGENS/validacoes/2026-12-07-despesas-pendentes/).
 [Capturas em celular e desktop](docs/IMAGENS/validacoes/2026-12-07-lazer-crud/).
 Na administração de contas, operações sobre IDs inválidos ou inexistentes
 retornam HTTP 404.
