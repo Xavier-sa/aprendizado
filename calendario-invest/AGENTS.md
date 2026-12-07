@@ -68,6 +68,10 @@ node --check static/app.js
   resumo do que mudou e mantenha a branch `docs/calendario-invest-capturas`
   sincronizada com a `main`, para que a documentação e as capturas reflitam
   sempre o estado atual do projeto.
+- Ao concluir uma entrega com commit, envie ao remoto os commits da branch
+  de trabalho e de `docs/calendario-invest-capturas`. Confira que as duas
+  branches remotas apontam para os commits publicados. Se o push falhar,
+  registre a falha e indique qual branch ficou pendente.
 - Não altere outros projetos do repositório `aprendizado`.
 
 ## Validação antes do commit

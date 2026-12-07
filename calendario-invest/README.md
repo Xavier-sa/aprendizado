@@ -195,6 +195,8 @@ Toda alteração feita em qualquer branch deve ser resumida neste `README.md`.
 A branch `docs/calendario-invest-capturas` deve permanecer sincronizada com a
 `main`, garantindo que a documentação e as capturas representem o estado atual
 do projeto.
+Ao concluir uma entrega com commit, publique a branch de trabalho e a branch
+de capturas no remoto e confirme os dois commits no GitHub.
 
 ## Testes
 
