@@ -1,4 +1,5 @@
 {% from 'componentes/navegacao_admin.html' import menu_admin %}
+{% from 'componentes/navegacao_mensal.html' import seletor_mensal %}
 {% macro dinheiro(campo, titulo, item) %}
   <label>{{ titulo }}<input name="{{ campo }}" inputmode="decimal" placeholder="0,00" value="{{ item.get(campo, '')|replace('.', ',') }}"></label>
 {% endmacro %}
@@ -91,15 +92,7 @@
       {{ menu_admin('despesas') }}
     </header>
     {% if erro %}<p class="auth-error" role="alert">{{ erro }}</p>{% endif %}
-    <nav class="caderno-mes" aria-label="Navegação mensal">
-      {% if anterior %}<a class="icon-button button-link" href="{{ url_for('despesas_administrador', mes=anterior) }}" aria-label="Mês anterior">‹</a>{% else %}<span></span>{% endif %}
-      <h2>{{ titulo_mes }}</h2>
-      {% if seguinte %}<a class="icon-button button-link" href="{{ url_for('despesas_administrador', mes=seguinte) }}" aria-label="Próximo mês">›</a>{% else %}<span></span>{% endif %}
-    </nav>
-    <details class="caderno-escolher">
-      <summary>Escolher outro mês</summary>
-      <form method="get"><label>Mês e ano<input type="month" name="mes" value="{{ mes.isoformat()[:7] }}" required></label><button class="secondary" type="submit">Abrir</button></form>
-    </details>
+    {{ seletor_mensal(navegacao_mes, 'despesas_administrador') }}
     <section aria-label="Resumo financeiro">
       <dl class="caderno-resumo">
         <div><dt>Total previsto</dt><dd>{{ resumo.previsto }}</dd></div>

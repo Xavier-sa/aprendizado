@@ -124,7 +124,12 @@ Veja a validação em [celular e desktop](docs/IMAGENS/validacoes/2026-12-06-cad
 Use **Remover deste mês**, dentro de uma despesa, para retirá-la do caderno
 do mês exibido. A ação pede confirmação e preserva os demais meses e a
 recorrência.
-Use as setas para trocar de mês, busque pelo nome e abra uma linha para editar
+Use **Mês anterior** e **Mês seguinte** para navegar. Os links mostram o mês
+e o ano de destino. Use **Voltar ao mês atual** ou escolha outro mês no
+seletor. O mês atual segue o horário de São Paulo.
+Veja a [navegação no celular](docs/IMAGENS/validacoes/2026-12-07-navegacao-mensal/navegacao-390.png)
+e no [desktop](docs/IMAGENS/validacoes/2026-12-07-navegacao-mensal/navegacao-1280.png).
+Busque pelo nome e abra uma linha para editar
 ou registrar o total pago no mês. Veja a evolução e as capturas em
 [Caderno de despesas](docs/CADERNO-DESPESAS.md).
 

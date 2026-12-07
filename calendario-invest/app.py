@@ -495,7 +495,8 @@ def despesas_administrador():
     usuario_id = session["usuario_id"]
     if "despesa_csrf" not in session:
         session["despesa_csrf"] = uuid4().hex
-    mes = mes_despesas(request.args.get("mes"))
+    atual = mes_atual_despesas()
+    mes = mes_despesas(request.args.get("mes"), atual)
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
         preparar_despesas_mensais(conexao)
         linhas = conexao.execute("""
@@ -568,17 +569,11 @@ def despesas_administrador():
     veiculos = {titulo: grupos[grupo] for grupo, titulo in VEICULOS_DESPESAS.items()}
     grupos["imovel"].extend(extras_imovel)
     despesas_registradas = despesas + list(itens_categorias.values()) + extras_imovel
-    anterior = (mes - timedelta(days=1)).replace(day=1) if mes != date.min else None
-    seguinte = (mes + timedelta(days=32)).replace(day=1) if mes < date(9999, 12, 1) else None
-    meses = ("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto",
-             "Setembro", "Outubro", "Novembro", "Dezembro")
     estudos = [item for item in despesas if item.get("categoria_estudo") in CATEGORIAS_ESTUDO]
     gerais = [item for item in despesas if item.get("categoria_estudo") not in CATEGORIAS_ESTUDO]
     return render_template("admin_despesas.html", despesas=gerais, veiculos=veiculos, imovel=grupos["imovel"],
                            estudos=estudos, categorias_estudo=CATEGORIAS_ESTUDO,
-                           titulo_mes=f"{meses[mes.month - 1]} de {mes.year}",
-                           anterior=anterior.isoformat()[:7] if anterior else None,
-                           seguinte=seguinte.isoformat()[:7] if seguinte else None,
+                           navegacao_mes=navegacao_mensal(mes, atual),
                            resumo=resumo_despesas(despesas_registradas),
                            mes=mes, campos_valor=CAMPOS_VALOR, erro=request.args.get("erro"))
 
@@ -646,11 +641,30 @@ def resumo_despesas(despesas):
                 desconto=total("desconto"))
 
 
-def mes_despesas(texto):
+def mes_atual_despesas():
+    return datetime.now(ZoneInfo("America/Sao_Paulo")).date().replace(day=1)
+
+
+def mes_despesas(texto, atual=None):
     try:
         return date.fromisoformat(f"{texto}-01")
     except ValueError:
-        return date.today().replace(day=1)
+        return atual or mes_atual_despesas()
+
+
+def navegacao_mensal(mes, atual):
+    nomes = ("Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+             "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro")
+    anterior = (mes - timedelta(days=1)).replace(day=1) if mes > date.min else None
+    seguinte = (mes + timedelta(days=32)).replace(day=1) if mes < date(9999, 12, 1) else None
+
+    def periodo(data):
+        if data is None:
+            return None
+        return {"valor": data.isoformat()[:7], "titulo": f"{nomes[data.month - 1]} de {data.year}"}
+
+    return {"selecionado": periodo(mes), "atual": periodo(atual),
+            "anterior": periodo(anterior), "seguinte": periodo(seguinte)}
 
 
 def preparar_despesas_mensais(conexao):

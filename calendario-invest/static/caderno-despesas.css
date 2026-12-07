@@ -26,10 +26,33 @@
   font:inherit;
   resize:vertical;
 }
-.caderno-mes { display:flex; justify-content:center; align-items:center; gap:16px; }
-.caderno-mes h2 { margin:0; text-align:center; font-size:clamp(1.05rem,4vw,1.5rem); }
-.caderno-escolher { margin:12px auto 24px; text-align:center; }
-.caderno-escolher form { display:flex; flex-wrap:wrap; justify-content:center; align-items:end; gap:10px; margin-top:10px; }
+.mensal {
+  margin:0 0 24px; padding:clamp(14px, 3vw, 24px);
+  text-align:center; background:var(--panel); border:1px solid #c4d4e3;
+  border-radius:16px; box-shadow:0 5px 16px #14314d12;
+}
+.mensal h2 { margin:0; font-size:clamp(1.35rem, 4vw, 2rem); }
+.mensal-atual {
+  display:inline-flex; align-items:center; min-height:44px; margin:4px 0;
+  color:var(--accent); font-weight:700;
+}
+.mensal-vizinhos {
+  display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;
+  max-width:520px; margin:0 auto;
+}
+.mensal-link {
+  display:grid; gap:3px; padding:9px 8px; min-height:52px; border-radius:10px;
+  border:1px solid #b6cde2; background:#e8f0f7; color:#173e63;
+  text-decoration:none; overflow-wrap:anywhere;
+}
+.mensal-link:hover { background:#dbeaf4; }
+.mensal-link span { font-size:.8rem; }
+.mensal-seletor {
+  display:flex; align-items:end; justify-content:center; gap:8px;
+  margin-top:14px; text-align:left;
+}
+.mensal-seletor label { min-width:0; }
+.mensal-seletor button { min-height:44px; }
 .caderno-resumo { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:8px; }
 .caderno-resumo > div { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; }
 .caderno-resumo dt,.caderno-totais dt { color:var(--muted); font-size:.85rem; }
@@ -121,11 +144,9 @@
 .caderno-acoes button { min-height:42px; padding:0 12px; border-radius:8px; cursor:pointer; }
 #confirmar-pagamento { width:min(420px,calc(100% - 24px)); }
 @media (max-width:640px) {
-  .caderno-mes { gap:10px; }
-  .caderno-mes .icon-button { width:36px; min-height:36px; border-radius:9px; }
   .caderno-filtros { gap:8px; }
   .pagina-despesas main :is(input,select) { min-width:0; height:38px; font-size:1rem; }
-  .caderno-acoes button,.caderno-escolher button,.caderno-pagas { min-height:36px; font-size:.85rem; }
+  .caderno-acoes button,.caderno-pagas { min-height:36px; font-size:.85rem; }
   .caderno-form { padding:12px; }
   .caderno-resumo,.caderno-filtros { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .caderno-item > summary {

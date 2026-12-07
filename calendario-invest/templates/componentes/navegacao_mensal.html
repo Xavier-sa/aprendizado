@@ -1,0 +1,26 @@
+{% macro link_periodo(periodo, rotulo, destino) %}
+  {% if periodo %}
+  <a class="mensal-link" href="{{ url_for(destino, mes=periodo.valor) }}">
+    <span>{{ rotulo }}</span><strong>{{ periodo.titulo }}</strong>
+  </a>
+  {% endif %}
+{% endmacro %}
+
+{% macro seletor_mensal(periodos, destino) %}
+<nav class="mensal" aria-label="Navegação mensal">
+  <h2><time datetime="{{ periodos.selecionado.valor }}">{{ periodos.selecionado.titulo }}</time></h2>
+  {% if periodos.selecionado.valor == periodos.atual.valor %}
+  <p class="mensal-atual">Mês atual</p>
+  {% else %}
+  <a class="mensal-atual" href="{{ url_for(destino, mes=periodos.atual.valor) }}">Voltar ao mês atual</a>
+  {% endif %}
+  <div class="mensal-vizinhos">
+    {{ link_periodo(periodos.anterior, 'Mês anterior', destino) }}
+    {{ link_periodo(periodos.seguinte, 'Mês seguinte', destino) }}
+  </div>
+  <form class="mensal-seletor" method="get" action="{{ url_for(destino) }}">
+    <label>Ir para outro mês<input type="month" name="mes" value="{{ periodos.selecionado.valor }}" required></label>
+    <button class="secondary" type="submit">Ir</button>
+  </form>
+</nav>
+{% endmacro %}
