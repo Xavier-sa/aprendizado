@@ -36,6 +36,13 @@ mostra a opção de contribuição voluntária quando o Pix está habilitado.
 
 ### Caderno de despesas em revisão
 
+**Despesas pendentes** reúne bancos, cartões e dívidas e mostra o saldo a
+pagar dos registros com valor informado. O agrupamento pode ser ajustado
+na edição. **Gasolina** está disponível em Carro e Moto, junto a Pneus.
+
+- [Despesas pendentes no celular](docs/IMAGENS/validacoes/2026-12-07-despesas-pendentes/pendentes-390.png)
+- [Despesas pendentes no desktop](docs/IMAGENS/validacoes/2026-12-07-despesas-pendentes/pendentes-1280.png)
+
 O caderno agrupa **Lazer e entretenimento**, totaliza os lançamentos e
 permite calcular a reserva pelos dias do mês e indicar o banco. A revisão
 do CRUD também validou a edição da reserva e a rejeição de IDs inválidos
