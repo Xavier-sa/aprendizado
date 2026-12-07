@@ -36,6 +36,14 @@ mostra a opção de contribuição voluntária quando o Pix está habilitado.
 
 ### Caderno de despesas em revisão
 
+O caderno agrupa **Lazer e entretenimento**, totaliza os lançamentos e
+permite calcular a reserva pelos dias do mês e indicar o banco. A revisão
+do CRUD também validou a edição da reserva e a rejeição de IDs inválidos
+ou inexistentes na administração de contas.
+
+- [Lazer no celular](docs/IMAGENS/validacoes/2026-12-07-lazer-crud/lazer-390.png)
+- [Lazer no desktop](docs/IMAGENS/validacoes/2026-12-07-lazer-crud/lazer-1280.png)
+
 A navegação mensal mostra o mês e o ano de destino nos links de mês
 anterior e seguinte. Também permite voltar ao mês atual de São Paulo ou
 escolher outro período em um seletor. Os controles usam um componente Jinja.
