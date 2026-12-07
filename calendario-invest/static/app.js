@@ -116,7 +116,12 @@ function aplicarDados(dados) {
 function renderizar() {
   const meta = estado.meta;
   if (!meta) return;
-  grid.classList.toggle('impressao-compacta', meta.quantidade > 120);
+  // A4 paisagem com margens de 12 mm e 1 mm de folga vertical.
+  const colunas = Math.max(1, Math.round(Math.sqrt(meta.quantidade * 273 / 185)));
+  const linhas = Math.max(1, Math.ceil(meta.quantidade / colunas));
+  grid.style.setProperty('--colunas-impressao', colunas);
+  grid.style.setProperty('--linhas-impressao', linhas);
+  grid.style.setProperty('--fonte-impressao', `${Math.min(24, 185 / linhas * 0.85)}pt`);
   document.querySelector('#tituloMeta').textContent = `${meta.nome} · ${moeda.format(meta.meta)}`;
   document.querySelector('#totalDepositado').textContent = moeda.format(meta.total);
   document.querySelector('#restante').textContent = moeda.format(meta.restante);
@@ -417,14 +422,6 @@ let temporizadorRedimensionamento;
 addEventListener('resize', () => {
   clearTimeout(temporizadorRedimensionamento);
   temporizadorRedimensionamento = setTimeout(atualizarPaginacao, 120);
-});
-addEventListener('beforeprint', () => {
-  document.body.classList.add('print-ready');
-  [...grid.children].forEach((item) => { item.hidden = true; });
-});
-addEventListener('afterprint', () => {
-  document.body.classList.remove('print-ready');
-  atualizarPaginacao();
 });
 
 if (modoSimulacao) {

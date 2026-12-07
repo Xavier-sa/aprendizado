@@ -112,7 +112,6 @@ h1 { font-size:clamp(1.6rem,4vw,2.45rem); margin-bottom:0; }
 .grid-pagination { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:18px; }
 .grid-pagination span { min-width:56px; text-align:center; color:var(--muted); font-weight:700; }
 .print-watermark { display:none; }
-.print-ready #depositGrid.impressao-compacta .deposit { height:6mm !important; min-height:6mm !important; padding:.5mm !important; border:1px solid #555 !important; border-radius:1mm !important; background:transparent !important; color:#111 !important; font-size:8pt !important; box-shadow:none !important; transform:none !important; }
 .deposit { position:relative; min-height:58px; border:1px solid var(--border); border-radius:9px; color:var(--text); background:var(--panel-2); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:.16s ease; overflow:hidden; }
 .deposit span { font-weight:800; }
 .deposit small { margin-top:3px; color:var(--muted); font-size:.68rem; }
@@ -429,12 +428,18 @@ button:disabled,select:disabled { opacity:.5; cursor:not-allowed; }
   .painel .app-shell { width:100%; padding:0; }
   .painel :is(.topbar,.goal-switcher,.summary,.grid-header,.grid-pagination,.empty-state,dialog,.toast,.links-legais,footer) { display:none !important; }
   .painel .grid-card { position:relative; z-index:1; margin:0; padding:0; border:0; background:transparent; }
-  .painel #depositGrid { display:grid !important; grid-template-columns:repeat(12,minmax(0,1fr)); gap:1.5mm; margin-top:2mm; }
-  .painel #depositGrid .deposit[hidden],.painel #depositGrid .deposit { display:flex !important; break-inside:avoid; min-height:9mm !important; padding:0.5mm !important; border:1px solid #555 !important; border-radius:1mm !important; background:transparent !important; color:#111 !important; font-size:10pt !important; box-shadow:none !important; transform:none !important; }
-  .painel #depositGrid .deposit.completed { border-color:#555; border-width:1px; }
+  .painel #depositGrid {
+    display:grid !important; height:185mm; margin:0; gap:.65mm;
+    grid-template-columns:repeat(var(--colunas-impressao, 1),minmax(0,1fr));
+    grid-template-rows:repeat(var(--linhas-impressao, 1),minmax(0,1fr));
+  }
+  .painel #depositGrid .deposit[hidden],.painel #depositGrid .deposit {
+    display:flex !important; min-height:0; min-width:0; padding:0;
+    break-inside:avoid; border:1px solid #555; border-radius:.6mm;
+    background:transparent; color:#111; font-size:var(--fonte-impressao, 10pt);
+    line-height:1; box-shadow:none; transform:none; transition:none;
+  }
   .painel #depositGrid .deposit small,.painel .deposit-mark { display:none !important; }
-  .painel #depositGrid.impressao-compacta { grid-template-columns:repeat(16,minmax(0,1fr)); gap:1mm; }
-  .painel #depositGrid.impressao-compacta .deposit { height:6mm !important; min-height:6mm !important; font-size:8pt !important; line-height:1; }
   .painel:not(.visitante) .print-watermark { position:fixed; inset:0; z-index:0; display:block; width:100%; height:100%; pointer-events:none; }
   .print-watermark text { fill:#efefef; font-weight:800; }
 }

@@ -265,7 +265,7 @@ A lupa **Buscar valor** encontra um número da meta em qualquer página e abre o
 
 ### Grade paginada e impressão para marcação manual
 
-A grade divide automaticamente os números em páginas quando eles não cabem na tela. Na impressão aparecem apenas os números em quadradinhos e uma única marca-d'água clara, com o valor da meta em tamanho grande atravessando a folha na diagonal.
+A grade divide automaticamente os números em páginas quando eles não cabem na tela. Na impressão, a quantidade de números define as linhas e colunas para aproveitar a largura e a altura de uma folha A4 em paisagem. O valor da meta aparece como uma única marca-d'água clara na diagonal.
 
 - Adicionar autenticação para separar os dados de diferentes pessoas.
 - Permitir renomear bancos cadastrados.
