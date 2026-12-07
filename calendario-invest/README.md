@@ -36,6 +36,13 @@ mostra a opção de contribuição voluntária quando o Pix está habilitado.
 
 ### Caderno de despesas em revisão
 
+A navegação mensal mostra o mês e o ano de destino nos links de mês
+anterior e seguinte. Também permite voltar ao mês atual de São Paulo ou
+escolher outro período em um seletor. Os controles usam um componente Jinja.
+
+- [Navegação mensal no celular](docs/IMAGENS/validacoes/2026-12-07-navegacao-mensal/navegacao-390.png)
+- [Navegação mensal no desktop](docs/IMAGENS/validacoes/2026-12-07-navegacao-mensal/navegacao-1280.png)
+
 A atualização preparada na branch `calendario-invest` identifica as seções
 com fundos suaves, exibe a situação em selos e dá um rótulo explícito à
 edição de cada despesa. As capturas usam dados fictícios.
