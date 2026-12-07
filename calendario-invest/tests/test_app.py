@@ -342,6 +342,47 @@ class CalendarioInvestTestCase(unittest.TestCase):
             self.assertEqual(dados["categoria_estudo"], "cursos")
             self.assertEqual(dados["valor"], "")
 
+    def test_crud_lazer_calcula_reserva_mensal_e_preserva_banco(self):
+        from datetime import date
+
+        conexao = MagicMock()
+        conexao.execute.return_value.rowcount = 1
+        id_ = "00000000-0000-0000-0000-000000000002"
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "connect") as conectar:
+            conectar.return_value.__enter__.return_value = conexao
+            form = {"nome": "Reserva de exemplo", "mes": "2026-12", "categoria_lazer": "1",
+                    "valor_diario": "2,00", "recorrencia": "fixa", "banco_sobra": "Banco de exemplo"}
+            resposta = self.client.post("/admin/despesas/nova", data=form)
+            self.assertEqual(resposta.status_code, 303)
+            registro = conexao.execute.call_args.args[1][1].obj
+            self.assertEqual(registro["valor"], "62.00")
+            conexao.execute.return_value.fetchall.return_value = [
+                (id_, form["nome"], "avulsa", None, False, date(2026, 12, 1), registro, "caderno-teste")
+            ]
+            for mes, valor in (("2027-02", "56,00"), ("2028-02", "58,00"), ("2027-04", "60,00")):
+                pagina = self.client.get(f"/admin/despesas?mes={mes}").get_data(as_text=True)
+                self.assertIn(f"Total previsto: R$ {valor}", pagina)
+                self.assertIn("Reserva em Banco de exemplo", pagina)
+            form.update(mes="2027-02", valor_diario="3,00", banco_sobra="Outro banco")
+            self.assertEqual(self.client.post(f"/admin/despesas/{id_}/editar", data=form).status_code, 303)
+            editado = conexao.execute.call_args.args[1][1].obj
+            self.assertEqual((editado["valor"], editado["banco_sobra"]), ("84.00", "Outro banco"))
+
+    def test_crud_de_usuarios_rejeita_ids_invalidos_e_inexistentes(self):
+        db = MagicMock()
+        db.execute.return_value.fetchone.return_value = None
+        db.execute.return_value.rowcount = 0
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "connect") as conectar:
+            conectar.return_value.__enter__.return_value = db
+            for acao in ("editar", "alternar", "excluir"):
+                self.assertEqual(self.client.post(f"/admin/usuarios/invalido/{acao}").status_code, 404)
+            conectar.assert_not_called()
+            for acao in ("editar", "alternar", "excluir"):
+                rota = f"/admin/usuarios/00000000-0000-0000-0000-000000000002/{acao}"
+                self.assertEqual(self.client.post(rota, data={"nome": "Exemplo", "email": "teste@example.com"}).status_code, 404)
+
     def test_carne_repete_previsto_sem_repetir_pagamento_ou_desconto(self):
         from datetime import date
 

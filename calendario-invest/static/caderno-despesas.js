@@ -70,7 +70,10 @@ for (const formulario of document.querySelectorAll('.caderno-form')) {
     if (!formulario.reportValidity()) return;
     formularioPagamento = formulario;
     document.querySelector('#despesa-confirmada').textContent = formulario.elements.nome.value;
-    valorConfirmado.value = formulario.elements.valor_pago.value || formulario.elements.valor.value;
+    const reservaDiaria = formulario.elements.categoria_lazer?.value === '1' &&
+      formulario.elements.valor_diario?.value.trim();
+    valorConfirmado.value = formulario.elements.valor_pago.value ||
+      (reservaDiaria ? '' : formulario.elements.valor.value);
     erroPagamento.hidden = true;
     dialogo.showModal();
   });

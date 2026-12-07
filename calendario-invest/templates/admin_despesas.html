@@ -27,6 +27,12 @@
           <option value="{{ chave }}" {% if item.get('categoria_estudo') == chave %}selected{% endif %}>{{ titulo }}</option>
           {% endfor %}
         </select></label>
+        {% if not estudo %}
+        <label>Lazer e entretenimento<select name="categoria_lazer">
+          <option value="">Não</option>
+          <option value="1" {% if item.get('categoria_lazer') %}selected{% endif %}>Sim</option>
+        </select></label>
+        {% endif %}
         {% endif %}
         <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2">{{ item.get('descricao', '') }}</textarea></label>
       </div>
@@ -36,6 +42,10 @@
       <div class="caderno-campos">
         {{ dinheiro('valor', 'Quanto devo pagar?', item) }}
         {{ dinheiro('valor_pago', 'Quanto paguei?', item) }}
+        {% if not item.grupo and not estudo %}
+        {{ dinheiro('valor_diario', 'Reserva diária de lazer (substitui o valor mensal)', item) }}
+        <label>Banco da reserva ou da economia<input name="banco_sobra" maxlength="100" value="{{ item.get('banco_sobra', '') }}"></label>
+        {% endif %}
         <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value="{{ item.get('banco_pagamento', '') }}"></label>
       </div>
     </fieldset>
@@ -45,7 +55,7 @@
         {{ dinheiro('valor_atrasado', 'Valor atrasado', item) }}
         {{ dinheiro('valor_antecipado', 'Valor antecipado', item) }}
         {{ dinheiro('desconto', 'Desconto recebido', item) }}
-        <label>Onde guardei a economia?<input name="banco_sobra" maxlength="100" value="{{ item.get('banco_sobra', '') }}"></label>
+        {% if item.grupo or estudo %}<label>Banco da reserva<input name="banco_sobra" maxlength="100" value="{{ item.get('banco_sobra', '') }}"></label>{% endif %}
       </div>
     </details>
     <div class="caderno-acoes">
@@ -58,7 +68,12 @@
 {% macro linha_despesa(item, situacoes) %}
   <details class="caderno-item" data-situacao="{{ item.situacao }}">
     <summary>
-      <span class="caderno-nome">{{ item.nome }}{% if item.dia_vencimento %}<small class="caderno-vencimento">Vence dia {{ item.dia_vencimento }}</small>{% elif item.categoria_estudo and categorias_estudo[item.categoria_estudo] != item.nome %}<small class="caderno-vencimento">{{ categorias_estudo[item.categoria_estudo] }}</small>{% endif %}</span>
+      <span class="caderno-nome">
+        {{ item.nome }}
+        {% if item.dia_vencimento %}<small class="caderno-vencimento">Vence dia {{ item.dia_vencimento }}</small>
+        {% elif item.categoria_estudo and categorias_estudo[item.categoria_estudo] != item.nome %}<small class="caderno-vencimento">{{ categorias_estudo[item.categoria_estudo] }}</small>{% endif %}
+        {% if item.get('categoria_lazer') and item.get('banco_sobra') %}<small class="caderno-vencimento">Reserva em {{ item.banco_sobra }}</small>{% endif %}
+      </span>
       <span class="caderno-valor">{{ item.valor_exibido }}</span>
       {% if item.situacao != 'sem-valor' %}<span class="caderno-situacao {{ item.situacao }}">{{ situacoes[item.situacao] }}</span>{% endif %}
       <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
@@ -145,6 +160,17 @@
           <div class="caderno-itens">
             {% for item in estudos %}{{ linha_despesa(item, situacoes) }}{% else %}
             <p>Nenhuma despesa de estudos neste mês.</p>
+            {% endfor %}
+          </div>
+        </details>
+      </section>
+      <section class="caderno-veiculos" aria-labelledby="titulo-lazer">
+        <h3 id="titulo-lazer">Lazer e entretenimento</h3>
+        <details class="caderno-veiculo" {% if lazer or request.args.get('lazer') == '1' %}open{% endif %}>
+          <summary>Total previsto: {{ resumo_lazer.previsto }}</summary>
+          <div class="caderno-itens">
+            {% for item in lazer %}{{ linha_despesa(item, situacoes) }}{% else %}
+            <p>Nenhuma despesa de lazer neste mês. Use <strong>Nova despesa</strong> para cadastrar.</p>
             {% endfor %}
           </div>
         </details>

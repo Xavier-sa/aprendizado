@@ -1,4 +1,5 @@
 from datetime import date, datetime, timedelta
+from calendar import monthrange
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 from hmac import compare_digest
@@ -537,8 +538,11 @@ def despesas_administrador():
         elif mes_registro != mes:
             if not dados["fixa"]:
                 continue
-            dados = {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor", "categoria_estudo")
+            dados = {campo: dados[campo] for campo in ("nome", "descricao", "fixa", "valor", "categoria_estudo",
+                         "categoria_lazer", "valor_diario", "banco_sobra")
                      if campo in dados}
+        if dados.get("valor_diario"):
+            dados = dict(dados, valor=str(Decimal(dados["valor_diario"]) * monthrange(mes.year, mes.month)[1]))
         item = dict(dados, id=id_, situacao=situacao_despesa(dados),
                     valor_exibido=moeda_despesa(Decimal(dados["valor"])) if dados["valor"] else "Valor a informar")
         if chave in CHAVES_LEGADAS_IMOVEL.values():
@@ -570,9 +574,12 @@ def despesas_administrador():
     grupos["imovel"].extend(extras_imovel)
     despesas_registradas = despesas + list(itens_categorias.values()) + extras_imovel
     estudos = [item for item in despesas if item.get("categoria_estudo") in CATEGORIAS_ESTUDO]
-    gerais = [item for item in despesas if item.get("categoria_estudo") not in CATEGORIAS_ESTUDO]
+    lazer = [item for item in despesas if item.get("categoria_lazer")]
+    gerais = [item for item in despesas if item.get("categoria_estudo") not in CATEGORIAS_ESTUDO
+              and not item.get("categoria_lazer")]
     return render_template("admin_despesas.html", despesas=gerais, veiculos=veiculos, imovel=grupos["imovel"],
                            estudos=estudos, categorias_estudo=CATEGORIAS_ESTUDO,
+                           lazer=lazer, resumo_lazer=resumo_despesas(lazer),
                            navegacao_mes=navegacao_mensal(mes, atual),
                            resumo=resumo_despesas(despesas_registradas),
                            mes=mes, campos_valor=CAMPOS_VALOR, erro=request.args.get("erro"))
@@ -718,12 +725,21 @@ def editar_despesa_administrador(despesa_id, veiculo=None, categoria=None):
         veiculo is None and request.form.get("recorrencia") == "fixa"
     )
     categoria_estudo = request.form.get("categoria_estudo", "") if veiculo is None else ""
+    categoria_lazer = veiculo is None and request.form.get("categoria_lazer") == "1"
+    if categoria_lazer and categoria_estudo:
+        return redirect(url_for("despesas_administrador", **destino, erro="Escolha apenas uma categoria."))
+    if categoria_lazer:
+        dados["categoria_lazer"] = True
     if categoria_estudo:
         if categoria_estudo not in CATEGORIAS_ESTUDO:
             abort(400)
         dados["categoria_estudo"] = categoria_estudo
     try:
         dados.update({campo: ler_valor_despesa(request.form.get(campo, "")) for campo, _ in CAMPOS_VALOR})
+        valor_diario = ler_valor_despesa(request.form.get("valor_diario", "")) if categoria_lazer else ""
+        if valor_diario:
+            dados["valor_diario"] = valor_diario
+            dados["valor"] = ler_valor_despesa(str(Decimal(valor_diario) * monthrange(mes.year, mes.month)[1]))
     except (ValueError, InvalidOperation):
         return redirect(url_for("despesas_administrador", **destino, erro="Informe valores válidos com até duas casas decimais."))
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
@@ -771,6 +787,8 @@ def editar_despesa_administrador(despesa_id, veiculo=None, categoria=None):
         """, (mes, Jsonb(dados), despesa_id, session["usuario_id"]))
         if resultado.rowcount != 1:
             return redirect(url_for("despesas_administrador", **destino, erro="Despesa não encontrada."))
+    if categoria_lazer:
+        return redirect(url_for("despesas_administrador", **destino, lazer=1, _anchor="titulo-lazer"), code=303)
     if categoria_estudo:
         return redirect(url_for("despesas_administrador", **destino, estudos=1, _anchor="titulo-estudos"), code=303)
     return redirect(url_for("despesas_administrador", **destino))
@@ -798,10 +816,11 @@ def excluir_despesa_administrador(despesa_id):
     return redirect(url_for("despesas_administrador", mes=mes.strftime("%Y-%m")), code=303)
 
 
-@app.post("/admin/usuarios/<usuario_id>/editar")
+@app.post("/admin/usuarios/<uuid:usuario_id>/editar")
 @login_obrigatorio
 @admin_obrigatorio
 def editar_usuario(usuario_id):
+    usuario_id = str(usuario_id)
     nome = str(request.form.get("nome", "")).strip()
     email = str(request.form.get("email", "")).strip().casefold()
     papel = str(request.form.get("papel", "usuario"))
@@ -816,34 +835,42 @@ def editar_usuario(usuario_id):
         ).fetchone()
         if duplicado:
             return redirect(url_for("administrar_usuarios", erro="E-mail já cadastrado."))
-        conexao.execute(
+        resultado = conexao.execute(
             "UPDATE usuarios SET nome = %s, email = %s, papel = %s WHERE id = %s",
             (nome, email, papel, usuario_id),
         )
+        if resultado.rowcount != 1:
+            abort(404)
     return redirect(url_for("administrar_usuarios"))
 
 
-@app.post("/admin/usuarios/<usuario_id>/alternar")
+@app.post("/admin/usuarios/<uuid:usuario_id>/alternar")
 @login_obrigatorio
 @admin_obrigatorio
 def alternar_usuario(usuario_id):
+    usuario_id = str(usuario_id)
     if usuario_id == session["usuario_id"]:
         return redirect(url_for("administrar_usuarios", erro="Você não pode desativar sua própria conta."))
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
         garantir_banco_preparado(conexao)
-        conexao.execute("UPDATE usuarios SET ativo = NOT ativo WHERE id = %s", (usuario_id,))
+        resultado = conexao.execute("UPDATE usuarios SET ativo = NOT ativo WHERE id = %s", (usuario_id,))
+        if resultado.rowcount != 1:
+            abort(404)
     return redirect(url_for("administrar_usuarios"))
 
 
-@app.post("/admin/usuarios/<usuario_id>/excluir")
+@app.post("/admin/usuarios/<uuid:usuario_id>/excluir")
 @login_obrigatorio
 @admin_obrigatorio
 def excluir_usuario(usuario_id):
+    usuario_id = str(usuario_id)
     if usuario_id == session["usuario_id"]:
         return redirect(url_for("administrar_usuarios", erro="Você não pode excluir sua própria conta."))
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
         garantir_banco_preparado(conexao)
-        conexao.execute("DELETE FROM usuarios WHERE id = %s", (usuario_id,))
+        resultado = conexao.execute("DELETE FROM usuarios WHERE id = %s", (usuario_id,))
+        if resultado.rowcount != 1:
+            abort(404)
     return redirect(url_for("administrar_usuarios"))
 
 

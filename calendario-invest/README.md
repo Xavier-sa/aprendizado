@@ -152,6 +152,14 @@ Em **Estudos**, cadastre despesas de IA, faculdade, cursos, pós-graduação
 e materiais. Também é possível mover uma despesa geral para essa seção
 selecionando uma categoria de estudos ao editar.
 
+Em **Lazer e entretenimento**, o caderno mostra o total previsto da
+categoria. Para um gasto diário, informe a reserva por dia e o banco da
+reserva. O valor previsto usa todos os dias do mês selecionado. O banco
+é uma indicação de onde guardar o dinheiro.
+[Capturas em celular e desktop](docs/IMAGENS/validacoes/2026-12-07-lazer-crud/).
+Na administração de contas, operações sobre IDs inválidos ou inexistentes
+retornam HTTP 404.
+
 A **Árvore Financeira** acompanha a meta ativa. Abra o modal pelo botão ao lado
 de **Nova meta**. Cada posição de depósito
 registrada ganha uma folha. O valor guardado determina o crescimento e as etapas
