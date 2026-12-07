@@ -45,6 +45,9 @@ confirmação e verificação de acesso à conta. Os demais meses e a recorrênc
 são preservados. A regra de manutenção exige criação, consulta, edição e
 remoção ou arquivamento no backend para novos cadastros.
 
+Ao concluir uma entrega com commit, publique a branch de trabalho e esta
+branch de capturas no remoto. Confirme que os dois commits estão no GitHub.
+
 - [Celular, 390 px](docs/IMAGENS/validacoes/2026-12-06-caderno-legibilidade/caderno-390.png)
 - [Desktop, 1280 px](docs/IMAGENS/validacoes/2026-12-06-caderno-legibilidade/caderno-1280.png)
 | Caderno de despesas | Cadastro de despesas pontuais ou recorrentes, busca, filtros, previsão, pagamentos parciais ou integrais, descontos e saldo por mês. |
