@@ -1,6 +1,4 @@
-Aqui estão os links diretos para os repositórios e recursos mencionados, organizados por categoria:
-
----
+# Repositórios e recursos para estudo
 
 ### **Para Iniciantes**
 1. **[Awesome Python Projects](https://github.com/krishnakumarsekar/awesome-python-projects)**  
@@ -56,7 +54,3 @@ Aqui estão os links diretos para os repositórios e recursos mencionados, organ
 
 2. **[Snake Game](https://github.com/nihilistic94/Snake-Game)**  
    - Implementação simples do jogo da cobrinha.
-
----
-
-Esses endereços levam diretamente para os projetos e repositórios mencionados. Se você precisar de mais informações sobre como usá-los ou configurá-los, posso ajudar! 🚀
