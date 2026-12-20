@@ -1,5 +1,10 @@
 import unittest
-from solution import solution
+
+if __package__:
+    from .solucao import solution
+else:
+    from solucao import solution
+
 
 class SolutionTests(unittest.TestCase):
 
@@ -33,5 +38,17 @@ class SolutionTests(unittest.TestCase):
     def test10(self):
         self.assertEqual(solution("a" * 250 + "b" * 250), list(range(250)))
 
-if __name__ == '__main__':
+
+class TestCasosDaAula(unittest.TestCase):
+    def test_exemplo(self):
+        self.assertEqual(solution("Hello WORLD"), [1, 4, 7])
+
+    def test_vazio(self):
+        self.assertEqual(solution(""), [])
+
+    def test_vogais_sem_acento(self):
+        self.assertEqual(solution("áéA!"), [2])
+
+
+if __name__ == "__main__":
     unittest.main()
