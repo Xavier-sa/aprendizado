@@ -1,5 +1,10 @@
 import unittest
-from solution import replace_character
+
+if __package__:
+    from .solucao import replace_character
+else:
+    from solucao import replace_character
+
 
 class TestSolution(unittest.TestCase):
     def test_1(self):
@@ -32,5 +37,20 @@ class TestSolution(unittest.TestCase):
     def test_10(self):
         self.assertEqual(replace_character("all consonants are replaced by vowels", "a", "e"), 'ell consonents ere repleced by vowels')
 
-if __name__ == '__main__':
+
+class TestCasosDaAula(unittest.TestCase):
+    def test_repetidos(self):
+        self.assertEqual(replace_character("banana", "a", "o"), 'bonono')
+
+    def test_vazio(self):
+        self.assertEqual(replace_character("", "x", "y"), '')
+
+    def test_mesmo_caractere(self):
+        self.assertEqual(replace_character("ovo", "o", "o"), 'ovo')
+
+    def test_caixa(self):
+        self.assertEqual(replace_character("Oo", "o", "0"), 'O0')
+
+
+if __name__ == "__main__":
     unittest.main()
