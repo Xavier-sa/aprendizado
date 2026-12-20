@@ -43,7 +43,18 @@ Atualmente, meu foco é o **Backend moderno**, construindo APIs e aplicações w
 
 ## 🏆 Open Source & Destaques
 
-* ✅ **Contribuição na Digital Innovation One (DIO):** Tive meu Pull Request aprovado e mergeado no repositório oficial da comunidade. [Ver contribuição](https://github.com/digitalinnovationone/dio-lab-open-source/blob/main/community/Xavier-sa.md)
+### Digital Innovation One · DIO Lab Open Source
+
+Criei [meu perfil na comunidade](https://github.com/digitalinnovationone/dio-lab-open-source/blob/main/community/Xavier-sa.md)
+e enviei o [pull request #72451](https://github.com/digitalinnovationone/dio-lab-open-source/pull/72451).
+A equipe da DIO aprovou a contribuição e integrou o perfil ao repositório.
+
+<details>
+<summary>Ver a aprovação no GitHub</summary>
+
+![Pull request 72451 aprovado e integrado ao repositório da DIO](capturas/contribuicao-dio.png)
+
+</details>
 
 ---
 
