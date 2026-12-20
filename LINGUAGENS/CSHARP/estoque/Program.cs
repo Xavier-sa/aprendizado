@@ -4,10 +4,10 @@ using System.Collections.Generic;
 class Produto
 {
     public string Nome { get; set; }
-    public double Preco { get; set; }
+    public decimal Preco { get; set; }
     public int Estoque { get; set; }
 
-    public Produto(string nome, double preco, int estoque)
+    public Produto(string nome, decimal preco, int estoque)
     {
         Nome = nome;
         Preco = preco;
@@ -16,6 +16,12 @@ class Produto
 
     public void Vender(int quantidade)
     {
+        if (quantidade <= 0)
+        {
+            Console.WriteLine("A quantidade deve ser positiva.");
+            return;
+        }
+
         if (quantidade <= Estoque)
         {
             Estoque -= quantidade;
@@ -27,12 +33,6 @@ class Produto
         }
     }
 
-    public void AtualizarEstoque(int quantidade)
-    {
-        Estoque += quantidade;
-        Console.WriteLine($"Estoque atualizado! Novo estoque de {Nome}: {Estoque} unidades.");
-    }
-
     public void ExibirInformacoes()
     {
         Console.WriteLine($"Produto: {Nome}, Preço: R${Preco}, Estoque: {Estoque} unidades.");
@@ -41,20 +41,38 @@ class Produto
 
 class Program
 {
+    static bool LerDados(out decimal preco, out int estoque)
+    {
+        estoque = 0;
+        Console.Write("Preço do produto: ");
+        if (!decimal.TryParse(Console.ReadLine(), out preco) || preco < 0)
+        {
+            Console.WriteLine("Preço inválido.");
+            return false;
+        }
+
+        Console.Write("Quantidade em estoque: ");
+        if (!int.TryParse(Console.ReadLine(), out estoque) || estoque < 0)
+        {
+            Console.WriteLine("Estoque inválido.");
+            return false;
+        }
+        return true;
+    }
+
     static void Main(string[] args)
     {
         List<Produto> loja = new List<Produto>();
 
         // Adicionando alguns produtos
-        loja.Add(new Produto("Camiseta", 49.90, 100));
-        loja.Add(new Produto("Calça Jeans", 129.90, 50));
-        loja.Add(new Produto("Tênis", 199.90, 30));
+        loja.Add(new Produto("Camiseta", 49.90m, 100));
+        loja.Add(new Produto("Calça Jeans", 129.90m, 50));
+        loja.Add(new Produto("Tênis", 199.90m, 30));
 
         bool continuar = true;
 
         while (continuar)
         {
-            Console.Clear();
             Console.WriteLine("Bem-vindo à Loja!");
             Console.WriteLine("1. Cadastrar Produto");
             Console.WriteLine("2. Editar Produto");
@@ -70,10 +88,14 @@ class Program
                     // Cadastrar produto
                     Console.Write("Digite o nome do produto: ");
                     string nomeProduto = Console.ReadLine();
-                    Console.Write("Digite o preço do produto: ");
-                    double precoProduto = Convert.ToDouble(Console.ReadLine());
-                    Console.Write("Digite a quantidade em estoque: ");
-                    int estoqueProduto = Convert.ToInt32(Console.ReadLine());
+                    if (string.IsNullOrWhiteSpace(nomeProduto))
+                    {
+                        Console.WriteLine("Informe o nome do produto.");
+                        break;
+                    }
+                    decimal precoProduto;
+                    int estoqueProduto;
+                    if (!LerDados(out precoProduto, out estoqueProduto)) break;
 
                     Produto novoProduto = new Produto(nomeProduto, precoProduto, estoqueProduto);
                     loja.Add(novoProduto);
@@ -84,14 +106,15 @@ class Program
                     // Editar produto
                     Console.Write("Digite o nome do produto que deseja editar: ");
                     string nomeParaEditar = Console.ReadLine();
-                    Produto produtoEditar = loja.Find(p => p.Nome.ToLower() == nomeParaEditar.ToLower());
+                    Produto produtoEditar = loja.Find(p => string.Equals(p.Nome, nomeParaEditar, StringComparison.OrdinalIgnoreCase));
 
                     if (produtoEditar != null)
                     {
-                        Console.Write("Digite o novo preço: ");
-                        produtoEditar.Preco = Convert.ToDouble(Console.ReadLine());
-                        Console.Write("Digite a nova quantidade em estoque: ");
-                        produtoEditar.Estoque = Convert.ToInt32(Console.ReadLine());
+                        decimal novoPreco;
+                        int novoEstoque;
+                        if (!LerDados(out novoPreco, out novoEstoque)) break;
+                        produtoEditar.Preco = novoPreco;
+                        produtoEditar.Estoque = novoEstoque;
                         Console.WriteLine("Produto atualizado com sucesso!");
                     }
                     else
@@ -104,12 +127,17 @@ class Program
                     // Realizar venda
                     Console.Write("Digite o nome do produto para venda: ");
                     string nomeVenda = Console.ReadLine();
-                    Produto produtoVenda = loja.Find(p => p.Nome.ToLower() == nomeVenda.ToLower());
+                    Produto produtoVenda = loja.Find(p => string.Equals(p.Nome, nomeVenda, StringComparison.OrdinalIgnoreCase));
 
                     if (produtoVenda != null)
                     {
                         Console.Write("Digite a quantidade a ser vendida: ");
-                        int quantidadeVenda = Convert.ToInt32(Console.ReadLine());
+                        int quantidadeVenda;
+                        if (!int.TryParse(Console.ReadLine(), out quantidadeVenda))
+                        {
+                            Console.WriteLine("Informe uma quantidade inteira.");
+                            break;
+                        }
                         produtoVenda.Vender(quantidadeVenda);
                     }
                     else
@@ -127,18 +155,16 @@ class Program
                     }
                     break;
 
+                case null:
                 case "5":
                     // Sair
                     continuar = false;
                     break;
 
                 default:
-                    Console.WriteLine("Opção invá1lida! Tente novamente.");
-   a                 break;
-  Q1          }
-
-            Console.WriteLine("\nPressione qualquer tecla para continuar...");
-            Console.ReadKey();
+                    Console.WriteLine("Opção inválida! Tente novamente.");
+                    break;
+            }
         }
     }
 }
