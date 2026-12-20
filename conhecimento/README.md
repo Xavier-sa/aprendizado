@@ -1,5 +1,7 @@
 # Conhecimentos básicos para concursos
 
+[Comece pelos fundamentos de Português e Informática](FUNDAMENTOS.md)
+
 ## Menu central
 
 - [Todas as questões, por disciplina e tópico](QUESTOES.md)
