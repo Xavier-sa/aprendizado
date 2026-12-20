@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="283" viewBox="0 0 860 283" role="img" aria-labelledby="title desc">
+<title id="title">Autoria • relação muitos para muitos</title><desc id="desc">A tabela livro_autor liga livros e autores. Cada par só pode ser registrado uma vez.</desc>
+<style>text{font-family:Arial,sans-serif;fill:#16304a;font-size:18px}.head{font-weight:bold;fill:white;font-size:20px}.tag{font-size:15px;fill:#096c60;font-weight:bold}.rel{font-size:16px;font-weight:bold}</style>
+<rect width="860" height="283" fill="#f3f7f9" rx="18"/>
+<rect x="22" y="44" width="202" height="117" rx="10" fill="#fff" stroke="#c2d2dd"/><path d="M22 86v-32q0 -10 10 -10h182q10 0 10 10v32Z" fill="#16304a"/>
+<text x="38" y="72" class="head" text-anchor="start">livro</text>
+<text x="38" y="114" class="tag" text-anchor="start">PK</text>
+<text x="94" y="114" class="" text-anchor="start">id</text>
+<text x="38" y="145" class="tag" text-anchor="start"></text>
+<text x="38" y="145" class="" text-anchor="start">titulo</text>
+<rect x="302" y="44" width="256" height="117" rx="10" fill="#fff" stroke="#c2d2dd"/><path d="M302 86v-32q0 -10 10 -10h236q10 0 10 10v32Z" fill="#096c60"/>
+<text x="318" y="72" class="head" text-anchor="start">livro_autor</text>
+<text x="318" y="114" class="tag" text-anchor="start">PK/FK</text>
+<text x="374" y="114" class="" text-anchor="start">livro_id</text>
+<text x="318" y="145" class="tag" text-anchor="start">PK/FK</text>
+<text x="374" y="145" class="" text-anchor="start">autor_id</text>
+<rect x="636" y="44" width="202" height="117" rx="10" fill="#fff" stroke="#c2d2dd"/><path d="M636 86v-32q0 -10 10 -10h182q10 0 10 10v32Z" fill="#16304a"/>
+<text x="652" y="72" class="head" text-anchor="start">autor</text>
+<text x="652" y="114" class="tag" text-anchor="start">PK</text>
+<text x="708" y="114" class="" text-anchor="start">id</text>
+<text x="652" y="145" class="tag" text-anchor="start"></text>
+<text x="652" y="145" class="" text-anchor="start">nome</text>
+<path d="M224 110 H302" stroke="#41657a" stroke-width="2.5"/>
+<text x="230" y="101" class="rel" text-anchor="start">1</text>
+<text x="296" y="101" class="rel" text-anchor="end">0..N</text>
+<path d="M558 110 H636" stroke="#41657a" stroke-width="2.5"/>
+<text x="562" y="101" class="rel" text-anchor="start">0..N</text>
+<text x="631" y="101" class="rel" text-anchor="end">1</text>
+<text x="430" y="209" class="rel" text-anchor="middle">A chave primária é o par (livro_id, autor_id).</text>
+<text x="430" y="239" class="" text-anchor="middle">O mesmo livro pode aparecer em vários pares, cada um com um autor diferente.</text>
+</svg>

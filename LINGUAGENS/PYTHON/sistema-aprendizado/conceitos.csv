@@ -1,0 +1,10 @@
+CONCEITO,TIPO,DIFICULDADE,EXEMPLO,EXPLICACAO,PERGUNTA,A,B,GABARITO
+Variáveis,Fundamental,1,x = 10,O nome x passa a representar o valor 10.,Quanto vale x após x = 10?,10,0,A
+Operadores Aritméticos,Fundamental,1,7 % 3,O operador % calcula o resto da divisão.,Qual é o resto de 7 dividido por 3?,2,1,B
+Operadores Comparação,Fundamental,1,5 != 3,O operador != verifica se dois valores são diferentes.,Qual expressão é verdadeira?,5 == 3,5 != 3,B
+Estrutura IF,Controle,2,if pontos >= 10: print('Passou'),O bloco do if executa quando a condição é verdadeira.,Qual valor de pontos faz o exemplo imprimir Passou?,10,9,A
+Estrutura ELSE,Controle,2,else: print('Tente novamente'),O else de um if simples executa quando a condição é falsa.,Se a condição do if for falsa qual bloco executa?,if,else,B
+Loop WHILE,Repetição,3,while n > 0: n -= 1,O laço repete enquanto a condição for verdadeira.,Se n começa em 3 quantas vezes o exemplo subtrai 1?,3,4,A
+Loop FOR,Repetição,3,for i in range(3): print(i),O for percorre os itens da sequência. O limite final de range fica de fora.,Qual é o último número impresso?,3,2,B
+Listas,Estrutura de dados,2,"cores = ['azul', 'verde']",O primeiro item da lista ocupa a posição zero.,Qual expressão retorna azul?,cores[0],cores[1],A
+Funções,Modularização,4,def dobro(n): return n * 2,A função devolve o dobro do valor recebido.,Quanto vale dobro(4)?,8,4,A

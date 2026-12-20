@@ -1,21 +1,13 @@
-## Para converter texto em voz em Python, você pode usar a biblioteca pyttsx3, que é uma biblioteca de síntese de voz. Aqui está um exemplo de como você pode usar essa biblioteca para ler um texto em voz alta:
+# Dependências dos exemplos de voz
 
+Para sintetizar voz a partir de texto, instale a biblioteca pyttsx3.
 
+```bash
+python -m pip install pyttsx3
+```
 
-    bash
+Para reconhecer fala pelo microfone, instale SpeechRecognition e PyAudio.
 
-pip install pyttsx3
-
-
-
-## Instale o módulo executando o seguinte comando:
-
-    bash
-
-pip install SpeechRecognition
-
-## Instale o PyAudio (que é necessário para acessar o microfone). Você pode tentar instalar com o seguinte comando:
-
-    bash
-    
-pip install pyaudio
+```bash
+python -m pip install SpeechRecognition PyAudio
+```

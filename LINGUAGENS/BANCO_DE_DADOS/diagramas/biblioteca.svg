@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="422" viewBox="0 0 860 422" role="img" aria-labelledby="title desc">
+<title id="title">Biblioteca • mapa das tabelas</title><desc id="desc">Um livro tem zero ou muitos exemplares. Cada leitor e cada exemplar podem aparecer em vários empréstimos ao longo do tempo.</desc>
+<style>text{font-family:Arial,sans-serif;fill:#16304a;font-size:18px}.head{font-weight:bold;fill:white;font-size:20px}.tag{font-size:15px;fill:#096c60;font-weight:bold}.rel{font-size:16px;font-weight:bold}</style>
+<rect width="860" height="422" fill="#f3f7f9" rx="18"/>
+<rect x="24" y="24" width="212" height="117" rx="10" fill="#fff" stroke="#c2d2dd"/><path d="M24 66v-32q0 -10 10 -10h192q10 0 10 10v32Z" fill="#16304a"/>
+<text x="40" y="52" class="head" text-anchor="start">livro</text>
+<text x="40" y="94" class="tag" text-anchor="start">PK</text>
+<text x="96" y="94" class="" text-anchor="start">id</text>
+<text x="40" y="125" class="tag" text-anchor="start"></text>
+<text x="40" y="125" class="" text-anchor="start">titulo</text>
+<path d="M236 85 H316" stroke="#41657a" stroke-width="2.5"/>
+<text x="242" y="76" class="rel" text-anchor="start">1</text>
+<text x="310" y="76" class="rel" text-anchor="end">0..N</text>
+<rect x="316" y="24" width="220" height="148" rx="10" fill="#fff" stroke="#c2d2dd"/><path d="M316 66v-32q0 -10 10 -10h200q10 0 10 10v32Z" fill="#16304a"/>
+<text x="332" y="52" class="head" text-anchor="start">exemplar</text>
+<text x="332" y="94" class="tag" text-anchor="start">PK</text>
+<text x="388" y="94" class="" text-anchor="start">id</text>
+<text x="332" y="125" class="tag" text-anchor="start">UQ</text>
+<text x="388" y="125" class="" text-anchor="start">etiqueta</text>
+<text x="332" y="156" class="tag" text-anchor="start">FK</text>
+<text x="388" y="156" class="" text-anchor="start">livro_id</text>
+<rect x="316" y="226" width="220" height="117" rx="10" fill="#fff" stroke="#c2d2dd"/><path d="M316 268v-32q0 -10 10 -10h200q10 0 10 10v32Z" fill="#16304a"/>
+<text x="332" y="254" class="head" text-anchor="start">leitor</text>
+<text x="332" y="296" class="tag" text-anchor="start">PK</text>
+<text x="388" y="296" class="" text-anchor="start">id</text>
+<text x="332" y="327" class="tag" text-anchor="start"></text>
+<text x="332" y="327" class="" text-anchor="start">nome</text>
+<rect x="616" y="92" width="220" height="210" rx="10" fill="#fff" stroke="#c2d2dd"/><path d="M616 134v-32q0 -10 10 -10h200q10 0 10 10v32Z" fill="#096c60"/>
+<text x="632" y="120" class="head" text-anchor="start">emprestimo</text>
+<text x="632" y="162" class="tag" text-anchor="start">PK</text>
+<text x="688" y="162" class="" text-anchor="start">id</text>
+<text x="632" y="193" class="tag" text-anchor="start">FK</text>
+<text x="688" y="193" class="" text-anchor="start">leitor_id</text>
+<text x="632" y="224" class="tag" text-anchor="start">FK</text>
+<text x="688" y="224" class="" text-anchor="start">exemplar_id</text>
+<text x="632" y="255" class="tag" text-anchor="start"></text>
+<text x="632" y="255" class="" text-anchor="start">retirada</text>
+<text x="632" y="286" class="tag" text-anchor="start"></text>
+<text x="632" y="286" class="" text-anchor="start">devolucao</text>
+<path d="M536 103 H578 V151 H616 M536 278 H578 V247 H616" fill="none" stroke="#41657a" stroke-width="2.5"/>
+<text x="542" y="95" class="rel" text-anchor="start">1</text>
+<text x="542" y="270" class="rel" text-anchor="start">1</text>
+<text x="610" y="141" class="rel" text-anchor="end">0..N</text>
+<text x="610" y="237" class="rel" text-anchor="end">0..N</text>
+<text x="24" y="206" class="rel" text-anchor="start">Uma obra,</text>
+<text x="24" y="229" class="rel" text-anchor="start">várias cópias.</text>
+<text x="24" y="267" class="rel" text-anchor="start">Uma cópia por</text>
+<text x="24" y="290" class="rel" text-anchor="start">empréstimo.</text>
+<text x="24" y="390" class="tag" text-anchor="start">PK   Chave primária        FK   Chave estrangeira        UQ   Valor único        0..N   Zero ou muitos</text>
+</svg>
