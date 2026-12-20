@@ -15,27 +15,27 @@ class Solution:
         dummy_head = ListNode()
         current = dummy_head  # Ponteiro para construir a nova lista
         carry = 0  # Carregar a soma acima de 10
-        
+
         # Percorre ambos os números até o final
         while l1 or l2 or carry:
             # Se l1 ainda tiver valores, extrai o valor
             val1 = l1.val if l1 else 0
             # Se l2 ainda tiver valores, extrai o valor
             val2 = l2.val if l2 else 0
-            
+
             # Soma dos valores e o carry
             total = val1 + val2 + carry
             carry = total // 10  # O carry para a próxima iteração
             current.next = ListNode(total % 10)  # Cria o próximo nó na lista resultante
-            
+
             current = current.next  # Avança o ponteiro na nova lista
-            
+
             # Avança nas listas l1 e l2, se houver mais elementos
             if l1:
                 l1 = l1.next
             if l2:
                 l2 = l2.next
-        
+
         # O retorno será a lista resultante, ignorando o nó cabeça
         return dummy_head.next  # Este é o primeiro nó da lista resultante
 
