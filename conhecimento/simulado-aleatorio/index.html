@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulado aleatório · Menu de estudos</title>
+<style>
+  * { box-sizing: border-box }
+  body { font: 1rem/1.55 system-ui,sans-serif; color:#182a43; background:#f4f7fb; margin:0 }
+  main { max-width:48rem; margin:auto; padding:2rem 1rem 4rem }
+  a { color:#124b9b }
+  h1 { font-size:clamp(1.7rem,5vw,2.3rem); margin:1rem 0 0 }
+  h2 { font-size:1.15rem; margin:0 }
+  p { margin:.6rem 0 1rem }
+  article, #resultado:not(:empty) { background:white; border:1px solid #ced9e6; border-radius:.8rem; padding:clamp(1rem,4vw,1.5rem); margin:1rem 0 }
+  small { color:#455e7b; font-weight:600 }
+  label, textarea { display:block; padding:.75rem; border:1px solid #c2cede; border-radius:.5rem; margin:.5rem 0; cursor:pointer }
+  textarea { width:100%; font:inherit; cursor:text }
+  label:has(:checked) { border-color:#265bbc; background:#edf4ff }
+  input { accent-color:#144994; margin-right:.6rem }
+  button { font:inherit; font-weight:600; background:#154c99; color:white; border:0; border-radius:.5rem; padding:.8rem 1.25rem; cursor:pointer }
+  button:disabled { opacity:.6 }
+  :focus-visible { outline:3px solid #3683cd; outline-offset:3px }
+  blockquote { border-left:3px solid #728cb2; padding-left:1rem; margin:1rem 0; white-space:pre-line }
+  .certo { color:#116446 }
+  .errado { color:#a03421 }
+  #resultado { scroll-margin:1rem }
+  #nome { font:inherit; padding:.65rem; width:100%; border:1px solid #8393a7; border-radius:.45rem }
+  .perfil { background:white; border:1px solid #ced9e6; padding:1rem; border-radius:.8rem }
+  .perfil label { border:0; margin:0; padding:0 0 .3rem; font-weight:600 }
+  details { border-top:1px solid #dde5ee; margin-top:.75rem; padding-top:.65rem }
+  summary { color:#124b9b; cursor:pointer; font-weight:600 }
+  table { width:100%; border-collapse:collapse; margin:.75rem 0; font-size:.94rem }
+  th, td { text-align:left; border-bottom:1px solid #dae2eb; padding:.5rem .25rem; overflow-wrap:anywhere }
+  th:first-child { width:40% }
+  tr.meu { background:#e6f3ff }
+  .tabela { overflow:auto }
+  .secundario { padding:.5rem .8rem; font-size:.94rem; color:#124b9b; background:#e8f0fb }
+  #gravacao { margin:.75rem 0; font-weight:600 }
+  #gravacao:empty { display:none }
+  progress { display:block; width:100%; height:.65rem; accent-color:#167262 }
+</style>
+<main>
+  <a href="../">← Menu de estudos</a>
+  <h1>Simulado aleatório</h1>
+  <p id="resumo" role="status">Sorteando questões…</p>
+  <section class="perfil">
+    <label for="nome">Nome ou apelido no ranking</label>
+    <input id="nome" name="nome" form="prova" maxlength="32" required autocomplete="nickname" placeholder="Como você quer aparecer?">
+    <small>Seu nome e sua pontuação ficam visíveis no ranking. Use o mesmo nome neste navegador para continuar seu histórico.</small>
+    <details id="evolucao">
+      <summary>Minha evolução</summary>
+      <div id="progresso"></div>
+      <button id="baixar" class="secundario" hidden>Baixar minhas respostas em JSON</button>
+    </details>
+    <details id="ranking">
+      <summary>Ranking geral</summary>
+      <p>Percentual de acertos nas objetivas. Em caso de empate, ganha quem respondeu mais objetivas. As abertas contam só na evolução pessoal.</p>
+      <div id="classificacao" class="tabela"></div>
+    </details>
+    <div id="aviso" role="status"></div>
+  </section>
+  <div id="resultado" tabindex="-1" aria-live="polite"></div>
+  <div id="gravacao" role="status"></div>
+  <button id="repetir" class="secundario" hidden>Tentar salvar novamente</button>
+  <form id="prova">
+    <div id="questoes"></div>
+    <button hidden>Corrigir simulado</button>
+  </form>
+  <button id="novo" hidden>Sortear nova rodada</button>
+  <noscript>Ative o JavaScript para sortear as questões.</noscript>
+</main>
+<script type="module" src="simulado.js"></script>
+</html>

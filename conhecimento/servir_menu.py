@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -45,21 +46,50 @@ def questoes_objetivas():
 
 
 class MenuHandler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if urlsplit(self.path).path != "/simulado-aleatorio/historico.php":
+            self.send_error(404)
+            return
+        tamanho = self.headers.get("Content-Length", "")
+        if (self.headers.get_content_type() != "application/json"
+                or not tamanho.isdecimal() or not 0 < int(tamanho) <= 65536):
+            self.send_error(400)
+            return
+        try:
+            processo = subprocess.run(
+                ["php", str(RAIZ / "simulado-aleatorio/historico.php")],
+                input=self.rfile.read(int(tamanho)), stdout=subprocess.PIPE,
+                timeout=15, check=True,
+            )
+            corpo = processo.stdout.decode("utf-8")
+            status = 400 if "erro" in json.loads(corpo) else 200
+        except (OSError, subprocess.SubprocessError, ValueError):
+            corpo, status = '{"erro":"Histórico indisponível. Verifique o PHP."}', 500
+        self.enviar_texto(corpo, "application/json", status)
+
     def do_GET(self):
         caminho = unquote(urlsplit(self.path).path)
         if caminho == "/":
             dados = json.dumps(list(questoes_objetivas()), ensure_ascii=False).replace("<", "\\u003c")
             menu = (RAIZ / "menu.html").read_text(encoding="utf-8")
-            self.enviar_html(menu.replace('type="application/json">[]', 'type="application/json">' + dados))
+            self.enviar_texto(menu.replace('type="application/json">[]', 'type="application/json">' + dados))
             return
 
         arquivo = (RAIZ / caminho.lstrip("/")).resolve()
+        if caminho in {"/simulado-aleatorio/index.html", "/simulado-aleatorio/simulado.js"}:
+            tipo = "text/javascript" if arquivo.suffix == ".js" else "text/html"
+            self.enviar_texto(arquivo.read_text(encoding="utf-8"), tipo)
+            return
         if (
             not arquivo.is_relative_to(RAIZ)
             or arquivo.suffix != ".md"
             or not arquivo.is_file()
         ):
             self.send_error(404)
+            return
+
+        if self.headers.get("Accept") == "text/markdown":
+            self.enviar_texto(arquivo.read_text(encoding="utf-8"), "text/markdown")
             return
 
         conteudo = markdown(
@@ -82,12 +112,14 @@ class MenuHandler(BaseHTTPRequestHandler):
 <nav><a href="/QUESTOES.md">Menu de questões</a> · <a href="/README.md">Trilhas de estudo</a></nav>
 <main>{conteudo}</main>
 </html>"""
-        self.enviar_html(pagina)
+        self.enviar_texto(pagina)
 
-    def enviar_html(self, pagina):
+    def enviar_texto(self, pagina, tipo="text/html", status=200):
         pagina = pagina.encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_response(status)
+        if tipo == "application/json":
+            self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Type", tipo + "; charset=utf-8")
         self.send_header("Content-Length", str(len(pagina)))
         self.end_headers()
         self.wfile.write(pagina)
