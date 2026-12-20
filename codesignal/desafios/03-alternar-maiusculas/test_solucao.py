@@ -1,5 +1,10 @@
 import unittest
-from solution import solution
+
+if __package__:
+    from .solucao import solution
+else:
+    from solucao import solution
+
 
 class SolutionTests(unittest.TestCase):
     def test_case_1(self):
@@ -41,5 +46,14 @@ class SolutionTests(unittest.TestCase):
     def test_case_13(self):
         self.assertEqual(solution("aBcDeFgHiJkLmNoPqRsTuVwXyZ"), "AbCdEfGhIjKlMnOpQrStUvWxYz")
 
-if __name__ == '__main__':
+
+class TestCasosDaAula(unittest.TestCase):
+    def test_misto(self):
+        self.assertEqual(solution("HelLo WoRld 123"), 'hELlO wOrLD 123')
+
+    def test_fora_do_alfabeto(self):
+        self.assertEqual(solution("Éá! A"), 'Éá! a')
+
+
+if __name__ == "__main__":
     unittest.main()
