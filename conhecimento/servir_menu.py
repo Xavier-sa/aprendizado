@@ -76,6 +76,15 @@ class MenuHandler(BaseHTTPRequestHandler):
             return
 
         arquivo = (RAIZ / caminho.lstrip("/")).resolve()
+        if (arquivo.parent == RAIZ / "simulado-aleatorio" / "capturas"
+                and arquivo.suffix == ".png" and arquivo.is_file()):
+            imagem = arquivo.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(imagem)))
+            self.end_headers()
+            self.wfile.write(imagem)
+            return
         if caminho in {"/simulado-aleatorio/index.html", "/simulado-aleatorio/simulado.js"}:
             tipo = "text/javascript" if arquivo.suffix == ".js" else "text/html"
             self.enviar_texto(arquivo.read_text(encoding="utf-8"), tipo)
@@ -106,6 +115,7 @@ class MenuHandler(BaseHTTPRequestHandler):
   body {{ font: 1rem/1.6 system-ui, sans-serif; margin: 2rem auto;
          max-width: 52rem; padding: 0 1rem; color: #182230; }}
   a {{ color: #124b9b; }}
+  img {{ max-width: 100%; height: auto; }}
   table {{ border-collapse: collapse; }}
   th, td {{ border: 1px solid #c5ccd4; padding: .4rem .65rem; }}
 </style>

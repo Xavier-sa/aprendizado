@@ -69,6 +69,7 @@ if (!$arquivo || !str_starts_with($arquivo, __DIR__ . DIRECTORY_SEPARATOR) || !i
 <style>
   body { font: 1rem/1.6 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
   main { white-space: pre-wrap; }
+  main img { max-width: 100%; height: auto; }
   h1, h2, h3 { margin-bottom: 0; }
 </style>
 <nav><a href="?">Menu de estudos</a> · <a href="?doc=QUESTOES.md">Questões por tópico</a></nav>
@@ -79,6 +80,12 @@ foreach (explode("\n", ler($arquivo)) as $linha) {
         $slug = preg_replace('/[^\p{L}\p{N}_ -]/u', '', mb_strtolower($titulo[2], 'UTF-8'));
         echo "<h{$nivel} id=\"", escapar(str_replace(' ', '-', $slug)), '">',
             escapar($titulo[2]), "</h{$nivel}>";
+        continue;
+    }
+    if ($doc === 'simulado-aleatorio/README.md'
+        && preg_match('~^!\[([^\]]+)\]\((capturas/[a-z0-9-]+\.png)\)$~', $linha, $imagem)) {
+        echo '<img loading="lazy" src="simulado-aleatorio/', escapar($imagem[2]),
+            '" alt="', escapar($imagem[1]), '">', "\n";
         continue;
     }
     $html = preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', static function (array $link) use ($doc): string {
