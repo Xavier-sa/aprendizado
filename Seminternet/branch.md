@@ -1,6 +1,4 @@
-Se você deseja **atualizar sua branch com as últimas alterações da branch `main`**, você pode seguir os seguintes passos. Isso é útil quando você está trabalhando em uma branch (por exemplo, `feature-branch`) e quer garantir que ela tenha as últimas atualizações da `main` antes de continuar o trabalho.
-
-Aqui estão os passos para fazer isso:
+# Atualizar a branch de trabalho com as mudanças da main
 
 ### 1. **Certifique-se de que sua branch local `main` está atualizada**:
 Primeiro, você deve garantir que sua cópia local da `main` está atualizada com as últimas mudanças do repositório remoto.
@@ -78,5 +76,3 @@ git push origin feature-branch --force
 ### Resumo:
 - **Usando `git merge`**: Vai unir a `main` à sua branch, preservando o histórico.
 - **Usando `git rebase`**: Vai colocar suas alterações "em cima" da `main`, criando um histórico mais linear.
-
-Escolha o método que se adapta melhor ao seu fluxo de trabalho!
