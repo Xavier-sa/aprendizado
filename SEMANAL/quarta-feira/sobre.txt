@@ -1,6 +1,4 @@
-Claro! Vamos aprender o básico de **banco de dados** e praticar comandos SQL (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) com **tabelas relacionadas**.
-
----
+# SQL com clientes e pedidos
 
 ## 🔹 O que é um banco de dados?
 
@@ -124,7 +122,3 @@ CREATE TABLE pedidos (
 * um `SELECT` com `JOIN` para ver quem comprou o quê.
 * um `UPDATE` no nome de um cliente.
 * um `DELETE` em um pedido.
-
----
-
-Se quiser, posso te mandar **mais exercícios práticos**, ou simular um ambiente com perguntas e correções. Deseja seguir assim?
