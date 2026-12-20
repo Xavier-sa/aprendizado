@@ -18,7 +18,8 @@ precisa guardar. Depois, crie as tabelas. Por fim, consulte os dados com SQL.
 
 ## Primeira consulta
 
-Com Python 3 instalado, abra o terminal na pasta `banco-dados` e execute
+Com Python 3 instalado, abra o terminal na pasta
+`LINGUAGENS/BANCO_DE_DADOS` e execute
 `python3 praticar.py`. No Windows, use `py praticar.py`. O programa usa
 o SQLite que acompanha o Python. Você não precisa configurar um servidor.
 
@@ -47,3 +48,10 @@ a emprestada. Compare com a [consulta de disponibilidade](sql/03-consultas.sql).
 Os scripts usam **SQLite**. Para usá-los em outro editor SQLite, abra um
 banco vazio e execute os arquivos de 01 a 04, em ordem, na mesma conexão.
 O comando `PRAGMA` e o índice parcial do exemplo exigem adaptação para MySQL.
+
+## Outros exemplos
+
+- [Aulas de SQL](BD/) — scripts com sintaxe de MySQL para praticar em outro ambiente.
+- [SQLite com Python](import_sqlite3.py) — exemplo que grava os dados no arquivo
+  `guerreiros_z.db` da pasta em que você executa o programa. Para praticar sem
+  alterar arquivos, use o laboratório em memória com `python3 praticar.py`.
