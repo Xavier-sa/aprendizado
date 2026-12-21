@@ -32,7 +32,35 @@ mostra a opção de contribuição voluntária quando o Pix está habilitado.
 | Depósitos e progresso | Registrar valor, banco, método e data. Editar ou voltar um depósito para pendente pelo controle de status. Filtrar por situação e acompanhar total, saldo e etapas concluídas. |
 | Árvore Financeira e impressão | A árvore acompanha a evolução da meta ativa. A lista de depósitos pode ser impressa ou salva em PDF pelo navegador. |
 | Experiência de uso | Temas claro e escuro, controles e modais padronizados, contraste revisado e layout responsivo. Alterações de metas, bancos e depósitos recarregam o painel após confirmação da API. |
-| Administração | Gerenciar contas e manter um caderno mensal de despesas. Cada administrador vê somente os lançamentos da própria conta. |
+| Administração | Gerenciar contas, consultar resumos de metas por usuário e manter um caderno mensal de despesas privado por administrador. |
+
+### Encontrar uma meta
+
+No computador, **Minhas metas** aparece ao lado do calendário. No celular,
+toque em **Minhas metas** para abrir a lista. Busque pelo nome ou pela
+categoria, mesmo sem acentos, e filtre pela situação.
+
+Até que você atribua a primeira categoria, a lista reúne os objetivos por
+situação. Use **Nova meta** ou **Editar meta** para escolher uma categoria.
+Os objetivos que ainda não foram classificados ficam em **Sem categoria**.
+
+- [Painel no computador](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/painel-1280.png)
+- [Painel no celular](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/painel-390.png)
+- [Busca no celular](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/busca-390.png)
+- [Agrupamento por situação](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/por-situacao-1280.png)
+- [Escolha da categoria](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/categoria-1280.png)
+- [Grupos no tema escuro](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/grupos-390-escuro.png)
+
+### Consulta de metas pela administração
+
+Em **Usuários**, procure a conta pelo nome ou e-mail e selecione **Ver metas**.
+Administradores ativos podem consultar os valores e o progresso de cada meta
+em modo de leitura. Essa tela não mostra bancos nem depósitos individuais e
+preserva o calendário selecionado por cada pessoa.
+
+- [Busca de usuários](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/usuarios-1280.png)
+- [Consulta no computador](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-1280.png)
+- [Consulta no celular](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-390.png)
 
 ### Caderno de despesas em revisão
 
