@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import unittest
 from unittest.mock import MagicMock, patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import app as modulo
 
@@ -137,6 +137,59 @@ class CalendarioInvestTestCase(unittest.TestCase):
             resposta = self.client.get("/admin/usuarios")
         self.assertEqual(resposta.status_code, 302)
         self.assertTrue(resposta.headers["Location"].endswith("/painel"))
+
+    def test_consulta_de_metas_exige_sessao_e_admin_ativo(self):
+        rota = f"/admin/usuarios/{uuid4()}/metas"
+        visitante = modulo.app.test_client()
+        self.assertTrue(visitante.get(rota).location.endswith("/entrar"))
+        with patch.object(modulo, "buscar_usuario_por_id") as buscar, \
+             patch.object(modulo, "connect") as conectar:
+            for papel, ativo in (("usuario", True), ("admin", False)):
+                buscar.return_value = ("id", "Conta", "", papel, ativo)
+                self.assertTrue(self.client.get(rota).location.endswith("/painel"))
+            conectar.assert_not_called()
+
+    def test_admin_consulta_so_resumos_da_conta_indicada_sem_trocar_sessao(self):
+        alvo = uuid4()
+        rota = f"/admin/usuarios/{alvo}/metas"
+        dados = modulo.dados_iniciais()
+        dados["bancos"] = [{"id": "banco_privado", "nome": "Banco privado"}]
+        dados["metas"][0].update(nome="Curso", categoria="Estudos", valor=100, depositos={
+            "1": {"valor": 32.5, "banco_id": "banco_privado", "metodo": "Pix", "data": "2026-02-04"},
+            "15": {"valor": 1000},
+        })
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "garantir_banco_preparado"), patch.object(modulo, "connect") as conectar:
+            conexao = conectar.return_value.__enter__.return_value
+            conexao.execute.return_value.fetchone.return_value = ("Pessoa de teste", dados)
+            resposta = self.client.get(rota)
+            self.assertEqual(resposta.status_code, 200)
+            self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+            pagina = resposta.get_data(as_text=True)
+            self.assertIn("Metas de Pessoa de teste", pagina)
+            self.assertIn("Somente leitura", pagina)
+            for privado in ("Banco privado", "banco_privado", "Pix", "2026-02-04", dados["meta_ativa_id"]):
+                self.assertNotIn(privado, pagina)
+            resumos = pagina.split('id="resumosMetas" type="application/json">')[1].split("</script>")[0]
+            self.assertEqual(json.loads(resumos), [dict(nome="Curso", categoria="Estudos",
+                situacao="Em andamento", meta=100, total=32.5, restante=67.5, concluido=1, quantidade=14)])
+            self.assertEqual(self.client.post(rota).status_code, 405)
+            conexao.execute.assert_called_once()
+            sql, parametros = conexao.execute.call_args.args
+            self.assertIn("WHERE u.id = %s", sql)
+            self.assertEqual(parametros, (alvo,))
+            with self.client.session_transaction() as sessao:
+                self.assertEqual(UUID(sessao["usuario_id"]), UUID(int=1))
+
+    def test_consulta_distingue_usuario_sem_metas_de_usuario_inexistente(self):
+        rota = f"/admin/usuarios/{uuid4()}/metas"
+        with patch.object(modulo, "buscar_usuario_por_id", return_value=("id", "Admin", "", "admin", True)), \
+             patch.object(modulo, "garantir_banco_preparado"), patch.object(modulo, "connect") as conectar:
+            conexao = conectar.return_value.__enter__.return_value
+            conexao.execute.return_value.fetchone.side_effect = [None, ("Conta", None)]
+            self.assertEqual(self.client.get(rota).status_code, 404)
+            self.assertIn("ainda não tem metas", self.client.get(rota).get_data(as_text=True))
+            self.assertEqual(conexao.execute.call_count, 2)
 
     def test_modelo_de_despesas_fica_vinculado_ao_administrador(self):
         class ConexaoFalsa:
@@ -454,6 +507,52 @@ class CalendarioInvestTestCase(unittest.TestCase):
         self.assertEqual(dados["meta_ativa"]["nome"], "Meta 1")
         self.assertEqual(dados["meta_ativa"]["depositos"]["1"]["banco"], "Banco Azul")
         self.assertEqual(dados["bancos"][0]["nome"], "Banco Azul")
+
+    def test_classifica_meta_da_versao_um_na_primeira_edicao(self):
+        legado = {"meta": 300, "depositos": {"1": {"valor": 25, "banco": "Exemplo"}}}
+        modulo.DATA_FILE.write_text(json.dumps(legado), encoding="utf-8")
+        original = self.dados()["meta_ativa"]
+        self.assertEqual(original["categoria"], "")
+        self.assertEqual(json.loads(modulo.DATA_FILE.read_text(encoding="utf-8")), legado)
+        resposta = self.client.put(f"/api/metas/{original['id']}", json={
+            "nome": "Reforma", "valor": 300, "categoria": "Moradia",
+        })
+        self.assertEqual(resposta.status_code, 200)
+        atual = self.dados()["meta_ativa"]
+        self.assertEqual(atual["id"], original["id"])
+        self.assertEqual(atual["categoria"], "Moradia")
+        self.assertEqual(atual["depositos"]["1"]["banco"], "Exemplo")
+        self.assertEqual(atual["total"], 25)
+
+    def test_categoria_opcional_preserva_depositos(self):
+        self.assertEqual(self.dados()["meta_ativa"]["categoria"], "")
+        banco = self.client.post("/api/bancos", json={"nome": "Teste"}).get_json()["bancos"][0]
+        campos = dict(nome="Curso", valor=100)
+        meta = self.client.post("/api/metas", json=dict(campos, categoria="Estudos")).get_json()["meta_ativa"]
+        self.assertEqual(meta["categoria"], "Estudos")
+        self.assertEqual(meta["situacao"], "Não iniciada")
+        rota = f"/api/metas/{meta['id']}"
+        self.client.post(f"{rota}/depositos/1", json=dict(banco_id=banco["id"], metodo="Pix", valor=99.99))
+        self.assertEqual(self.dados()["meta_ativa"]["situacao"], "Em andamento")
+        for categoria in (None, "Outros", ""):
+            corpo = campos if categoria is None else dict(campos, categoria=categoria)
+            self.assertEqual(self.client.put(rota, json=corpo).status_code, 200)
+            atual = self.dados()["meta_ativa"]
+            self.assertEqual(atual["categoria"], "Estudos" if categoria is None else categoria)
+            self.assertEqual(atual["total"], 99.99)
+            self.assertEqual(atual["depositos"]["1"]["banco_id"], banco["id"])
+        self.client.post(f"{rota}/depositos/2", json=dict(banco_id=banco["id"], metodo="Pix", valor=1))
+        self.assertEqual(self.dados()["meta_ativa"]["situacao"], "Concluída")
+
+    def test_categoria_invalida_nao_grava_nem_altera_a_meta(self):
+        meta = self.client.post("/api/metas", json=dict(nome="Casa", valor=500, categoria="Moradia"))
+        rota = "/api/metas/" + meta.get_json()["meta_ativa"]["id"]
+        antes = self.dados()
+        for invalida in ("Inexistente", None, [], 1):
+            corpo = dict(nome="Outra", valor=10, categoria=invalida)
+            self.assertEqual(self.client.post("/api/metas", json=corpo).status_code, 400)
+            self.assertEqual(self.client.put(rota, json=corpo).status_code, 400)
+        self.assertEqual(self.dados(), antes)
 
     def test_cria_varias_metas_com_depositos_independentes(self):
         banco = self.client.post("/api/bancos", json={"nome": "Nubank"}).get_json()["bancos"][0]

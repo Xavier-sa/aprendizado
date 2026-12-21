@@ -1,0 +1,37 @@
+{% macro lupa() -%}
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+{%- endmacro %}
+
+{% macro lista_metas(consulta=false) %}
+<div id="listaMetas" class="lista-metas">
+  <div class="filtros-metas">
+    <label class="campo-busca">
+      {{ lupa() }}
+      <input type="search" id="buscaMetas" aria-label="Buscar por nome ou categoria" placeholder="Buscar por nome ou categoria">
+    </label>
+    <select id="filtroCategoria" aria-label="Filtrar por categoria"><option value="">Categorias</option></select>
+    <select id="filtroSituacao" aria-label="Filtrar por situação"><option value="">Situação</option></select>
+  </div>
+  {% if not consulta %}
+  <p class="dica-categoria" hidden>Use <strong>Editar meta</strong> para organizar seus objetivos por categoria.</p>
+  {% endif %}
+  <div class="resultado-metas">
+    <span id="contagemMetas" role="status"></span>
+    <button type="button" id="limparFiltros" hidden>Limpar filtros</button>
+  </div>
+  <div class="grupos-metas" id="gruposMetas"></div>
+  <template id="modeloMeta">
+    {% if consulta %}<article class="item-meta">{% else %}<button class="item-meta" type="button">{% endif %}
+      <span class="linha-meta"><strong class="nome-meta"></strong><span class="percentual-meta"></span></span>
+      <span class="barra-meta"><span></span></span>
+      <span class="valores-meta"></span>
+      {% if consulta %}
+        <span class="saldo-meta"></span>
+        <span class="andamento-meta"></span>
+      </article>
+      {% else %}
+      </button>
+      {% endif %}
+  </template>
+</div>
+{% endmacro %}

@@ -1,0 +1,32 @@
+{% from 'componentes/lista_metas.html' import lista_metas %}
+{% from 'componentes/navegacao_admin.html' import atalho %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consulta de metas · Calendário Invest</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v=20261221-metas">
+  <link rel="stylesheet" href="/static/metas.css?v=20261221">
+</head>
+<body class="consulta-metas">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div>
+        <p class="eyebrow">Administração · Somente leitura</p>
+        <h1>Metas de {{ nome }}</h1>
+      </div>
+      {{ atalho('administrar_usuarios', 'Voltar aos usuários', 'usuarios') }}
+    </header>
+    {% if metas %}
+      {{ lista_metas(consulta=true) }}
+      <script id="resumosMetas" type="application/json">{{ metas|tojson }}</script>
+    {% else %}
+      <p class="empty-state">Esta conta ainda não tem metas cadastradas.</p>
+    {% endif %}
+  </main>
+  {% include 'rodape.html' %}
+  <script type="module" src="/static/admin-metas.js?v=20261221"></script>
+</body>
+</html>

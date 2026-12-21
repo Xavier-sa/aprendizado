@@ -1,4 +1,5 @@
 {% from 'componentes/navegacao_admin.html' import menu_admin %}
+{% from 'componentes/lista_metas.html' import lupa %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -7,12 +8,13 @@
   <meta name="theme-color" content="#0b1018">
   <title>Usuários · Calendário Invest</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=20261221-metas">
+  <link rel="stylesheet" href="/static/metas.css?v=20261221">
 </head>
 <body>
   <main class="admin-shell">
     <header class="admin-header">
-      <div><p class="eyebrow">Administração</p><h1>Usuários</h1><p class="subtitle">Gerencie acesso e dados básicos das contas.</p></div>
+      <div><p class="eyebrow">Administração</p><h1>Usuários</h1><p class="subtitle">Consulte metas e gerencie o acesso às contas.</p></div>
       {{ menu_admin('usuarios') }}
     </header>
     {% if erro %}<p class="auth-error" role="alert">{{ erro }}</p>{% endif %}
@@ -30,6 +32,11 @@
       <p>Disponível apenas em dezembro, no horário de Brasília.</p>
       {% endif %}
     </section>
+    <label class="campo-busca busca-usuarios">
+      {{ lupa() }}
+      <input id="buscaUsuarios" type="search" placeholder="Buscar usuário por nome ou e-mail" aria-label="Buscar usuário por nome ou e-mail">
+    </label>
+    <p id="semUsuarios" role="status" hidden>Nenhum usuário encontrado.</p>
     <div class="users-list">
       {% for item in usuarios %}
       <article class="user-card">
@@ -41,6 +48,7 @@
         </form>
         <div class="user-meta"><span class="status {{ 'active' if item[4] else 'inactive' }}">{{ 'Ativo' if item[4] else 'Inativo' }}</span><span>Criado em {{ item[5].strftime('%d/%m/%Y') }}</span></div>
         <div class="user-actions">
+          <a class="secondary button-link ver-metas" href="{{ url_for('consultar_metas_usuario', usuario_id=item[0]) }}" aria-label="Ver metas de {{ item[1] }}">Ver metas</a>
           <form action="/admin/usuarios/{{ item[0] }}/alternar" method="post"><button class="secondary" type="submit" {% if item[0]|string == usuario_id %}disabled{% endif %}>{{ 'Desativar' if item[4] else 'Ativar' }}</button></form>
           <form action="/admin/usuarios/{{ item[0] }}/excluir" method="post" onsubmit="return confirm('Excluir esta conta e todos os dados dela?')"><button class="danger" type="submit" {% if item[0]|string == usuario_id %}disabled{% endif %}>Excluir</button></form>
         </div>
@@ -49,5 +57,6 @@
     </div>
   </main>
   {% include 'rodape.html' %}
+  <script type="module" src="/static/admin-metas.js?v=20261221"></script>
 </body>
 </html>

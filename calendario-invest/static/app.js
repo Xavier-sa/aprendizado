@@ -1,8 +1,9 @@
 import { executarCrud, solicitarAcao, lerConfirmacao } from './crud.js';
+import { categoriaMeta, iniciarListaMetas, moeda, percentualMeta } from './metas.js';
 import './tema.js';
 
 const estado = { meta: null, metas: [], bancos: [], numero: null, filtro: 'todos', pagina: 1 };
-const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const alternarMetas = document.querySelector('#alternarMetas');
 const grid = document.querySelector('#depositGrid');
 const abrirBusca = document.querySelector('#openDepositSearch');
 const busca = document.querySelector('#depositSearch');
@@ -110,6 +111,7 @@ function aplicarDados(dados) {
   atualizarArvore(document.querySelector('#arvoreFinanceira'), estado.meta, moeda);
   imprimirMeta.disabled = !estado.meta;
   abrirArvore.disabled = !estado.meta;
+  document.querySelector('#editGoal').disabled = !estado.meta;
   renderizar();
 }
 
@@ -122,15 +124,19 @@ function renderizar() {
   grid.style.setProperty('--colunas-impressao', colunas);
   grid.style.setProperty('--linhas-impressao', linhas);
   grid.style.setProperty('--fonte-impressao', `${Math.min(24, 185 / linhas * 0.85)}pt`);
-  document.querySelector('#tituloMeta').textContent = `${meta.nome} · ${moeda.format(meta.meta)}`;
+  document.querySelector('#tituloMeta').textContent = meta.nome;
+  document.querySelector('#valorMeta').textContent = moeda.format(meta.meta);
+  if (!modoSimulacao) {
+    document.querySelector('#contextoMeta').textContent = `Meta ativa · ${categoriaMeta(meta)} · ${meta.situacao}`;
+    iniciarListaMetas(estado.metas, meta.id, selecionarMeta);
+  }
   document.querySelector('#totalDepositado').textContent = moeda.format(meta.total);
   document.querySelector('#restante').textContent = moeda.format(meta.restante);
   document.querySelector('#concluidos').textContent = `${meta.concluido} / ${meta.quantidade}`;
   const percentual = Math.min(100, (meta.total / meta.meta) * 100);
+  document.querySelector('#percentualMeta').textContent = percentualMeta(meta);
   document.querySelector('#progressBar').style.width = `${percentual}%`;
-  document.querySelector('.progress-track').setAttribute('aria-label', `${percentual.toFixed(1)}% da meta`);
   montarMarcaDagua();
-  renderizarMetas();
   renderizarBancos();
   montarTabela();
 }
@@ -143,7 +149,7 @@ function montarMarcaDagua() {
 }
 
 function quantidadePorPagina() {
-  const colunas = matchMedia('(max-width: 520px)').matches ? 5 : 12;
+  const colunas = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
   const topo = grid.getBoundingClientRect().top;
   const linhas = Math.max(4, Math.min(10, Math.floor((innerHeight - topo - 86) / 65)));
   return colunas * linhas;
@@ -159,25 +165,10 @@ function atualizarPaginacao() {
 
   [...grid.children].forEach((item) => { item.hidden = true; });
   visiveis.forEach((item, indice) => { item.hidden = indice < inicio || indice >= fim; });
-  paginacao.hidden = totalPaginas <= 1;
+  paginacao.hidden = grid.hidden || totalPaginas <= 1;
   estadoPagina.textContent = `${estado.pagina} / ${totalPaginas}`;
   paginaAnterior.disabled = estado.pagina === 1;
   proximaPagina.disabled = estado.pagina === totalPaginas;
-}
-
-function renderizarMetas() {
-  const tabs = document.querySelector('#goalTabs');
-  tabs.replaceChildren(...estado.metas.map((meta) => {
-    const botao = document.createElement('button');
-    botao.type = 'button';
-    botao.className = `goal-tab${meta.id === estado.meta.id ? ' active' : ''}`;
-    botao.setAttribute('aria-pressed', meta.id === estado.meta.id);
-    botao.innerHTML = '<span></span><small></small>';
-    botao.firstElementChild.textContent = meta.nome;
-    botao.lastElementChild.textContent = `${Math.round((meta.total / meta.meta) * 100)}%`;
-    botao.addEventListener('click', () => selecionarMeta(meta.id));
-    return botao;
-  }));
 }
 
 function renderizarBancos() {
@@ -271,10 +262,42 @@ function montarTabela() {
   atualizarPaginacao();
 }
 
+alternarMetas?.addEventListener('click', (evento) => {
+  const abrir = alternarMetas.getAttribute('aria-expanded') !== 'true';
+  alternarMetas.setAttribute('aria-expanded', abrir);
+  if (abrir && evento.detail === 0) document.querySelector('#buscaMetas').focus();
+  atualizarPaginacao();
+});
+
+function definirFiltroDepositos(filtro) {
+  estado.pagina = 1;
+  estado.filtro = filtro;
+  document.querySelectorAll('[data-filter]').forEach(botao => {
+    botao.classList.toggle('active', botao.dataset.filter === filtro);
+  });
+}
+
 async function selecionarMeta(metaId) {
-  if (metaId === estado.meta.id) return;
-  try { aplicarDados(await api(`/api/metas/${metaId}/selecionar`, { method: 'POST' })); }
-  catch (erro) { mostrarToast(erro.message, true); }
+  const painel = document.querySelector('main');
+  if (painel.inert) return;
+  let foco = document.activeElement;
+  painel.inert = true;
+  try {
+    const dados = metaId === estado.meta.id ? null :
+      await api(`/api/metas/${metaId}/selecionar`, { method: 'POST' });
+    alternarMetas.setAttribute('aria-expanded', 'false');
+    if (dados) {
+      definirFiltroDepositos('todos');
+      aplicarDados(dados);
+    } else atualizarPaginacao();
+    foco = alternarMetas.offsetWidth ? alternarMetas :
+      document.querySelector('.item-meta[aria-pressed="true"]') || document.querySelector('#buscaMetas');
+  } catch (erro) {
+    mostrarToast(erro.message, true);
+  } finally {
+    painel.inert = false;
+    foco.focus();
+  }
 }
 
 function dataLocal() {
@@ -338,7 +361,8 @@ function abrirMeta(nova) {
   document.querySelector('#goalModalTitle').textContent = nova ? 'Crie um objetivo' : estado.meta.nome;
   document.querySelector('#goalName').value = nova ? `Meta ${estado.metas.length + 1}` : estado.meta.nome;
   document.querySelector('#goalValue').value = nova ? '' : estado.meta.meta;
-  document.querySelector('#removeGoal').hidden = nova || estado.metas.length === 1;
+  if (!modoSimulacao) document.querySelector('#categoriaMeta').value = nova ? '' : estado.meta.categoria;
+  document.querySelector('#removeGoal').hidden = modoSimulacao || nova || estado.metas.length === 1;
   goalModal.dataset.mode = nova ? 'create' : 'edit';
   atualizarPreviaMeta();
   goalModal.showModal();
@@ -399,7 +423,7 @@ async function renomearBanco(banco) {
   }), 'Banco renomeado.');
 }
 
-document.querySelector('#newGoal').addEventListener('click', () => abrirMeta(true));
+document.querySelector('#newGoal')?.addEventListener('click', () => abrirMeta(true));
 abrirArvore.addEventListener('click', () => arvoreModal.showModal());
 arvoreModal.addEventListener('close', () => abrirArvore.focus());
 document.querySelector('#editGoal').addEventListener('click', () => abrirMeta(false));
@@ -411,9 +435,7 @@ document.querySelectorAll('dialog').forEach((dialogo) => dialogo.addEventListene
   if (evento.target === dialogo && dialogo.getAttribute('aria-busy') !== 'true') dialogo.close();
 }));
 document.querySelectorAll('[data-filter]').forEach((botao) => botao.addEventListener('click', () => {
-  estado.filtro = botao.dataset.filter;
-  estado.pagina = 1;
-  document.querySelectorAll('[data-filter]').forEach((item) => item.classList.toggle('active', item === botao));
+  definirFiltroDepositos(botao.dataset.filter);
   montarTabela();
 }));
 paginaAnterior.addEventListener('click', () => { estado.pagina -= 1; atualizarPaginacao(); });

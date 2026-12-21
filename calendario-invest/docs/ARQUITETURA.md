@@ -16,7 +16,7 @@ O Calendário Invest usa uma arquitetura web pequena com três partes:
 3. O Flask carrega somente os dados desse usuário e renderiza `templates/index.html`.
 4. O frontend solicita `GET /api/dados`.
 5. A API calcula o resumo e devolve JSON.
-6. O frontend monta a tabela e apresenta o progresso.
+6. O frontend agrupa as metas por categoria ou, se nenhuma estiver classificada, por situação. A busca e os filtros operam sobre a lista recebida. Só a seleção de uma meta troca o calendário ativo.
 7. Alterações de meta, banco ou depósito passam pela API antes da gravação.
 
 ## Cálculo da tabela
@@ -52,6 +52,7 @@ objetivo.
 | `GET/POST` | `/cadastro` | Cria uma conta. |
 | `POST` | `/sair` | Encerra a sessão. |
 | `GET` | `/admin/usuarios` | Lista contas para administradores. |
+| `GET` | `/admin/usuarios/<uuid:usuario_id>/metas` | Mostra ao administrador ativo os resumos das metas de uma conta, em modo de leitura. |
 | `GET` | `/admin/despesas` | Lista as despesas privadas da conta administradora atual. |
 | `POST` | `/admin/despesas/<id>/editar` | Atualiza valor e situação de uma despesa da própria conta administradora. |
 | `POST` | `/admin/usuarios/<id>/editar` | Edita uma conta. |
@@ -84,6 +85,7 @@ O arquivo JSON tem a seguinte estrutura:
     {
       "id": "meta_123",
       "nome": "Reserva",
+      "categoria": "Reserva de emergência",
       "valor": 23450.0,
       "depositos": {}
     }
@@ -97,10 +99,20 @@ O arquivo JSON tem a seguinte estrutura:
 }
 ```
 
-Ao ler o formato da primeira versão, o backend cria `Meta 1`, converte os
-nomes de bancos encontrados em cadastros e associa os depósitos aos novos
-identificadores. A migração só é gravada junto com a próxima alteração do
-usuário.
+A categoria é opcional e usa as opções de `CATEGORIAS_META` em `app.py`.
+A ausência do campo em uma criação e a string vazia indicam uma meta sem
+categoria. Na edição, omitir o campo preserva a categoria atual e enviar
+`""` retira a classificação. A API rejeita categorias desconhecidas.
+Os documentos da versão 2 continuam válidos sem alteração de esquema.
+O resumo calcula a situação com o total guardado. A meta fica **Não iniciada**
+com total zero, **Em andamento** até atingir o valor alvo e **Concluída**
+ao alcançar ou superar esse valor.
+
+Ao ler o formato da primeira versão, o backend cria `Meta 1` com o identificador
+`meta_legada`, que permanece estável entre a leitura e a primeira edição.
+O backend também converte os nomes de bancos encontrados em cadastros e
+associa os depósitos aos novos identificadores. A migração só é gravada junto
+com a próxima alteração do usuário.
 
 No modo local, o aplicativo escreve primeiro em um arquivo temporário no mesmo
 diretório e depois usa substituição atômica. Em produção, cada atualização é
@@ -113,6 +125,14 @@ definida. Contas ficam em `usuarios` e cada estado JSONB fica em
 `calendario_estado_usuario`, ligado ao proprietário por chave estrangeira.
 As tabelas são criadas automaticamente. O arquivo JSON permanece como
 fallback para desenvolvimento local e testes.
+
+A consulta administrativa de metas verifica a sessão e o papel de administrador
+ativo antes de consultar o UUID solicitado. A junção com `usuarios` distingue
+uma conta sem estado de uma conta inexistente (HTTP 404). O servidor não cria
+estado na consulta e não troca o proprietário da sessão. O HTML recebe apenas
+o nome do titular e os resumos calculados sem IDs, bancos ou lançamentos.
+A resposta usa `Cache-Control: private, no-store`. As rotas pessoais da API
+continuam vinculadas à conta da sessão.
 
 As despesas pessoais administrativas ficam na tabela relacional
 `despesas_admin`, separadas pelo `usuario_id`. As duas rotas usam a validação

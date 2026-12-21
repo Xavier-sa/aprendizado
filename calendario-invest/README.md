@@ -7,6 +7,8 @@ sequencial cuja soma alcança ou ultrapassa o valor informado.
 ## Funcionalidades
 
 - Cria, seleciona, edita e remove várias metas financeiras.
+- Agrupa as metas por categoria ou andamento, com busca e filtros combinados.
+- Permite ao administrador consultar o resumo das metas de cada conta em modo de leitura.
 - Cria contas com e-mail e senha e separa os dados por usuário.
 - Mantém uma lista privada de despesas para cada conta administradora, com
   valores pendentes editáveis e controle de quitação.
@@ -24,11 +26,11 @@ sequencial cuja soma alcança ou ultrapassa o valor informado.
 
 ### Visualização desktop
 
-![Calendário Invest em uma tela desktop](docs/IMAGENS/calendario-desktop.png)
+![Lista de metas e calendário da meta selecionada](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/painel-1280.png)
 
 ### Visualização mobile
 
-![Calendário Invest em uma tela mobile](docs/IMAGENS/calendario-mobile.png)
+![Busca por categoria no celular](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/busca-390.png)
 
 ## Tecnologias
 
@@ -117,6 +119,39 @@ exemplo e toque nos valores para simular depósitos. A simulação fica na
 aba atual. Entre ou crie uma conta quando quiser salvar a meta ou usar
 o botão de impressão. Consulte o [fluxo de acesso público](docs/ACESSO-PUBLICO.md).
 
+### Encontrar e classificar metas
+
+No computador, **Minhas metas** fica à esquerda dos depósitos. No celular,
+toque em **Minhas metas** para abrir a lista. Digite parte do nome ou da
+categoria, com ou sem acentos. Combine a busca com o filtro de situação
+e selecione um resultado para abrir seu calendário. **Limpar filtros**
+volta a mostrar a lista inteira.
+
+Em **Nova meta** ou **Editar meta**, escolha uma categoria como **Estudos**,
+**Veículos** ou **Viagens**. Enquanto nenhuma meta tiver categoria, a lista
+agrupa os objetivos por situação. Depois da primeira classificação, os demais
+aparecem em **Sem categoria**. Metas antigas podem ser classificadas já na
+primeira edição, preservando os depósitos.
+
+Veja o [agrupamento por situação](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/por-situacao-1280.png),
+o [campo de categoria](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/categoria-1280.png),
+o [painel no celular](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/painel-390.png)
+e os [grupos no tema escuro](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/grupos-390-escuro.png).
+
+### Consultar metas como administrador
+
+Em **Usuários**, busque a pessoa pelo nome ou e-mail e selecione **Ver metas**.
+A consulta mostra nome, categoria, situação, objetivo, total guardado, saldo
+restante e contagem de depósitos. O administrador não pode editar as metas
+nessa tela nem consultar os bancos ou os lançamentos individuais. A consulta
+preserva a meta ativa de ambas as contas.
+
+Veja a [busca de usuários](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/usuarios-1280.png)
+e a consulta no [computador](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-1280.png)
+e no [celular](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-390.png).
+
+### Caderno de despesas
+
 Na conta administradora, abra **Despesas** para acessar o caderno mensal.
 As seções de veículos, imóvel e estudos têm fundos próprios. Cada despesa
 mostra a situação em um selo e oferece o controle **Editar** na própria linha.
@@ -165,8 +200,10 @@ automaticamente. Ao editar, você pode incluir ou tirar um lançamento da seçã
 Na administração de contas, operações sobre IDs inválidos ou inexistentes
 retornam HTTP 404.
 
+### Acompanhar a meta ativa
+
 A **Árvore Financeira** acompanha a meta ativa. Abra o modal pelo botão ao lado
-de **Nova meta**. Cada posição de depósito
+de **Editar meta**. Cada posição de depósito
 registrada ganha uma folha. O valor guardado determina o crescimento e as etapas
 da semente aos frutos dourados. A árvore se recompõe a partir dos registros da
 meta quando você recarrega o painel, edita ou remove um depósito.
@@ -184,7 +221,7 @@ ampliada com instruções e navegação. Selecione **Entrar** para acessar sua c
 
 1. Selecione **Bancos** e cadastre pelo menos um banco.
 2. Use **Nova meta** para criar um objetivo ou edite a meta inicial.
-3. Selecione a meta que deseja acompanhar.
+3. Em **Minhas metas**, selecione a meta que deseja acompanhar.
 4. Selecione um valor da tabela para registrar o depósito.
 5. Escolha o banco, informe o método e a data, e selecione
    **Salvar depósito**.
@@ -247,6 +284,7 @@ Execute os testes sem iniciar o servidor:
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
+node --test tests/arvore-financeira.test.js tests/metas.test.mjs
 ```
 
 ## Histórico

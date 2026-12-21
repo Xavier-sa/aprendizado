@@ -16,7 +16,7 @@ planejador e registro de depósitos feitos pelo próprio usuário.
 ### Pessoa usuária
 
 - cria uma conta e entra com e-mail e senha;
-- cria, seleciona, edita e remove metas;
+- cria, classifica, busca, seleciona, edita e remove metas;
 - cadastra, renomeia e remove os bancos usados para organizar os depósitos;
 - registra, edita e remove depósitos;
 - acompanha valor depositado, saldo restante e percentual concluído;
@@ -25,6 +25,7 @@ planejador e registro de depósitos feitos pelo próprio usuário.
 ### Administrador técnico
 
 - acessa o painel administrativo de usuários;
+- consulta os resumos das metas de uma conta por vez, sem acesso aos depósitos individuais nessa consulta;
 - edita nome, e-mail e papel das contas;
 - ativa, desativa e exclui usuários;
 - mantém o código, o deploy e o domínio;
@@ -41,13 +42,13 @@ planejador e registro de depósitos feitos pelo próprio usuário.
 
 ## Casos de uso principais
 
-1. Criar uma meta informando nome e valor.
+1. Criar uma meta informando nome, valor e, opcionalmente, categoria.
 2. Calcular automaticamente a quantidade de depósitos sequenciais.
 3. Cadastrar um banco de destino.
 4. Registrar um depósito em uma posição da tabela.
 5. Consultar o progresso de cada meta.
 6. Corrigir ou remover um depósito.
-7. Alternar entre várias metas financeiras.
+7. Encontrar metas por nome, categoria e situação e alternar entre elas.
 
 ## Regras de negócio
 

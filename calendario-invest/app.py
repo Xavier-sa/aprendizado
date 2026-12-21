@@ -64,6 +64,10 @@ VERSAO_TERMOS = "2026-12-04"
 _banco_preparado = False
 _bloqueio_preparo_banco = Lock()
 META_PADRAO = 23450
+CATEGORIAS_META = (
+    "Compras", "Dívidas", "Estudos", "Investimentos", "Lazer", "Moradia",
+    "Reserva de emergência", "Saúde", "Veículos", "Viagens", "Outros",
+)
 METODOS_VALIDOS = {"Pix", "Depósito bancário", "TED/Transferência", "Simulação"}
 
 def novo_id(prefixo):
@@ -86,7 +90,9 @@ def migrar_dados(dados):
         return dados
     if not isinstance(dados, dict):
         return dados_iniciais()
-    meta_id = novo_id("meta")
+    # A versão 1 tem uma única meta por conta. Preserve o ID entre a leitura
+    # e a primeira edição, que é quando o documento migrado será gravado.
+    meta_id = "meta_legada"
     depositos_antigos = dados.get("depositos", dados)
     bancos_por_nome, bancos, depositos = {}, [], {}
     if isinstance(depositos_antigos, dict):
@@ -260,21 +266,36 @@ def buscar_meta(dados, meta_id):
     return next((meta for meta in dados["metas"] if meta["id"] == meta_id), None)
 
 
-def criar_resumo(meta, bancos):
+def situacao_meta(total, valor_meta):
+    if total >= valor_meta:
+        return "Concluída"
+    return "Em andamento" if total > 0 else "Não iniciada"
+
+
+def criar_resumo(meta, bancos=None):
+    """Sem a lista de bancos, retorna apenas os campos da consulta administrativa."""
     valor_meta = float(meta["valor"])
     quantidade = calcular_quantidade(valor_meta)
+    visiveis = {chave: item for chave, item in meta.get("depositos", {}).items()
+                if chave.isdigit() and int(chave) <= quantidade}
+    total = round(sum(float(item.get("valor", 0)) for item in visiveis.values()), 2)
+    resumo = {
+        "nome": meta["nome"], "categoria": meta.get("categoria", ""),
+        "situacao": situacao_meta(total, valor_meta), "meta": valor_meta, "total": total,
+        "restante": round(max(0, valor_meta - total), 2),
+        "concluido": len(visiveis), "quantidade": quantidade,
+    }
+    if bancos is None:
+        return resumo
+
     bancos_por_id = {banco["id"]: banco["nome"] for banco in bancos}
     depositos_visiveis = {}
-    for chave, item in meta.get("depositos", {}).items():
-        if chave.isdigit() and int(chave) <= quantidade:
-            deposito = dict(item)
-            deposito.pop("detalhes", None)
-            deposito["banco"] = bancos_por_id.get(deposito.get("banco_id"), "Banco removido")
-            depositos_visiveis[chave] = deposito
-    total = round(sum(float(item.get("valor", 0)) for item in depositos_visiveis.values()), 2)
-    return {"id": meta["id"], "nome": meta["nome"], "total": total,
-            "meta": valor_meta, "restante": round(max(0, valor_meta - total), 2),
-            "concluido": len(depositos_visiveis), "quantidade": quantidade,
+    for chave, item in visiveis.items():
+        deposito = dict(item)
+        deposito.pop("detalhes", None)
+        deposito["banco"] = bancos_por_id.get(deposito.get("banco_id"), "Banco removido")
+        depositos_visiveis[chave] = deposito
+    return {**resumo, "id": meta["id"],
             "soma_sugerida": quantidade * (quantidade + 1) / 2,
             "depositos": depositos_visiveis}
 
@@ -290,9 +311,24 @@ def resposta_completa(dados, meta_id=None):
 def ler_valor_meta(corpo):
     try:
         valor = round(float(corpo.get("valor", corpo.get("meta"))), 2)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
-    return valor if valor > 0 else None
+    return valor if math.isfinite(valor) and valor > 0 else None
+
+
+def campos_meta(corpo, categoria_atual=""):
+    if not isinstance(corpo, dict):
+        raise ValueError("Informe os dados da meta.")
+    nome = corpo.get("nome")
+    if not isinstance(nome, str) or not nome.strip():
+        raise ValueError("Informe o nome da meta.")
+    valor = ler_valor_meta(corpo)
+    if valor is None:
+        raise ValueError("Informe um valor de meta maior que zero.")
+    categoria = corpo.get("categoria", categoria_atual)
+    if categoria != "" and categoria not in CATEGORIAS_META:
+        raise ValueError("Escolha uma categoria válida.")
+    return {"nome": nome.strip(), "valor": valor, "categoria": categoria}
 
 
 def login_obrigatorio(funcao):
@@ -457,6 +493,28 @@ def administrar_usuarios():
     return render_template("admin_usuarios.html", usuarios=usuarios,
                            usuario_id=session["usuario_id"], erro=request.args.get("erro"),
                            temporada_natal=temporada_natal, natal_ativo=natal_ativo)
+
+
+@app.get("/admin/usuarios/<uuid:usuario_id>/metas")
+@login_obrigatorio
+@admin_obrigatorio
+def consultar_metas_usuario(usuario_id):
+    with connect(DATABASE_URL, connect_timeout=10) as conexao:
+        garantir_banco_preparado(conexao)
+        linha = conexao.execute("""
+            SELECT u.nome, e.dados
+            FROM usuarios u LEFT JOIN calendario_estado_usuario e ON e.usuario_id = u.id
+            WHERE u.id = %s
+        """, (usuario_id,)).fetchone()
+    if not linha:
+        abort(404)
+
+    nome, estado = linha
+    metas = migrar_dados(estado)["metas"] if estado else []
+    resumos = [criar_resumo(meta) for meta in metas]
+    resposta = app.make_response(render_template("admin_metas.html", nome=nome, metas=resumos))
+    resposta.headers["Cache-Control"] = "private, no-store"
+    return resposta
 
 
 def ano_da_temporada_natal():
@@ -892,7 +950,7 @@ TUTORIAL = (
     ("02-cadastro.png", "Crie sua conta", "Preencha seu nome, e-mail e senha. Suas metas ficam separadas das de outras pessoas."),
     ("03-painel-inicial.png", "Conheça seu painel", "No resumo você acompanha quanto guardou, quanto falta e quantos passos já concluiu."),
     ("04-banco-cadastrado.png", "Organize onde vai guardar", "Abra Bancos e cadastre um nome para identificar onde você guarda o dinheiro."),
-    ("05-nova-meta.png", "Dê nome e valor à sua meta", "Clique em Nova meta. Informe o objetivo e quanto quer guardar. Confira a prévia e salve."),
+    ("05-nova-meta.png", "Dê nome e valor à sua meta", "Clique em Nova meta. Informe o objetivo e quanto quer guardar. Escolha uma categoria para encontrar a meta mais facilmente. Confira a prévia e salve."),
     ("06-meta-transformada-em-passos.png", "Escolha um passo possível", "Cada quadrado representa um valor. Comece por um que caiba no seu orçamento."),
     ("07-registrar-deposito.png", "Registre o que guardou", "Depois de guardar no seu banco, abra o quadrado, confira valor, banco, método e data e salve. O campo de detalhes exibido na captura antiga foi removido."),
     ("08-progresso-real.png", "Veja seu progresso", "O quadrado fica marcado como concluído. Confira o novo total guardado e escolha seu próximo passo."),
@@ -944,7 +1002,7 @@ def informacoes_legais():
 @login_obrigatorio
 def index():
     usuario = buscar_usuario_por_id(session["usuario_id"]) if DATABASE_URL else None
-    return render_template("index.html", usuario=usuario)
+    return render_template("index.html", usuario=usuario, categorias_meta=CATEGORIAS_META)
 
 
 @app.get("/simular")
@@ -1030,14 +1088,12 @@ def listar_dados():
 
 @app.route("/api/metas", methods=["POST"])
 def criar_meta():
-    corpo = request.get_json(silent=True) or {}
-    nome, valor = str(corpo.get("nome", "")).strip(), ler_valor_meta(corpo)
-    if not nome:
-        return jsonify({"erro": "Informe o nome da meta."}), 400
-    if valor is None:
-        return jsonify({"erro": "Informe um valor de meta maior que zero."}), 400
+    try:
+        campos = campos_meta(request.get_json(silent=True))
+    except ValueError as erro:
+        return jsonify(erro=str(erro)), 400
     dados = carregar_dados()
-    meta = {"id": novo_id("meta"), "nome": nome, "valor": valor, "depositos": {}}
+    meta = {"id": novo_id("meta"), **campos, "depositos": {}}
     dados["metas"].append(meta)
     dados["meta_ativa_id"] = meta["id"]
     salvar_dados(dados)
@@ -1046,16 +1102,14 @@ def criar_meta():
 
 @app.route("/api/metas/<meta_id>", methods=["PUT"])
 def atualizar_meta(meta_id):
-    dados, corpo = carregar_dados(), request.get_json(silent=True) or {}
+    dados = carregar_dados()
     meta = buscar_meta(dados, meta_id)
     if not meta:
         return jsonify({"erro": "Meta não encontrada."}), 404
-    nome, valor = str(corpo.get("nome", "")).strip(), ler_valor_meta(corpo)
-    if not nome:
-        return jsonify({"erro": "Informe o nome da meta."}), 400
-    if valor is None:
-        return jsonify({"erro": "Informe um valor de meta maior que zero."}), 400
-    meta.update(nome=nome, valor=valor)
+    try:
+        meta.update(campos_meta(request.get_json(silent=True), meta.get("categoria", "")))
+    except ValueError as erro:
+        return jsonify(erro=str(erro)), 400
     salvar_dados(dados)
     return jsonify({"ok": True, **resposta_completa(dados, meta_id)})
 
