@@ -1,5 +1,7 @@
 # WX Meta · Calendário Invest
 
+[Veja o favicon em cinco tamanhos](docs/IMAGENS/validacoes/2026-12-30-favicon/favicon.png).
+
 O WX Meta ajuda você a transformar uma meta financeira distante em pequenos
 passos que cabem no seu orçamento. Você escolhe quanto quer guardar, o
 calendário sugere uma sequência de valores e cada depósito registrado torna
