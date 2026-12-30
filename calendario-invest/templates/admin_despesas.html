@@ -45,6 +45,12 @@
     <fieldset>
       <legend>Pagamento</legend>
       <div class="caderno-campos">
+        {% if item.categoria == 'licenciamento' %}
+        <p class="form-help caderno-largo">Licenciamento anual em MS · Carro e moto<br>
+          No prazo, são <strong>4,53 UFERMS</strong> por veículo. Multiplique pela UFERMS do mês de pagamento e confira o total na
+          <a href="https://www.detran.ms.gov.br/informativos/taxas/" target="_blank" rel="noopener noreferrer">tabela do Detran-MS</a>.
+        </p>
+        {% endif %}
         {{ dinheiro('valor', 'Quanto devo pagar?', item) }}
         {{ dinheiro('valor_pago', 'Quanto paguei?', item) }}
         {% if not item.grupo and not estudo %}

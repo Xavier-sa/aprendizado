@@ -517,6 +517,44 @@ def consultar_metas_usuario(usuario_id):
     return resposta
 
 
+@app.get("/admin/usuarios/<uuid:usuario_id>/painel")
+@login_obrigatorio
+@admin_obrigatorio
+def visualizar_painel_usuario(usuario_id):
+    with connect(DATABASE_URL, connect_timeout=10) as conexao:
+        garantir_banco_preparado(conexao)
+        linha = conexao.execute("""
+            SELECT u.nome, u.papel, u.ativo, e.dados
+            FROM usuarios u LEFT JOIN calendario_estado_usuario e ON e.usuario_id = u.id
+            WHERE u.id = %s
+        """, (usuario_id,)).fetchone()
+    if not linha:
+        abort(404)
+
+    nome, papel, ativo, estado = linha
+    previa = None
+    if ativo:
+        dados = migrar_dados(estado)
+        metas = []
+        ativa = None
+        for i, meta in enumerate(dados["metas"], 1):
+            resumo = criar_resumo(meta)
+            resumo["id"] = str(i)
+            resumo["depositos"] = {str(n): True for n in range(1, resumo["concluido"] + 1)}
+            metas.append(resumo)
+            if meta["id"] == dados.get("meta_ativa_id"):
+                ativa = resumo
+        bancos = [{"id": str(i), "nome": f"Banco {i}"}
+                  for i, _ in enumerate(dados["bancos"], 1)]
+        previa = {"metas": metas, "bancos": bancos, "meta_ativa": ativa or (metas[0] if metas else None)}
+    resposta = app.make_response(render_template(
+        "index.html", usuario=(usuario_id, nome, None, papel), categorias_meta=CATEGORIAS_META,
+        previa=previa, conta_inativa=not ativo,
+    ))
+    resposta.headers["Cache-Control"] = "private, no-store"
+    return resposta
+
+
 def ano_da_temporada_natal():
     agora = datetime.now(ZoneInfo("America/Sao_Paulo"))
     return agora.year if agora.month == 12 else None

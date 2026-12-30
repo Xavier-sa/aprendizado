@@ -146,11 +146,21 @@ restante e contagem de depósitos. O administrador não pode editar as metas
 nessa tela nem consultar os bancos ou os lançamentos individuais. A consulta
 preserva a meta ativa de ambas as contas.
 
+Em **Ver como usuário**, o administrador pode trocar de meta, testar filtros e
+abrir formulários em modo de leitura. Os totais são reais. Os bancos recebem
+nomes fictícios e a grade marca os primeiros números conforme a contagem
+de depósitos. Contas desativadas mostram o bloqueio de acesso.
+
+[Capturas da prévia](docs/IMAGENS/validacoes/2026-12-30-previa/)
+
 Veja a [busca de usuários](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/usuarios-1280.png)
 e a consulta no [computador](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-1280.png)
 e no [celular](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-390.png).
 
 ### Caderno de despesas
+
+Em **Despesas > Carro ou Moto > Licenciamento**, consulte a taxa anual de MS
+no prazo (4,53 UFERMS por veículo) e informe o valor em reais do mês. [Capturas do licenciamento](docs/IMAGENS/validacoes/2026-12-30-licenciamento/)
 
 Na conta administradora, abra **Despesas** para acessar o caderno mensal.
 As seções de veículos, imóvel e estudos têm fundos próprios. Cada despesa

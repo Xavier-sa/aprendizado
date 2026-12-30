@@ -48,6 +48,7 @@
         </form>
         <div class="user-meta"><span class="status {{ 'active' if item[4] else 'inactive' }}">{{ 'Ativo' if item[4] else 'Inativo' }}</span><span>Criado em {{ item[5].strftime('%d/%m/%Y') }}</span></div>
         <div class="user-actions">
+          <a class="secondary button-link" href="{{ url_for('visualizar_painel_usuario', usuario_id=item[0]) }}" aria-label="Ver como usuário · {{ item[1] }}">Ver como usuário</a>
           <a class="secondary button-link ver-metas" href="{{ url_for('consultar_metas_usuario', usuario_id=item[0]) }}" aria-label="Ver metas de {{ item[1] }}">Ver metas</a>
           <form action="/admin/usuarios/{{ item[0] }}/alternar" method="post"><button class="secondary" type="submit" {% if item[0]|string == usuario_id %}disabled{% endif %}>{{ 'Desativar' if item[4] else 'Ativar' }}</button></form>
           <form action="/admin/usuarios/{{ item[0] }}/excluir" method="post" onsubmit="return confirm('Excluir esta conta e todos os dados dela?')"><button class="danger" type="submit" {% if item[0]|string == usuario_id %}disabled{% endif %}>Excluir</button></form>

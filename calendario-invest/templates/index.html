@@ -12,6 +12,13 @@
   <link rel="stylesheet" href="/static/metas.css?v=20261221">
 </head>
 <body class="painel{% if simulacao %} simulacao{% if not autenticado %} visitante{% endif %}{% endif %}">
+  {% if previa or conta_inativa %}
+  <aside class="admin-preferencia" aria-label="Prévia administrativa">
+    <strong>{{ usuario[1] }} · {{ 'Conta desativada · Acesso bloqueado' if conta_inativa else 'Somente leitura · Bancos fictícios e marcações ilustrativas' }}</strong>
+    <a class="secondary button-link" href="{{ url_for('administrar_usuarios') }}">Voltar aos usuários</a>
+  </aside>
+  {% endif %}
+  {% if not conta_inativa %}
   <main class="app-shell">
     <header class="topbar">
       <div class="brand-row">
@@ -30,7 +37,7 @@
         {% if simulacao %}
           {% if autenticado %}<a class="secondary button-link" href="{{ url_for('index') }}">Minhas metas</a>{% else %}<a class="secondary button-link" href="{{ url_for('entrar', acao='salvar') }}">Entrar</a>{% endif %}
         {% endif %}
-        {% if not simulacao or autenticado %}<form action="/sair" method="post"><button class="secondary" type="submit">Sair</button></form>{% endif %}
+        {% if not previa and (not simulacao or autenticado) %}<form action="/sair" method="post"><button class="secondary" type="submit">Sair</button></form>{% endif %}
       </div>
     </header>
 
@@ -131,8 +138,10 @@
     <text id="printWatermark" x="500" y="340" text-anchor="middle" dominant-baseline="central"
           textLength="1020" lengthAdjust="spacingAndGlyphs" transform="rotate(33 500 340)"></text>
   </svg>
+  {% if previa %}<script id="previaUsuario" type="application/json">{{ previa|tojson }}</script>{% endif %}
   <script src="{{ url_for('static', filename='arvore-financeira.js') }}"></script>
-  <script type="module" src="{{ url_for('static', filename='app.js') }}?v=20261221-metas"></script>
+  <script type="module" src="{{ url_for('static', filename='app.js') }}?v=20261230-previa"></script>
+  {% endif %}
   {% include 'rodape.html' %}
 </body>
 </html>

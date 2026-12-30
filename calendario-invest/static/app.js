@@ -2,6 +2,8 @@ import { executarCrud, solicitarAcao, lerConfirmacao } from './crud.js';
 import { categoriaMeta, iniciarListaMetas, moeda, percentualMeta } from './metas.js';
 import './tema.js';
 
+const elementoPrevia = document.querySelector('#previaUsuario');
+const previa = elementoPrevia && JSON.parse(elementoPrevia.textContent);
 const estado = { meta: null, metas: [], bancos: [], numero: null, filtro: 'todos', pagina: 1 };
 const alternarMetas = document.querySelector('#alternarMetas');
 const grid = document.querySelector('#depositGrid');
@@ -68,6 +70,7 @@ function abrirAcaoSimulacao(acao) {
 }
 
 async function api(url, opcoes = {}) {
+  if (previa) throw new Error('Prévia somente para leitura.');
   const metodo = opcoes.method || 'GET';
   const chave = `${metodo} ${url}`;
   if (requisicoesPendentes.has(chave)) throw new Error('Esta operação já está em andamento.');
@@ -182,6 +185,10 @@ function renderizarBancos() {
     item.innerHTML = '<span class="bank-avatar"></span><strong></strong><span class="bank-actions"><button class="rename-bank" type="button" title="Renomear">&#9998;</button><button class="remove-bank" type="button" title="Remover">&times;</button></span>';
     item.querySelector('.bank-avatar').textContent = inicial;
     item.querySelector('strong').textContent = banco.nome;
+    if (previa) {
+      item.querySelector('.bank-actions').remove();
+      return item;
+    }
     item.querySelector('.rename-bank').setAttribute('aria-label', `Renomear ${banco.nome}`);
     item.querySelector('.remove-bank').setAttribute('aria-label', `Remover ${banco.nome}`);
     item.querySelector('.rename-bank').addEventListener('click', () => renomearBanco(banco));
@@ -250,7 +257,9 @@ function montarTabela() {
       marca.textContent = '×';
       marca.setAttribute('aria-hidden', 'true');
       botao.firstElementChild.appendChild(marca);
-      if (!modoSimulacao) {
+      if (previa) {
+        botao.title = 'Marcação ilustrativa';
+      } else if (!modoSimulacao) {
         botao.title = `${item.metodo} · ${moeda.format(item.valor)} · ${item.banco}`;
         botao.setAttribute('aria-label', `Depósito ${numero} concluído em ${item.banco}. Editar.`);
       }
@@ -284,6 +293,7 @@ async function selecionarMeta(metaId) {
   painel.inert = true;
   try {
     const dados = metaId === estado.meta.id ? null :
+      previa ? { ...previa, meta_ativa: previa.metas.find(meta => meta.id === metaId) } :
       await api(`/api/metas/${metaId}/selecionar`, { method: 'POST' });
     alternarMetas.setAttribute('aria-expanded', 'false');
     if (dados) {
@@ -317,7 +327,7 @@ function abrirDeposito(numero) {
   }
   if (!estado.bancos.length) return banksModal.showModal();
   estado.numero = numero;
-  const item = estado.meta.depositos[numero];
+  const item = previa ? null : estado.meta.depositos[numero];
   document.querySelector('#modalTitle').textContent = `Número ${numero} · ${moeda.format(numero)}`;
   document.querySelector('#valor').value = item?.valor ?? numero;
   document.querySelector('#banco').value = item?.banco_id || '';
@@ -338,7 +348,7 @@ function atualizarStatusDeposito() {
   document.querySelector('#depositFields').disabled = !concluido;
   document.querySelector('#depositStatusHelp').hidden = concluido || !registrado;
   const salvar = depositForm.querySelector('[type="submit"]');
-  salvar.disabled = !concluido && !registrado;
+  salvar.disabled = Boolean(previa) || !concluido && !registrado;
   salvar.textContent = concluido ? 'Salvar depósito' : 'Marcar como pendente';
 }
 
@@ -362,7 +372,7 @@ function abrirMeta(nova) {
   document.querySelector('#goalName').value = nova ? `Meta ${estado.metas.length + 1}` : estado.meta.nome;
   document.querySelector('#goalValue').value = nova ? '' : estado.meta.meta;
   if (!modoSimulacao) document.querySelector('#categoriaMeta').value = nova ? '' : estado.meta.categoria;
-  document.querySelector('#removeGoal').hidden = modoSimulacao || nova || estado.metas.length === 1;
+  document.querySelector('#removeGoal').hidden = previa || modoSimulacao || nova || estado.metas.length === 1;
   goalModal.dataset.mode = nova ? 'create' : 'edit';
   atualizarPreviaMeta();
   goalModal.showModal();
@@ -474,7 +484,14 @@ if (modoSimulacao) {
   const acao = url.searchParams.get('acao');
   if (!visitante && ['salvar', 'imprimir'].includes(acao)) abrirAcaoSimulacao(acao);
 } else {
-  api('/api/dados').then(aplicarDados).then(() => {
+  if (previa) {
+    document.querySelectorAll('#goalForm [type="submit"], #bankForm [type="submit"]').forEach(botao => {
+      botao.disabled = true;
+    });
+  }
+  const carregar = previa ? Promise.resolve(previa) : api('/api/dados');
+  carregar.then(aplicarDados).then(() => {
+    if (previa) return;
     const confirmacao = lerConfirmacao();
     if (confirmacao) mostrarToast(confirmacao);
     if (new URL(location.href).searchParams.get('simulacao') === 'salva') mostrarToast('Simulação salva na sua conta.');

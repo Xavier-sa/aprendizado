@@ -149,6 +149,38 @@ class CalendarioInvestTestCase(unittest.TestCase):
                 self.assertTrue(self.client.get(rota).location.endswith("/painel"))
             conectar.assert_not_called()
 
+    def test_previa_do_painel_preserva_sessao_e_oculta_detalhes(self):
+        alvo = uuid4()
+        rota = f"/admin/usuarios/{alvo}/painel"
+        dados = modulo.dados_iniciais()
+        dados["bancos"] = [{"id": "privado", "nome": "Banco secreto"}]
+        dados["metas"][0]["depositos"] = {"7": {"valor": 20, "metodo": "TED secreta"}}
+        with patch.object(modulo, "buscar_usuario_por_id") as buscar, \
+             patch.object(modulo, "garantir_banco_preparado"), patch.object(modulo, "connect") as conectar:
+            buscar.return_value = ("id", "Pessoa", "", "usuario", True)
+            self.assertEqual(self.client.get(rota).status_code, 302)
+            conectar.assert_not_called()
+            buscar.return_value = ("id", "Admin", "", "admin", True)
+            conexao = conectar.return_value.__enter__.return_value
+            linha = conexao.execute.return_value.fetchone
+            linha.return_value = ("Teste", "usuario", True, dados)
+            resposta = self.client.get(rota)
+            self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+            pagina = resposta.get_data(as_text=True)
+            self.assertIn("Somente leitura", pagina)
+            self.assertIn("Banco 1", pagina)
+            for privado in ("Banco secreto", "TED secreta", dados["meta_ativa_id"], "/sair"):
+                self.assertNotIn(privado, pagina)
+            self.assertEqual(conexao.execute.call_args.args[1], (alvo,))
+            with self.client.session_transaction() as sessao:
+                self.assertEqual(sessao["usuario_id"], "00000000-0000-0000-0000-000000000001")
+            linha.return_value = ("Teste", "usuario", False, dados)
+            bloqueio = self.client.get(rota).get_data(as_text=True)
+            self.assertIn("Acesso bloqueado", bloqueio)
+            self.assertNotIn("previaUsuario", bloqueio)
+            linha.return_value = None
+            self.assertEqual(self.client.get(rota).status_code, 404)
+
     def test_admin_consulta_so_resumos_da_conta_indicada_sem_trocar_sessao(self):
         alvo = uuid4()
         rota = f"/admin/usuarios/{alvo}/metas"
@@ -326,6 +358,7 @@ class CalendarioInvestTestCase(unittest.TestCase):
              patch.object(modulo, "connect") as conectar:
             conectar.return_value.__enter__.return_value = conexao
             pagina = self.client.get("/admin/despesas?mes=2026-12").get_data(as_text=True)
+            self.assertEqual(pagina.count("4,53 UFERMS"), 2)
             self.assertIn("R$ 240,00", pagina)
             self.assertNotIn("R$ 87,00", pagina)
             self.assertIn("/admin/despesas/veiculos/moto/oleo", pagina)

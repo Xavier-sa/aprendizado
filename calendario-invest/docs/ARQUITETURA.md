@@ -53,6 +53,7 @@ objetivo.
 | `POST` | `/sair` | Encerra a sessão. |
 | `GET` | `/admin/usuarios` | Lista contas para administradores. |
 | `GET` | `/admin/usuarios/<uuid:usuario_id>/metas` | Mostra ao administrador ativo os resumos das metas de uma conta, em modo de leitura. |
+| `GET` | `/admin/usuarios/<uuid:usuario_id>/painel` | Renderiza o painel em leitura com bancos fictícios e marcações ilustrativas, sem trocar a sessão. |
 | `GET` | `/admin/despesas` | Lista as despesas privadas da conta administradora atual. |
 | `POST` | `/admin/despesas/<id>/editar` | Atualiza valor e situação de uma despesa da própria conta administradora. |
 | `POST` | `/admin/usuarios/<id>/editar` | Edita uma conta. |
