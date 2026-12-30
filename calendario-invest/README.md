@@ -1,5 +1,7 @@
 # Calendário Invest
 
+O [ícone do projeto](static/favicon.svg) usa uma seta de crescimento sobre fundo verde nas abas, no login e no painel.
+
 Aplicativo web para transformar uma meta financeira em uma sequência visual
 de depósitos. A pessoa define o objetivo, e o sistema calcula a menor tabela
 sequencial cuja soma alcança ou ultrapassa o valor informado.
