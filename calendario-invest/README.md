@@ -58,11 +58,21 @@ Administradores ativos podem consultar os valores e o progresso de cada meta
 em modo de leitura. Essa tela não mostra bancos nem depósitos individuais e
 preserva o calendário selecionado por cada pessoa.
 
+Em **Ver como usuário**, o administrador pode trocar de meta, testar filtros e
+abrir formulários em modo de leitura. Os totais são reais. Os bancos recebem
+nomes fictícios e a grade marca os primeiros números conforme a contagem
+de depósitos. Contas desativadas mostram o bloqueio de acesso.
+
+[Capturas da prévia](docs/IMAGENS/validacoes/2026-12-30-previa/)
+
 - [Busca de usuários](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/usuarios-1280.png)
 - [Consulta no computador](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-1280.png)
 - [Consulta no celular](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-390.png)
 
 ### Caderno de despesas em revisão
+
+Em **Despesas > Carro ou Moto > Licenciamento**, consulte a taxa anual de MS
+no prazo (4,53 UFERMS por veículo) e informe o valor em reais do mês. [Capturas do licenciamento](docs/IMAGENS/validacoes/2026-12-30-licenciamento/)
 
 **Despesas pendentes** reúne bancos, cartões e dívidas e mostra o saldo a
 pagar dos registros com valor informado. O agrupamento pode ser ajustado
