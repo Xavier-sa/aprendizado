@@ -279,6 +279,19 @@ class CalendarioInvestTestCase(unittest.TestCase):
             self.assertEqual(resposta.status_code, 302)
             cadastrar.assert_called_once_with("Pessoa", "pessoa@example.com", "exemplo123")
 
+    def test_login_retorna_a_secao_administrativa_solicitada(self):
+        conta = ("id", "Admin", "admin@example.com", modulo.generate_password_hash("exemplo123"), True, "admin")
+        with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), \
+             patch.object(modulo, "buscar_usuario_por_email", return_value=conta), \
+             patch.object(modulo, "connect"), patch.object(modulo, "garantir_banco_preparado"):
+            for rota in ("/admin/usuarios", "/admin/despesas"):
+                visitante = modulo.app.test_client()
+                login = visitante.get(rota).location
+                self.assertTrue(login.startswith("/entrar?destino="))
+                resposta = visitante.post(login, data=dict(email=conta[2], senha="exemplo123"))
+                self.assertEqual(resposta.location, rota)
+                self.assertEqual(visitante.get("/entrar?destino=https://example.com").location, "/painel")
+
     def test_usuario_comum_nao_acessa_administracao(self):
         with patch.object(modulo, "buscar_usuario_por_id", return_value=(
             "00000000-0000-0000-0000-000000000001", "Pessoa", "pessoa@example.com", "usuario", True

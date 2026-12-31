@@ -361,10 +361,15 @@ def campos_meta(corpo, categoria_atual=""):
     return {"nome": nome.strip(), "valor": valor, "categoria": categoria}
 
 
+DESTINOS_ADMIN = {"administrar_usuarios", "despesas_administrador"}
+
+
 def login_obrigatorio(funcao):
     @wraps(funcao)
     def protegida(*args, **kwargs):
         if not session.get("usuario_id"):
+            if request.method == "GET" and request.endpoint in DESTINOS_ADMIN:
+                return redirect(url_for("entrar", destino=request.endpoint))
             return redirect(url_for("entrar"))
         return funcao(*args, **kwargs)
     return protegida
@@ -484,6 +489,9 @@ def admin_obrigatorio(funcao):
 
 
 def destino_autenticacao():
+    destino = request.args.get("destino")
+    if destino in DESTINOS_ADMIN:
+        return url_for(destino)
     acao = request.args.get("acao")
     if acao in {"salvar", "imprimir"}:
         return url_for("simular", acao=acao)

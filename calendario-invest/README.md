@@ -155,6 +155,10 @@ e os [grupos no tema escuro](docs/IMAGENS/validacoes/2026-12-21-metas-organizada
 
 ### Consultar metas como administrador
 
+Ao abrir `/admin/usuarios` ou `/admin/despesas` sem sessão, entre com a conta
+administradora em `/entrar`. Após o login, o sistema retorna à seção solicitada
+e verifica se a conta está ativa e tem o papel de administrador.
+
 Em **Usuários**, busque a pessoa pelo nome ou e-mail e selecione **Ver metas**.
 A consulta mostra nome, categoria, situação, objetivo, total guardado, saldo
 restante e contagem de depósitos. O administrador não pode editar as metas
