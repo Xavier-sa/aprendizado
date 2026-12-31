@@ -13,6 +13,7 @@ from tempfile import NamedTemporaryFile
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
+import certifi
 from flask import Flask, abort, g, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from psycopg import Error as ErroPostgres, connect
 from psycopg.conninfo import make_conninfo
@@ -67,7 +68,7 @@ def caminho_dados(ambiente=None):
 DATA_FILE = caminho_dados()
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if producao:
-    DATABASE_URL = make_conninfo(DATABASE_URL, sslmode="verify-full", sslrootcert="system")
+    DATABASE_URL = make_conninfo(DATABASE_URL, sslmode="verify-full", sslrootcert=certifi.where())
 VERSAO_AVISO = "2026-12-31"
 app.jinja_env.globals["versao_aviso"] = VERSAO_AVISO
 VERSAO_TERMOS = "2026-12-04"

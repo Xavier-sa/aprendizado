@@ -113,8 +113,8 @@ de ciência do aviso. [Meus dados](docs/IMAGENS/validacoes/2026-12-31-conta/cont
 e [aviso de privacidade](docs/IMAGENS/validacoes/2026-12-31-aviso/aviso-1280.png).
 
 Na Vercel, configure um segredo exclusivo em `SECRET_KEY` e a conexão Neon em
-`DATABASE_URL`. O cliente PostgreSQL precisa de libpq 16+ com raízes de confiança
-do sistema. Teste a conexão em homologação. Agende `flask --app app expurgar-acessos`
+`DATABASE_URL`. A aplicação usa os certificados do Certifi para validar o certificado
+e o nome do servidor Neon. Teste a conexão em homologação. Agende `flask --app app expurgar-acessos`
 diariamente com o banco correto. Veja o [plano de privacidade](docs/PRIVACIDADE.md)
 para retenção, restauração, incidentes e responsabilidades.
 

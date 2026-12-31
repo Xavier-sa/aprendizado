@@ -1,3 +1,4 @@
 Flask>=3.0,<4.0
+certifi>=2025.1.31
 psycopg[binary]>=3.2,<4.0
 tzdata>=2025.1
