@@ -106,6 +106,17 @@ modais, com caixas separadas para o aceite dos Termos e a ciência do aviso.
 O aceite dos Termos é registrado com a versão e a data. Os documentos
 continuam acessíveis no login e no painel.
 
+Em **Painel → Meus dados**, consulte o perfil e até 20 eventos recentes, corrija o nome
+ou exclua uma conta comum com senha e confirmação. O cadastro grava a versão e a data
+de ciência do aviso. [Meus dados](docs/IMAGENS/validacoes/2026-12-31-conta/conta-390.png)
+e [aviso de privacidade](docs/IMAGENS/validacoes/2026-12-31-aviso/aviso-1280.png).
+
+Na Vercel, configure um segredo exclusivo em `SECRET_KEY` e a conexão Neon em
+`DATABASE_URL`. O cliente PostgreSQL precisa de libpq 16+ com raízes de confiança
+do sistema. Teste a conexão em homologação. Agende `flask --app app expurgar-acessos`
+diariamente com o banco correto. Veja o [plano de privacidade](docs/PRIVACIDADE.md)
+para retenção, restauração, incidentes e responsabilidades.
+
 Na página inicial, escolha **Claro** ou **Escuro** no controle **Tema**. A preferência
 fica salva neste navegador e também é aplicada no cadastro, no login, nos
 documentos legais, na simulação, no painel e na página de apoio.

@@ -15,15 +15,19 @@ from zoneinfo import ZoneInfo
 
 from flask import Flask, abort, g, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from psycopg import Error as ErroPostgres, connect
+from psycopg.conninfo import make_conninfo
 from psycopg.types.json import Jsonb
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
+producao = bool(os.environ.get("VERCEL"))
+if producao and (not os.environ.get("SECRET_KEY") or not os.environ.get("DATABASE_URL")):
+    raise RuntimeError("Configure SECRET_KEY e DATABASE_URL na Vercel.")
 app.config.update(
-    SECRET_KEY=os.environ.get("SECRET_KEY", "desenvolvimento-troque-esta-chave"),
+    SECRET_KEY=os.environ.get("SECRET_KEY") or os.urandom(32),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=bool(os.environ.get("VERCEL")),
+    SESSION_COOKIE_SECURE=producao,
     PERMANENT_SESSION_LIFETIME=timedelta(days=30),
     MAX_CONTENT_LENGTH=128 * 1024,
 )
@@ -60,6 +64,10 @@ def caminho_dados(ambiente=None):
 
 DATA_FILE = caminho_dados()
 DATABASE_URL = os.environ.get("DATABASE_URL")
+if producao:
+    DATABASE_URL = make_conninfo(DATABASE_URL, sslmode="verify-full", sslrootcert="system")
+VERSAO_AVISO = "2026-12-31"
+app.jinja_env.globals["versao_aviso"] = VERSAO_AVISO
 VERSAO_TERMOS = "2026-12-04"
 _banco_preparado = False
 _bloqueio_preparo_banco = Lock()
@@ -85,6 +93,9 @@ def migrar_dados(dados):
     if isinstance(dados, dict) and dados.get("versao") == 2:
         dados.setdefault("bancos", [])
         dados.setdefault("metas", [])
+        for meta in dados["metas"]:
+            for deposito in meta.get("depositos", {}).values():
+                deposito.pop("detalhes", None)
         if dados["metas"] and not dados.get("meta_ativa_id"):
             dados["meta_ativa_id"] = dados["metas"][0]["id"]
         return dados
@@ -111,6 +122,7 @@ def migrar_dados(dados):
             novo_item = dict(item)
             novo_item["banco_id"] = banco_id
             novo_item.pop("banco", None)
+            novo_item.pop("detalhes", None)
             depositos[str(numero)] = novo_item
     return {"versao": 2, "meta_ativa_id": meta_id, "metas": [{
         "id": meta_id, "nome": "Meta 1",
@@ -140,7 +152,23 @@ def preparar_banco(conexao):
     conexao.execute("""
         ALTER TABLE usuarios
         ADD COLUMN IF NOT EXISTS termos_versao TEXT,
-        ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ
+        ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS aviso_versao TEXT,
+        ADD COLUMN IF NOT EXISTS aviso_lido_em TIMESTAMPTZ
+    """)
+    conexao.execute("""
+        CREATE TABLE IF NOT EXISTS acessos_conta (
+            usuario_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+            ator_id UUID REFERENCES usuarios(id) ON DELETE SET NULL,
+            evento TEXT NOT NULL,
+            ocorrido_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    """)
+    conexao.execute("""
+        CREATE INDEX IF NOT EXISTS acessos_por_conta ON acessos_conta (usuario_id, ocorrido_em DESC)
+    """)
+    conexao.execute("""
+        CREATE INDEX IF NOT EXISTS acessos_por_data ON acessos_conta (ocorrido_em)
     """)
     conexao.execute("""
         CREATE TABLE IF NOT EXISTS calendario_estado_usuario (
@@ -355,8 +383,14 @@ def proteger_api():
 
 
 @app.after_request
-def impedir_cache_da_api(resposta):
-    if request.path.startswith("/api/"):
+def proteger_respostas(resposta):
+    resposta.headers["Referrer-Policy"] = "same-origin"
+    resposta.headers["X-Content-Type-Options"] = "nosniff"
+    resposta.headers["X-Frame-Options"] = "SAMEORIGIN"
+    if producao:
+        resposta.headers["Strict-Transport-Security"] = "max-age=31536000"
+    privada = request.path.startswith("/api/") or request.endpoint in ("entrar", "cadastro", "sair", "meus_dados")
+    if privada or (resposta.mimetype == "text/html" and session.get("usuario_id")):
         resposta.headers["Cache-Control"] = "private, no-store"
     return resposta
 
@@ -379,6 +413,24 @@ def buscar_usuario_por_id(usuario_id):
         ).fetchone()
 
 
+@app.cli.command("expurgar-acessos")
+def expurgar_acessos():
+    """Remova os eventos vencidos mesmo em períodos sem uso."""
+    if not DATABASE_URL:
+        raise RuntimeError("Configure DATABASE_URL.")
+    with connect(DATABASE_URL, connect_timeout=10) as conexao:
+        garantir_banco_preparado(conexao)
+        resultado = conexao.execute("DELETE FROM acessos_conta WHERE ocorrido_em < NOW() - INTERVAL '90 days'")
+        print(f"Eventos vencidos removidos: {resultado.rowcount}")
+
+
+def registrar_acesso(conexao, usuario_id, evento, ator_id=None):
+    conexao.execute("""
+        INSERT INTO acessos_conta (usuario_id, ator_id, evento)
+        VALUES (%s, %s, %s)
+    """, (usuario_id, ator_id or usuario_id, evento))
+
+
 def cadastrar_usuario(nome, email, senha):
     usuario_id = str(uuid4())
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
@@ -387,14 +439,16 @@ def cadastrar_usuario(nome, email, senha):
             return None
         dados = dados_iniciais()
         conexao.execute(
-            """INSERT INTO usuarios (id, nome, email, senha_hash, termos_versao, termos_aceitos_em)
-               VALUES (%s, %s, %s, %s, %s, NOW())""",
-            (usuario_id, nome, email, generate_password_hash(senha), VERSAO_TERMOS),
+            """INSERT INTO usuarios (id, nome, email, senha_hash, termos_versao, termos_aceitos_em,
+                                    aviso_versao, aviso_lido_em)
+               VALUES (%s, %s, %s, %s, %s, NOW(), %s, NOW())""",
+            (usuario_id, nome, email, generate_password_hash(senha), VERSAO_TERMOS, VERSAO_AVISO),
         )
         conexao.execute(
             "INSERT INTO calendario_estado_usuario (usuario_id, dados) VALUES (%s, %s)",
             (usuario_id, Jsonb(dados)),
         )
+        registrar_acesso(conexao, usuario_id, "Cadastro")
     return usuario_id
 
 
@@ -404,6 +458,10 @@ def admin_obrigatorio(funcao):
         usuario = buscar_usuario_por_id(session.get("usuario_id")) if session.get("usuario_id") else None
         if not usuario or usuario[3] != "admin" or not usuario[4]:
             return redirect(url_for("index"))
+        if request.endpoint in {"editar_usuario", "alternar_usuario", "excluir_usuario"}:
+            esperado = session.get("usuarios_csrf")
+            if not esperado or not compare_digest(esperado.encode(), request.form.get("csrf", "").encode()):
+                abort(403)
         return funcao(*args, **kwargs)
     return protegida
 
@@ -428,8 +486,12 @@ def entrar():
         else:
             usuario = buscar_usuario_por_email(email)
             if not usuario or not usuario[4] or not check_password_hash(usuario[3], senha):
+                app.logger.warning("Falha de autenticação")
                 erro = "E-mail ou senha incorretos."
             else:
+                with connect(DATABASE_URL, connect_timeout=10) as conexao:
+                    garantir_banco_preparado(conexao)
+                    registrar_acesso(conexao, usuario[0], "Entrada")
                 session.clear()
                 session["usuario_id"] = str(usuario[0])
                 session.permanent = True
@@ -454,7 +516,7 @@ def cadastro():
             erro = "A senha deve ter pelo menos 8 caracteres."
         elif request.form.get("aceite_termos") != VERSAO_TERMOS:
             erro = "Leia e aceite os Termos de uso para criar sua conta."
-        elif request.form.get("ciencia_privacidade") != "1":
+        elif request.form.get("ciencia_privacidade") != VERSAO_AVISO:
             erro = "Confirme que está ciente do aviso de privacidade."
         elif not DATABASE_URL:
             erro = "O banco de dados não está configurado."
@@ -470,9 +532,67 @@ def cadastro():
     return render_template("auth.html", modo="cadastro", erro=erro, versao_termos=VERSAO_TERMOS)
 
 
+@app.route("/meus-dados", methods=["GET", "POST"])
+@login_obrigatorio
+def meus_dados():
+    if not DATABASE_URL:
+        abort(503)
+    usuario_id = session["usuario_id"]
+    erro = None
+    if request.method == "POST":
+        token = session.get("conta_csrf")
+        if not token or not compare_digest(token.encode(), request.form.get("csrf", "").encode()):
+            abort(403)
+    with connect(DATABASE_URL, connect_timeout=10) as conexao:
+        garantir_banco_preparado(conexao)
+        conta = conexao.execute("""
+            SELECT nome, email, papel, termos_versao, termos_aceitos_em, aviso_versao,
+                   aviso_lido_em, senha_hash
+            FROM usuarios WHERE id = %s AND ativo
+        """ + (" FOR UPDATE" if request.method == "POST" else ""), (usuario_id,)).fetchone()
+        if not conta:
+            session.clear()
+            return redirect(url_for("entrar"))
+        if request.method == "POST":
+            acao = request.form.get("acao")
+            nome = request.form.get("nome", "").strip()
+            if not check_password_hash(conta[7], request.form.get("senha", "")):
+                app.logger.warning("Falha na confirmação da conta")
+                erro = "Confira sua senha atual."
+            elif acao == "corrigir":
+                if not nome or len(nome) > 80:
+                    erro = "Informe um nome com até 80 caracteres."
+                else:
+                    conexao.execute("UPDATE usuarios SET nome = %s WHERE id = %s", (nome, usuario_id))
+                    registrar_acesso(conexao, usuario_id, "Correção do nome")
+                    return redirect(url_for("meus_dados", atualizado="1"), code=303)
+            elif acao == "excluir" and conta[2] != "admin" and request.form.get("confirmar") == "1":
+                conexao.execute("DELETE FROM usuarios WHERE id = %s", (usuario_id,))
+                session.clear()
+                return redirect(url_for("entrar"), code=303)
+            else:
+                abort(400)
+        acessos = conexao.execute("""
+            SELECT evento, ocorrido_em AT TIME ZONE 'America/Sao_Paulo'
+            FROM acessos_conta WHERE usuario_id = %s AND ocorrido_em >= NOW() - INTERVAL '90 days'
+            ORDER BY ocorrido_em DESC LIMIT 20
+        """, (usuario_id,)).fetchall()
+    if "conta_csrf" not in session:
+        session["conta_csrf"] = uuid4().hex
+    return render_template("meus_dados.html", conta=conta[:7], acessos=acessos, erro=erro)
+
+
 @app.post("/sair")
 def sair():
+    usuario_id = session.get("usuario_id")
     session.clear()
+    if usuario_id and DATABASE_URL:
+        try:
+            with connect(DATABASE_URL, connect_timeout=10) as conexao:
+                garantir_banco_preparado(conexao)
+                registrar_acesso(conexao, usuario_id, "Saída")
+        except ErroPostgres:
+            app.logger.warning("Falha ao registrar saída")
     return redirect(url_for("entrar"))
 
 
@@ -488,6 +608,8 @@ def administrar_usuarios():
         """).fetchall()
         temporada_natal = ano_da_temporada_natal()
         natal_ativo = natal_habilitado(conexao) if temporada_natal else False
+    if "usuarios_csrf" not in session:
+        session["usuarios_csrf"] = uuid4().hex
     if temporada_natal and "natal_csrf" not in session:
         session["natal_csrf"] = uuid4().hex
     return render_template("admin_usuarios.html", usuarios=usuarios,
@@ -506,6 +628,8 @@ def consultar_metas_usuario(usuario_id):
             FROM usuarios u LEFT JOIN calendario_estado_usuario e ON e.usuario_id = u.id
             WHERE u.id = %s
         """, (usuario_id,)).fetchone()
+        if linha:
+            registrar_acesso(conexao, usuario_id, "Consulta administrativa de metas", session["usuario_id"])
     if not linha:
         abort(404)
 
@@ -528,6 +652,8 @@ def visualizar_painel_usuario(usuario_id):
             FROM usuarios u LEFT JOIN calendario_estado_usuario e ON e.usuario_id = u.id
             WHERE u.id = %s
         """, (usuario_id,)).fetchone()
+        if linha and linha[2]:
+            registrar_acesso(conexao, usuario_id, "Prévia administrativa do painel", session["usuario_id"])
     if not linha:
         abort(404)
 
@@ -950,6 +1076,7 @@ def editar_usuario(usuario_id):
         )
         if resultado.rowcount != 1:
             abort(404)
+        registrar_acesso(conexao, usuario_id, "Edição administrativa", session["usuario_id"])
     return redirect(url_for("administrar_usuarios"))
 
 
@@ -965,6 +1092,7 @@ def alternar_usuario(usuario_id):
         resultado = conexao.execute("UPDATE usuarios SET ativo = NOT ativo WHERE id = %s", (usuario_id,))
         if resultado.rowcount != 1:
             abort(404)
+        registrar_acesso(conexao, usuario_id, "Alteração administrativa de acesso", session["usuario_id"])
     return redirect(url_for("administrar_usuarios"))
 
 
@@ -980,6 +1108,7 @@ def excluir_usuario(usuario_id):
         resultado = conexao.execute("DELETE FROM usuarios WHERE id = %s", (usuario_id,))
         if resultado.rowcount != 1:
             abort(404)
+        registrar_acesso(conexao, session["usuario_id"], "Exclusão administrativa de conta")
     return redirect(url_for("administrar_usuarios"))
 
 
@@ -1040,6 +1169,9 @@ def informacoes_legais():
 @login_obrigatorio
 def index():
     usuario = buscar_usuario_por_id(session["usuario_id"]) if DATABASE_URL else None
+    if DATABASE_URL and (not usuario or not usuario[4]):
+        session.clear()
+        return redirect(url_for("entrar"))
     return render_template("index.html", usuario=usuario, categorias_meta=CATEGORIAS_META)
 
 

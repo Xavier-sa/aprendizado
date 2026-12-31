@@ -5,12 +5,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ 'Privacidade e LGPD' if privacidade else 'Termos de uso' }} · Calendário Invest</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=20261231) }}">
   <script type="module" src="{{ url_for('static', filename='tema.js') }}"></script>
 </head>
 <body class="pagina-legal">
   <main class="app-shell legal">
-    <a href="{{ url_for('inicio') }}">Voltar ao início</a>
+    <a href="{{ url_for('index' if session.get('usuario_id') else 'inicio') }}">{{ "Voltar ao painel" if session.get("usuario_id") else "Voltar ao início" }}</a>
     <h1>{{ 'Privacidade e LGPD' if privacidade else 'Termos de uso' }}</h1>
     {{ documento(privacidade) }}
     {% include 'componentes/links_legais.html' %}

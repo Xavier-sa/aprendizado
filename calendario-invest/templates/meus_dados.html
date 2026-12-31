@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meus dados · Calendário Invest</title>
+  <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v=20261231">
+  <script type="module" src="/static/tema.js"></script>
+</head>
+<body class="pagina-legal">
+  <main class="app-shell legal meus-dados">
+    <a href="/painel">Voltar ao painel</a>
+    <h1>Meus dados</h1>
+    <p><strong>{{ conta[0] }}</strong> · {{ conta[1] }}</p>
+    <p>Perfil de {{ 'administrador' if conta[2] == 'admin' else 'usuário' }} · Conta ativa</p>
+    <p>Confira suas metas, bancos e depósitos no <a href="/painel">painel</a>.
+      Para corrigir o e-mail, pedir uma cópia ou exercer outros direitos, escreva para
+      <a href="mailto:xavier@wasxtech.com.br">xavier@wasxtech.com.br</a> pelo endereço cadastrado.</p>
+    {% if erro %}<p role="alert" class="auth-error">{{ erro }}</p>
+    {% elif request.args.get('atualizado') == '1' %}<p role="status">Nome atualizado.</p>{% endif %}
+    <details class="admin-preferencia" {% if erro and request.form.get("acao") == "corrigir" %}open{% endif %}>
+      <summary>Corrigir meu nome</summary>
+      <form method="post" class="auth-form">
+        <input type="hidden" name="csrf" value="{{ session.conta_csrf }}">
+        <label>Nome<input name="nome" autocomplete="name" maxlength="80" value="{{ conta[0] }}" required></label>
+        <label>Senha atual<input name="senha" type="password" autocomplete="current-password" required></label>
+        <button class="primary" name="acao" value="corrigir">Salvar nome</button>
+      </form>
+    </details>
+    <h2>Termos e privacidade</h2>
+    {% for titulo, versao, data in [('Termos aceitos', conta[3], conta[4]), ('Ciência do aviso', conta[5], conta[6])] %}
+    <p>{{ titulo }} · {% if data %}versão {{ versao }} em {{ data.strftime('%d/%m/%Y às %H:%M %Z') }}{% else %}Sem registro de versão{% endif %}</p>
+    {% endfor %}
+    <h2>Acessos e alterações</h2>
+    <p>Até 20 eventos nos últimos 90 dias, no horário de Brasília.</p>
+    <ul>{% for evento, data in acessos %}
+      <li>{{ data.strftime('%d/%m/%Y às %H:%M') }} · {{ evento }}</li>
+    {% else %}<li>Ainda não há eventos registrados.</li>{% endfor %}</ul>
+    <details class="admin-preferencia" {% if erro and request.form.get("acao") == "excluir" %}open{% endif %}>
+      <summary>Excluir minha conta</summary>
+      {% if conta[2] == 'admin' %}
+      <p>Para transferir a administração e solicitar exclusão, escreva para <a href="mailto:xavier@wasxtech.com.br">o atendimento</a>.</p>
+      {% else %}
+      <form method="post" class="auth-form">
+        <input type="hidden" name="csrf" value="{{ session.conta_csrf }}">
+        <p>A exclusão é definitiva. A conta, as metas, os bancos, os depósitos e o histórico de acesso serão removidos da base ativa.</p>
+        <label>Senha atual<input name="senha" type="password" autocomplete="current-password" required></label>
+        <label class="auth-aceite"><input type="checkbox" name="confirmar" value="1" required>Confirmo a exclusão definitiva dos meus dados.</label>
+        <button class="danger" name="acao" value="excluir">Excluir definitivamente</button>
+      </form>
+      {% endif %}
+    </details>
+    <a href="/privacidade">Privacidade e LGPD</a>
+  </main>
+</body>
+</html>

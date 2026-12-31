@@ -12,6 +12,8 @@ tarefa integra os resultados e revisa o diff.
 | Vercel | Deploy, domínio, configuração de ambiente e diagnóstico de publicação. | Confirmar projeto, branch, commit e resposta do domínio após publicar. |
 | Capacidade e disponibilidade | Limites no Flask, firewall da Vercel e saúde do Neon. | Testar saturação em ambiente isolado, acompanhar latência, conexões e respostas 429, 503 e 5xx. Confirmar o README e a sincronização da branch de capturas na entrega. |
 | Redes e conectividade | Resolução DNS, HTTPS público, conectividade com o Neon e diagnóstico de rede. | Usar o checklist abaixo quando houver mudança de domínio, integração ou incidente de conectividade. |
+| Atendimento LGPD | Solicitações, transparência e minimização. | Testar consulta, correção e exclusão com duas contas fictícias. Registrar prazo, retorno e descarte no [plano de privacidade](PRIVACIDADE.md). |
+| Operação LGPD | Backups, incidentes, contratos e formação. | Conferir a restauração em ambiente isolado, o expurgo e as evidências de revisão. Escalar incidentes ao responsável pelo tratamento. |
 | Segurança e privacidade | Sessão, controles administrativos, isolamento de dados e exposição no Git. | Revisar de forma defensiva e testar com dados fictícios. Tratar relatos sensíveis em privado. |
 | Revisão jurídica e fiscal | Termos, LGPD, licença do código e apoio voluntário. | Consultar fontes oficiais brasileiras, documentar premissas e encaminhar decisões de enquadramento para revisão profissional. |
 

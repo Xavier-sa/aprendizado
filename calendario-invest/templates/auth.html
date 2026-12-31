@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0b1018">
   <title>{{ 'Criar conta' if modo == 'cadastro' else 'Entrar' }} · Calendário Invest</title>
   <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=20261231">
   <script type="module" src="{{ url_for('static', filename='tema.js') }}"></script>
 </head>
 <body class="auth-page">
@@ -32,8 +32,8 @@
           <a href="/termos" target="_blank" rel="noopener" data-documento="termos">Ler os Termos de uso</a></div>
         </div>
         <div class="auth-aceite">
-          <input type="checkbox" id="ciencia-privacidade" name="ciencia_privacidade" value="1" required {% if request.form.get('ciencia_privacidade') == '1' %}checked{% endif %}>
-          <div><label for="ciencia-privacidade">Estou ciente do aviso de privacidade.</label>
+          <input type="checkbox" id="ciencia-privacidade" name="ciencia_privacidade" value="{{ versao_aviso }}" required {% if request.form.get('ciencia_privacidade') == versao_aviso %}checked{% endif %}>
+          <div><label for="ciencia-privacidade">Estou ciente do aviso de privacidade de {{ versao_aviso[8:] }}/{{ versao_aviso[5:7] }}/{{ versao_aviso[:4] }}.</label>
           <a href="/privacidade" target="_blank" rel="noopener" data-documento="privacidade">Ler o aviso de Privacidade e LGPD</a></div>
         </div>
       </div>

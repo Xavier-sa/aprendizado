@@ -1,11 +1,23 @@
 {% macro documento(privacidade) %}
 {% if privacidade %}
-<p>Tratamos nome, e-mail, hash de senha e dados de sessão para operar sua conta. Ao criar uma conta, registramos a versão dos Termos de uso aceitos e a data e hora do aceite. Metas, bancos cadastrados como rótulos, valores, datas e métodos informados servem para organizar e exibir seu progresso.</p>
+<p>Versão {{ versao_aviso }} · Calendário Invest</p>
+<h2>O que usamos e para quê</h2>
+<p>Seu nome identifica o perfil. O e-mail e a senha permitem entrar. A conta e os registros que você cria servem para executar o serviço solicitado. Guardamos um hash da senha. Registramos a versão e o momento do aceite dos termos e da ciência deste aviso nos novos cadastros.</p>
+<p>Metas, categorias, rótulos de bancos, valores, datas e métodos de depósito alimentam o calendário e os totais. Administradores também podem registrar despesas privadas, vencimentos e observações. Use apelidos e evite CPF, chaves Pix, números de conta e comprovantes.</p>
+<h2>Quem pode acessar</h2>
 <p>Administradores podem consultar o nome, a categoria, os valores e o progresso de cada meta, incluindo a contagem de depósitos. A prévia do painel mostra a quantidade de bancos com nomes fictícios e representa a contagem de depósitos com marcações ilustrativas. A consulta é somente para leitura e oculta os nomes dos bancos e os detalhes dos depósitos.</p>
-<p>A aplicação usa Vercel para hospedagem e Neon para armazenamento. Esses serviços podem tratar dados técnicos para operação e segurança. O navegador usa um cookie de sessão e guarda a preferência de tema localmente.</p>
-<p>CPF, chaves Pix, números de conta, credenciais e comprovantes não são necessários. Evite inseri-los em qualquer campo.</p>
-<p>Você pode solicitar confirmação de tratamento, acesso, correção, eliminação e exercer os demais direitos aplicáveis pelo <a href="mailto:xavier@wasxtech.com.br">contato do projeto</a>. A verificação de identidade deve ser proporcional ao pedido.</p>
-<p>Versão para revisão. A identificação formal do controlador, os prazos de retenção e as condições aplicáveis aos fornecedores ainda precisam ser confirmados.</p>
+<p>O acesso administrativo à lista de usuários inclui nome, e-mail, perfil, situação e data de criação. A Vercel hospeda a aplicação e o Neon armazena dados no PostgreSQL. Esses fornecedores podem processar dados técnicos como IP, data e rota. O projeto ainda precisa confirmar regiões, transferências internacionais e prazos dos fornecedores.</p>
+<h2>Como protegemos o acesso</h2>
+<p>O painel usa sua sessão para separar contas. Exigimos senha atual para corrigir o nome ou excluir a própria conta. Na Vercel, o aplicativo usa cookie seguro e exige conexão criptografada com o banco, com verificação do certificado. A equipe precisa confirmar a proteção dos discos e das cópias com os fornecedores.</p>
+<h2>Cookies e rastreamento</h2>
+<p>O cookie de sessão mantém o acesso por até 30 dias de inatividade. Sair encerra a sessão neste navegador. O tema fica salvo até você limpar os dados do site. A aba guarda a simulação, avisos temporários e a preferência de abertura de Natal durante a sessão. O aplicativo não usa cookies de publicidade.</p>
+<h2>Por quanto tempo</h2>
+<p>O cadastro e os registros vinculados permanecem enquanto a conta existir, inclusive quando desativada. A exclusão remove esses dados da base ativa. Cópias de segurança podem persistir até a rotação do fornecedor, cujo prazo está em revisão.</p>
+<p>Para investigar acessos suspeitos, o histórico registra a conta, a ação, o responsável e a hora de entradas, saídas e consultas ou alterações administrativas. Você pode consultar os 20 eventos mais recentes dos últimos 90 dias. A limpeza de eventos vencidos depende da rotina de descarte. Falhas de login geram um aviso técnico sem o e-mail ou a senha.</p>
+<h2>Ver, corrigir ou apagar</h2>
+<p>No rodapé do painel, abra <a href="/meus-dados">Meus dados</a> para conferir seu cadastro, corrigir o nome ou excluir a conta com sua senha. Altere metas e depósitos no painel. Para corrigir o e-mail, solicitar uma cópia, pedir anonimização, excluir uma conta administrativa ou comunicar acesso suspeito, escreva para <a href="mailto:xavier@wasxtech.com.br">xavier@wasxtech.com.br</a>. Informe o pedido pelo e-mail cadastrado. Nunca envie senha ou dados bancários.</p>
+<p>O projeto pode confirmar sua identidade de forma proporcional ao pedido. A ciência deste aviso registra que você recebeu a informação. Se houver tratamento opcional com consentimento, você poderá revogá-lo pelo mesmo canal.</p>
+<p>A identificação formal do controlador e as condições dos fornecedores estão em revisão.</p>
 {% else %}
 <p>O Calendário Invest ajuda a transformar um objetivo grande em passos pequenos e acompanhar o avanço com registros manuais.</p>
 <p>O serviço não recebe, guarda, transfere ou investe dinheiro. Também não acessa contas bancárias, executa Pix, confirma pagamentos, recomenda investimentos ou garante que você atingirá sua meta.</p>

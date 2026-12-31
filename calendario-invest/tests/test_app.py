@@ -46,6 +46,102 @@ class CalendarioInvestTestCase(unittest.TestCase):
                 self.assertEqual(resposta.status_code, 200)
                 self.assertIn(titulo.encode(), resposta.data)
 
+    def test_meus_dados_restringe_a_conta_e_exige_senha_e_confirmacao(self):
+        rota = "/meus-dados"
+        self.assertEqual(modulo.app.test_client().get(rota).status_code, 302)
+        dono = str(UUID(int=1))
+        senha_hash = modulo.generate_password_hash("senha fictícia")
+        conta = ("Pessoa", "p@example.org", "usuario", None, None, None, None, senha_hash)
+        with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), \
+             patch.object(modulo, "garantir_banco_preparado"), patch.object(modulo, "connect") as conectar:
+            db = conectar.return_value.__enter__.return_value
+            linha = db.execute.return_value.fetchone
+            linha.return_value = conta
+            self.assertEqual(self.client.post(rota).status_code, 403)
+            conectar.assert_not_called()
+            resposta = self.client.get(rota)
+            self.assertIn(b"p@example.org", resposta.data)
+            self.assertNotIn(senha_hash.encode(), resposta.data)
+            self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
+            self.assertEqual(db.execute.call_args.args[1], (dono,))
+            with self.client.session_transaction() as sessao:
+                csrf = sessao["conta_csrf"]
+            dados = dict(csrf=csrf, senha="senha fictícia", acao="excluir", usuario_id=str(uuid4()))
+            self.assertEqual(self.client.post(rota, data=dados).status_code, 400)
+            self.assertIn(b"Confira sua senha", self.client.post(rota, data=dict(dados, senha="erro", confirmar="1")).data)
+            linha.return_value = (*conta[:2], "admin", *conta[3:])
+            self.assertEqual(self.client.post(rota, data=dict(dados, confirmar="1")).status_code, 400)
+            self.assertFalse(any("DELETE FROM usuarios" in c.args[0] for c in db.execute.call_args_list))
+            linha.return_value = conta
+            edicao = self.client.post(rota, data=dict(dados, acao="corrigir", nome=" Nome novo "))
+            self.assertEqual(edicao.status_code, 303)
+            self.assertEqual(db.execute.call_args_list[-2].args[1], ("Nome novo", dono))
+            self.assertEqual(self.client.post(rota, data=dict(dados, confirmar="1")).status_code, 303)
+            self.assertIn("DELETE FROM usuarios WHERE id = %s", db.execute.call_args.args[0])
+            self.assertEqual(db.execute.call_args.args[1], (dono,))
+            self.assertEqual(self.client.get(rota).status_code, 302)
+
+    def test_aviso_publico_e_cadastro_exibem_a_mesma_versao(self):
+        cliente = modulo.app.test_client()
+        for rota in ["/cadastro", "/privacidade"]:
+            resposta = cliente.get(rota)
+            self.assertIn(modulo.VERSAO_AVISO.encode(), resposta.data)
+            self.assertIn(b"mailto:", resposta.data)
+            self.assertIn(b"/meus-dados", resposta.data)
+        self.assertIn(b"Meus dados", self.client.get("/painel").data)
+
+    def test_conta_desativada_encerra_sessao_sem_expor_historico(self):
+        with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), \
+             patch.object(modulo, "garantir_banco_preparado"), patch.object(modulo, "connect") as conectar:
+            db = conectar.return_value.__enter__.return_value
+            db.execute.return_value.fetchone.return_value = None
+            resposta = self.client.get("/meus-dados")
+            self.assertTrue(resposta.location.endswith("/entrar"))
+            self.assertIn("WHERE id = %s AND ativo", db.execute.call_args.args[0])
+            db.execute.assert_called_once()
+            self.assertEqual(self.client.get("/api/dados").status_code, 401)
+
+    def test_cadastro_registra_versao_do_aviso_sem_gravar_senha_em_texto(self):
+        with patch.object(modulo, "garantir_banco_preparado"), patch.object(modulo, "connect") as conectar:
+            db = conectar.return_value.__enter__.return_value
+            db.execute.return_value.fetchone.return_value = None
+            alvo = modulo.cadastrar_usuario("Teste", "p@example.org", "senha fictícia")
+            sql, parametros = db.execute.call_args_list[1].args
+            self.assertIn("aviso_lido_em", sql)
+            self.assertEqual(parametros[-1], modulo.VERSAO_AVISO)
+            self.assertTrue(modulo.check_password_hash(parametros[3], "senha fictícia"))
+            self.assertNotIn("senha fictícia", str(db.execute.call_args_list))
+            self.assertEqual(db.execute.call_args.args[1], (alvo, alvo, "Cadastro"))
+
+    def test_restauracao_de_copia_json_em_diretorio_isolado(self):
+        from shutil import copyfile
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as pasta:
+            copia = Path(pasta) / "copia.json"
+            restaurado = Path(pasta) / "restaurado.json"
+            dados = modulo.dados_iniciais()
+            dados["metas"][0]["depositos"] = {"1": {"valor": 5, "detalhes": "legado privado"}}
+            modulo.salvar_dados(dados)
+            copyfile(modulo.DATA_FILE, copia)
+            copyfile(copia, restaurado)
+            with patch.object(modulo, "DATA_FILE", restaurado):
+                recuperado = modulo.carregar_dados()
+                self.assertEqual(recuperado["meta_ativa_id"], dados["meta_ativa_id"])
+                self.assertEqual(recuperado["metas"][0]["depositos"], {"1": {"valor": 5}})
+                modulo.salvar_dados(recuperado)
+                self.assertNotIn("legado privado", restaurado.read_text(encoding="utf-8"))
+                self.assertIn("legado privado", copia.read_text(encoding="utf-8"))
+
+    def test_expurgo_limita_descarte_a_eventos_vencidos(self):
+        with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), \
+             patch.object(modulo, "garantir_banco_preparado"), patch.object(modulo, "connect") as conectar:
+            resultado = modulo.app.test_cli_runner().invoke(args=["expurgar-acessos"])
+            self.assertEqual(resultado.exit_code, 0)
+            db = conectar.return_value.__enter__.return_value
+            self.assertIn("DELETE FROM acessos_conta WHERE ocorrido_em < NOW() - INTERVAL '90 days'",
+                          db.execute.call_args.args[0])
+
     def test_abertura_natal_so_serve_recursos_em_dezembro(self):
         with patch.object(modulo, "ano_da_temporada_natal", return_value=None):
             self.assertEqual(self.client.get("/natal/abertura.js").status_code, 404)
@@ -124,8 +220,11 @@ class CalendarioInvestTestCase(unittest.TestCase):
             resposta = visitante.post("/cadastro", data=dict(dados, aceite_termos=modulo.VERSAO_TERMOS))
             self.assertIn(b"aviso de privacidade", resposta.data)
             cadastrar.assert_not_called()
+            antigo = dict(dados, aceite_termos=modulo.VERSAO_TERMOS, ciencia_privacidade="1")
+            self.assertIn(b"aviso de privacidade", visitante.post("/cadastro", data=antigo).data)
+            cadastrar.assert_not_called()
             resposta = visitante.post("/cadastro", data=dict(
-                dados, aceite_termos=modulo.VERSAO_TERMOS, ciencia_privacidade="1",
+                dados, aceite_termos=modulo.VERSAO_TERMOS, ciencia_privacidade=modulo.VERSAO_AVISO,
             ))
             self.assertEqual(resposta.status_code, 302)
             cadastrar.assert_called_once_with("Pessoa", "pessoa@example.com", "exemplo123")
@@ -171,7 +270,9 @@ class CalendarioInvestTestCase(unittest.TestCase):
             self.assertIn("Banco 1", pagina)
             for privado in ("Banco secreto", "TED secreta", dados["meta_ativa_id"], "/sair"):
                 self.assertNotIn(privado, pagina)
-            self.assertEqual(conexao.execute.call_args.args[1], (alvo,))
+            self.assertEqual(conexao.execute.call_args_list[0].args[1], (alvo,))
+            self.assertIn("INSERT INTO acessos_conta", conexao.execute.call_args.args[0])
+            self.assertEqual(conexao.execute.call_args.args[1][0], alvo)
             with self.client.session_transaction() as sessao:
                 self.assertEqual(sessao["usuario_id"], "00000000-0000-0000-0000-000000000001")
             linha.return_value = ("Teste", "usuario", False, dados)
@@ -206,8 +307,10 @@ class CalendarioInvestTestCase(unittest.TestCase):
             self.assertEqual(json.loads(resumos), [dict(nome="Curso", categoria="Estudos",
                 situacao="Em andamento", meta=100, total=32.5, restante=67.5, concluido=1, quantidade=14)])
             self.assertEqual(self.client.post(rota).status_code, 405)
-            conexao.execute.assert_called_once()
-            sql, parametros = conexao.execute.call_args.args
+            consulta, registro = conexao.execute.call_args_list
+            self.assertIn("INSERT INTO acessos_conta", registro.args[0])
+            self.assertEqual(registro.args[1][0], alvo)
+            sql, parametros = consulta.args
             self.assertIn("WHERE u.id = %s", sql)
             self.assertEqual(parametros, (alvo,))
             with self.client.session_transaction() as sessao:
@@ -221,7 +324,7 @@ class CalendarioInvestTestCase(unittest.TestCase):
             conexao.execute.return_value.fetchone.side_effect = [None, ("Conta", None)]
             self.assertEqual(self.client.get(rota).status_code, 404)
             self.assertIn("ainda não tem metas", self.client.get(rota).get_data(as_text=True))
-            self.assertEqual(conexao.execute.call_count, 2)
+            self.assertEqual(conexao.execute.call_count, 3)
 
     def test_modelo_de_despesas_fica_vinculado_ao_administrador(self):
         class ConexaoFalsa:
@@ -489,9 +592,13 @@ class CalendarioInvestTestCase(unittest.TestCase):
             for acao in ("editar", "alternar", "excluir"):
                 self.assertEqual(self.client.post(f"/admin/usuarios/invalido/{acao}").status_code, 404)
             conectar.assert_not_called()
+            with self.client.session_transaction() as sessao:
+                sessao["usuarios_csrf"] = "teste"
             for acao in ("editar", "alternar", "excluir"):
                 rota = f"/admin/usuarios/00000000-0000-0000-0000-000000000002/{acao}"
-                self.assertEqual(self.client.post(rota, data={"nome": "Exemplo", "email": "teste@example.com"}).status_code, 404)
+                self.assertEqual(self.client.post(rota).status_code, 403)
+                dados = {"csrf": "teste", "nome": "Exemplo", "email": "teste@example.com"}
+                self.assertEqual(self.client.post(rota, data=dados).status_code, 404)
 
     def test_carne_repete_previsto_sem_repetir_pagamento_ou_desconto(self):
         from datetime import date
@@ -663,14 +770,18 @@ class CalendarioInvestTestCase(unittest.TestCase):
     def test_login_e_cadastro_retornam_para_a_acao_escolhida(self):
         linha = ("id", "Pessoa", "pessoa@example.com", modulo.generate_password_hash("exemplo123"), True)
         dados = dict(nome="Pessoa", email=linha[2], senha="exemplo123",
-                     aceite_termos=modulo.VERSAO_TERMOS, ciencia_privacidade="1")
+                     aceite_termos=modulo.VERSAO_TERMOS, ciencia_privacidade=modulo.VERSAO_AVISO)
         with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), \
              patch.object(modulo, "buscar_usuario_por_email", return_value=linha), \
+             patch.object(modulo, "connect") as conectar, patch.object(modulo, "garantir_banco_preparado"), \
              patch.object(modulo, "cadastrar_usuario", return_value="id"):
             for rota, acao in (("entrar", "imprimir"), ("cadastro", "salvar")):
                 visitante = modulo.app.test_client()
                 resposta = visitante.post(f"/{rota}?acao={acao}", data=dados)
                 self.assertEqual(resposta.location, f"/simular?acao={acao}")
+                if rota == "entrar":
+                    conexao = conectar.return_value.__enter__.return_value
+                    self.assertEqual(conexao.execute.call_args.args[1], ("id", "id", "Entrada"))
 
     def test_importa_simulacao_uma_vez_e_preserva_meta_existente(self):
         dados = modulo.dados_iniciais()

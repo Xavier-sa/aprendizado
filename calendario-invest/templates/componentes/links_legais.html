@@ -1,4 +1,5 @@
 <nav class="links-legais" aria-label="Informações legais">
+  {% if session.get('usuario_id') and not previa and not conta_inativa %}<a href="/meus-dados">Meus dados</a>{% endif %}
   <a href="/termos">Termos de uso</a>
   <a href="/privacidade">Privacidade e LGPD</a>
 </nav>

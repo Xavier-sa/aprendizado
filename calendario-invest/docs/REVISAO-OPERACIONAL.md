@@ -2,8 +2,8 @@
 
 | Área | Evidência e ação pendente |
 | --- | --- |
-| LGPD | Confirmar a identidade do controlador e testar o canal de atendimento. Inventariar dados, bases legais, acessos, logs, backups, prazos e descarte. Validar os contratos e eventuais transferências internacionais da Vercel e do Neon. |
-| Dados antigos | Revisar registros históricos e backups que possam conter CPF, Pix ou conta. A API agora omite o campo antigo. Planejar descarte documentado sem excluir registros indiscriminadamente. |
+| LGPD | Seguir o [plano de privacidade](PRIVACIDADE.md). Confirmar a identidade do controlador e testar o canal de atendimento. Inventariar dados, bases legais, acessos, logs, backups, prazos e descarte. Validar os contratos e eventuais transferências internacionais da Vercel e do Neon. |
+| Dados antigos | Revisar registros históricos e backups que possam conter CPF, Pix ou conta. A leitura remove o campo detalhes antes do próximo salvamento. Planejar descarte documentado sem excluir registros indiscriminadamente. |
 | Incidentes | Definir responsável, registro de incidentes e resposta. Avaliar risco ou dano relevante e os prazos vigentes de comunicação aos titulares e à ANPD. |
 | Financeira | Manter registro manual e planejamento. Revisar o enquadramento antes de recomendar investimentos individualmente, movimentar valores ou integrar serviços de pagamento. |
 | Fiscal | Confirmar operador, município e modelo de receita com contador. Antes de cobrar ou aceitar patrocínio, publicidade ou contribuições financeiras, verificar cadastro, emissão de documento fiscal e tributação aplicável. |

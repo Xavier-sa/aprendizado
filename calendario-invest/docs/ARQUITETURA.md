@@ -60,6 +60,7 @@ objetivo.
 | `POST` | `/admin/usuarios/<id>/alternar` | Ativa ou desativa uma conta. |
 | `POST` | `/admin/usuarios/<id>/excluir` | Exclui uma conta e seus dados. |
 | `GET` | `/` | Renderiza a interface. |
+| `GET/POST` | `/meus-dados` | Lê a própria conta, corrige o nome ou remove a conta comum com confirmação, senha e token de sessão. |
 | `GET` | `/api/dados` | Retorna metas, bancos e a meta ativa. |
 | `POST` | `/api/metas` | Cria e seleciona uma meta. |
 | `PUT` | `/api/metas/<meta_id>` | Atualiza uma meta. |
