@@ -1,5 +1,7 @@
 # WX Meta · Calendário Invest
 
+[Veja o favicon em cinco tamanhos](docs/IMAGENS/validacoes/2026-12-30-favicon/favicon.png).
+
 O WX Meta ajuda você a transformar uma meta financeira distante em pequenos
 passos que cabem no seu orçamento. Você escolhe quanto quer guardar, o
 calendário sugere uma sequência de valores e cada depósito registrado torna
@@ -9,6 +11,26 @@ Na `main`, esta página serve como documentação de referência do projeto. A b
 [`calendario-invest`](https://github.com/Xavier-sa/aprendizado/tree/calendario-invest/calendario-invest)
 contém o aplicativo Flask, os testes, o tutorial em vídeo e o workflow que
 publica as atualizações na Vercel.
+
+## Agente de segurança SQL
+
+O [agente de revisão](docs/AGENTE-SEGURANCA.md) verifica o uso de SQL no aplicativo
+e nos scripts. Rode `python -m unittest discover -s tests -p "test_seguranca_sql.py" -v`
+para uma revisão local. A suíte do CI executa a regra em cada alteração coberta pelo fluxo.
+Veja a [validação com dados fictícios](docs/IMAGENS/validacoes/2026-12-31-seguranca-sql/testes.png).
+
+## Privacidade e dados da conta
+
+Em **Painel → Meus dados**, consulte o perfil e até 20 eventos recentes, corrija o nome
+ou exclua uma conta comum com senha e confirmação. O cadastro grava a versão e a data
+de ciência do aviso. [Meus dados](docs/IMAGENS/validacoes/2026-12-31-conta/conta-390.png)
+e [aviso de privacidade](docs/IMAGENS/validacoes/2026-12-31-aviso/aviso-1280.png).
+
+Na Vercel, configure um segredo exclusivo em `SECRET_KEY` e a conexão Neon em
+`DATABASE_URL`. O cliente PostgreSQL precisa de libpq 16+ com raízes de confiança
+do sistema. Teste a conexão em homologação. Agende `flask --app app expurgar-acessos`
+diariamente com o banco correto. Veja o [plano de privacidade](docs/PRIVACIDADE.md)
+para retenção, restauração, incidentes e responsabilidades.
 
 ## Aplicação publicada
 
@@ -32,9 +54,47 @@ mostra a opção de contribuição voluntária quando o Pix está habilitado.
 | Depósitos e progresso | Registrar valor, banco, método e data. Editar ou voltar um depósito para pendente pelo controle de status. Filtrar por situação e acompanhar total, saldo e etapas concluídas. |
 | Árvore Financeira e impressão | A árvore acompanha a evolução da meta ativa. A lista de depósitos pode ser impressa ou salva em PDF pelo navegador. |
 | Experiência de uso | Temas claro e escuro, controles e modais padronizados, contraste revisado e layout responsivo. Alterações de metas, bancos e depósitos recarregam o painel após confirmação da API. |
-| Administração | Gerenciar contas e manter um caderno mensal de despesas. Cada administrador vê somente os lançamentos da própria conta. |
+| Administração | Gerenciar contas, consultar resumos de metas por usuário e manter um caderno mensal de despesas privado por administrador. |
+
+### Encontrar uma meta
+
+No computador, **Minhas metas** aparece ao lado do calendário. No celular,
+toque em **Minhas metas** para abrir a lista. Busque pelo nome ou pela
+categoria, mesmo sem acentos, e filtre pela situação.
+
+Até que você atribua a primeira categoria, a lista reúne os objetivos por
+situação. Use **Nova meta** ou **Editar meta** para escolher uma categoria.
+Os objetivos que ainda não foram classificados ficam em **Sem categoria**.
+
+- [Painel no computador](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/painel-1280.png)
+- [Painel no celular](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/painel-390.png)
+- [Busca no celular](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/busca-390.png)
+- [Agrupamento por situação](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/por-situacao-1280.png)
+- [Escolha da categoria](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/categoria-1280.png)
+- [Grupos no tema escuro](docs/IMAGENS/validacoes/2026-12-21-metas-organizadas/grupos-390-escuro.png)
+
+### Consulta de metas pela administração
+
+Em **Usuários**, procure a conta pelo nome ou e-mail e selecione **Ver metas**.
+Administradores ativos podem consultar os valores e o progresso de cada meta
+em modo de leitura. Essa tela não mostra bancos nem depósitos individuais e
+preserva o calendário selecionado por cada pessoa.
+
+Em **Ver como usuário**, o administrador pode trocar de meta, testar filtros e
+abrir formulários em modo de leitura. Os totais são reais. Os bancos recebem
+nomes fictícios e a grade marca os primeiros números conforme a contagem
+de depósitos. Contas desativadas mostram o bloqueio de acesso.
+
+[Capturas da prévia](docs/IMAGENS/validacoes/2026-12-30-previa/)
+
+- [Busca de usuários](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/usuarios-1280.png)
+- [Consulta no computador](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-1280.png)
+- [Consulta no celular](docs/IMAGENS/validacoes/2026-12-21-consulta-admin/metas-390.png)
 
 ### Caderno de despesas em revisão
+
+Em **Despesas > Carro ou Moto > Licenciamento**, consulte a taxa anual de MS
+no prazo (4,53 UFERMS por veículo) e informe o valor em reais do mês. [Capturas do licenciamento](docs/IMAGENS/validacoes/2026-12-30-licenciamento/)
 
 **Despesas pendentes** reúne bancos, cartões e dívidas e mostra o saldo a
 pagar dos registros com valor informado. O agrupamento pode ser ajustado
