@@ -12,6 +12,19 @@ Na `main`, esta página serve como documentação de referência do projeto. A b
 contém o aplicativo Flask, os testes, o tutorial em vídeo e o workflow que
 publica as atualizações na Vercel.
 
+## Privacidade e dados da conta
+
+Em **Painel → Meus dados**, consulte o perfil e até 20 eventos recentes, corrija o nome
+ou exclua uma conta comum com senha e confirmação. O cadastro grava a versão e a data
+de ciência do aviso. [Meus dados](docs/IMAGENS/validacoes/2026-12-31-conta/conta-390.png)
+e [aviso de privacidade](docs/IMAGENS/validacoes/2026-12-31-aviso/aviso-1280.png).
+
+Na Vercel, configure um segredo exclusivo em `SECRET_KEY` e a conexão Neon em
+`DATABASE_URL`. O cliente PostgreSQL precisa de libpq 16+ com raízes de confiança
+do sistema. Teste a conexão em homologação. Agende `flask --app app expurgar-acessos`
+diariamente com o banco correto. Veja o [plano de privacidade](docs/PRIVACIDADE.md)
+para retenção, restauração, incidentes e responsabilidades.
+
 ## Aplicação publicada
 
 Abra a [home do WX Meta](https://meta.wasxtech.com.br/) para conhecer o
