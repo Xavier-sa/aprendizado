@@ -38,6 +38,8 @@ limite_requisicoes = BoundedSemaphore(8)
 def limitar_concorrencia():
     if request.endpoint in (None, "static"):
         return
+    if request.method not in {"GET", "HEAD", "OPTIONS"} and request.headers.get("Sec-Fetch-Site") == "cross-site":
+        abort(403)
     if not limite_requisicoes.acquire(blocking=False):
         return jsonify(erro="Servidor ocupado. Tente novamente em instantes."), 503, {"Retry-After": "2"}
     g.requisicao_admitida = True
@@ -380,6 +382,18 @@ def proteger_api():
             usuario_id = None
     if not usuario_id:
         return jsonify({"erro": "Faça login para continuar."}), 401
+    if request.method in {"POST", "PUT", "PATCH"} and request.get_data():
+        if not request.is_json or not isinstance(request.get_json(silent=True), dict):
+            return jsonify(erro="Envie um objeto JSON válido."), 400
+
+
+@app.errorhandler(ErroPostgres)
+def falha_banco(_erro):
+    app.logger.error("Falha de banco na operação %s", request.endpoint)
+    mensagem = "Não foi possível concluir a operação. Tente novamente mais tarde."
+    if request.path.startswith("/api/"):
+        return jsonify(erro=mensagem), 503
+    return mensagem, 503
 
 
 @app.after_request
@@ -387,6 +401,9 @@ def proteger_respostas(resposta):
     resposta.headers["Referrer-Policy"] = "same-origin"
     resposta.headers["X-Content-Type-Options"] = "nosniff"
     resposta.headers["X-Frame-Options"] = "SAMEORIGIN"
+    resposta.headers["Content-Security-Policy"] = (
+        "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'"
+    )
     if producao:
         resposta.headers["Strict-Transport-Security"] = "max-age=31536000"
     privada = request.path.startswith("/api/") or request.endpoint in ("entrar", "cadastro", "sair", "meus_dados")
@@ -545,11 +562,17 @@ def meus_dados():
             abort(403)
     with connect(DATABASE_URL, connect_timeout=10) as conexao:
         garantir_banco_preparado(conexao)
-        conta = conexao.execute("""
-            SELECT nome, email, papel, termos_versao, termos_aceitos_em, aviso_versao,
-                   aviso_lido_em, senha_hash
-            FROM usuarios WHERE id = %s AND ativo
-        """ + (" FOR UPDATE" if request.method == "POST" else ""), (usuario_id,)).fetchone()
+        if request.method == "POST":
+            conta = conexao.execute("""
+                SELECT nome, email, papel, termos_versao, termos_aceitos_em, aviso_versao,
+                       aviso_lido_em, senha_hash
+                FROM usuarios WHERE id = %s AND ativo FOR UPDATE
+            """, (usuario_id,)).fetchone()
+        else:
+            conta = conexao.execute("""
+                SELECT nome, email, papel, termos_versao, termos_aceitos_em, aviso_versao, aviso_lido_em
+                FROM usuarios WHERE id = %s AND ativo
+            """, (usuario_id,)).fetchone()
         if not conta:
             session.clear()
             return redirect(url_for("entrar"))
@@ -1309,12 +1332,19 @@ def remover_meta(meta_id):
     return jsonify({"ok": True, **resposta_completa(dados)})
 
 
+def nome_banco_validado(corpo):
+    nome = corpo.get("nome")
+    if isinstance(nome, str) and 0 < len(nome.strip()) <= 60:
+        return nome.strip()
+    return None
+
+
 @app.route("/api/bancos", methods=["POST"])
 def criar_banco():
     corpo = request.get_json(silent=True) or {}
-    nome = str(corpo.get("nome", "")).strip()
+    nome = nome_banco_validado(corpo)
     if not nome:
-        return jsonify({"erro": "Informe o nome do banco."}), 400
+        return jsonify(erro="Informe o nome do banco com até 60 caracteres."), 400
     dados = carregar_dados()
     if any(banco["nome"].casefold() == nome.casefold() for banco in dados["bancos"]):
         return jsonify({"erro": "Este banco já está cadastrado."}), 409
@@ -1329,9 +1359,9 @@ def atualizar_banco(banco_id):
     banco = next((item for item in dados["bancos"] if item["id"] == banco_id), None)
     if not banco:
         return jsonify({"erro": "Banco não encontrado."}), 404
-    nome = str(corpo.get("nome", "")).strip()
+    nome = nome_banco_validado(corpo)
     if not nome:
-        return jsonify({"erro": "Informe o nome do banco."}), 400
+        return jsonify(erro="Informe o nome do banco com até 60 caracteres."), 400
     if any(item["id"] != banco_id and item["nome"].casefold() == nome.casefold()
            for item in dados["bancos"]):
         return jsonify({"erro": "Este banco já está cadastrado."}), 409
@@ -1371,9 +1401,9 @@ def registrar_deposito(meta_id, numero):
         return jsonify({"erro": "Selecione um método de depósito válido."}), 400
     try:
         valor = round(float(corpo.get("valor", numero)), 2)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return jsonify({"erro": "Informe um valor válido."}), 400
-    if valor <= 0:
+    if not math.isfinite(valor) or valor <= 0:
         return jsonify({"erro": "O valor do depósito deve ser maior que zero."}), 400
     try:
         data_deposito = date.fromisoformat(str(corpo.get("data") or date.today())).isoformat()

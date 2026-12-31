@@ -14,6 +14,7 @@ tarefa integra os resultados e revisa o diff.
 | Redes e conectividade | Resolução DNS, HTTPS público, conectividade com o Neon e diagnóstico de rede. | Usar o checklist abaixo quando houver mudança de domínio, integração ou incidente de conectividade. |
 | Atendimento LGPD | Solicitações, transparência e minimização. | Testar consulta, correção e exclusão com duas contas fictícias. Registrar prazo, retorno e descarte no [plano de privacidade](PRIVACIDADE.md). |
 | Operação LGPD | Backups, incidentes, contratos e formação. | Conferir a restauração em ambiente isolado, o expurgo e as evidências de revisão. Escalar incidentes ao responsável pelo tratamento. |
+| [Segurança SQL](AGENTE-SEGURANCA.md) | Consultas PostgreSQL, validação de entradas e separação entre contas. | Conferir consultas literais, parâmetros e autorização. Executar a suíte de segurança em ambiente isolado. |
 | Segurança e privacidade | Sessão, controles administrativos, isolamento de dados e exposição no Git. | Revisar de forma defensiva e testar com dados fictícios. Tratar relatos sensíveis em privado. |
 | Revisão jurídica e fiscal | Termos, LGPD, licença do código e apoio voluntário. | Consultar fontes oficiais brasileiras, documentar premissas e encaminhar decisões de enquadramento para revisão profissional. |
 

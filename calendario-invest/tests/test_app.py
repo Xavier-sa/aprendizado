@@ -62,6 +62,7 @@ class CalendarioInvestTestCase(unittest.TestCase):
             resposta = self.client.get(rota)
             self.assertIn(b"p@example.org", resposta.data)
             self.assertNotIn(senha_hash.encode(), resposta.data)
+            self.assertNotIn("senha_hash", db.execute.call_args_list[0].args[0])
             self.assertEqual(resposta.headers["Cache-Control"], "private, no-store")
             self.assertEqual(db.execute.call_args.args[1], (dono,))
             with self.client.session_transaction() as sessao:
@@ -76,6 +77,7 @@ class CalendarioInvestTestCase(unittest.TestCase):
             edicao = self.client.post(rota, data=dict(dados, acao="corrigir", nome=" Nome novo "))
             self.assertEqual(edicao.status_code, 303)
             self.assertEqual(db.execute.call_args_list[-2].args[1], ("Nome novo", dono))
+            self.assertIn("FOR UPDATE", db.execute.call_args_list[-3].args[0])
             self.assertEqual(self.client.post(rota, data=dict(dados, confirmar="1")).status_code, 303)
             self.assertIn("DELETE FROM usuarios WHERE id = %s", db.execute.call_args.args[0])
             self.assertEqual(db.execute.call_args.args[1], (dono,))
@@ -175,6 +177,54 @@ class CalendarioInvestTestCase(unittest.TestCase):
                 self.assertEqual(conexao.execute.call_args.args[1], (esperado,))
             with patch.object(modulo, "ano_da_temporada_natal", return_value=None):
                 self.assertEqual(self.client.post("/admin/natal", data=formulario).status_code, 404)
+
+    def test_busca_de_email_mantem_o_valor_separado_do_sql(self):
+        with patch.object(modulo, "garantir_banco_preparado"), patch.object(modulo, "connect") as conectar:
+            db = conectar.return_value.__enter__.return_value
+            consultas = []
+            for email in ("conta@example.org", "d'agua@example.org"):
+                modulo.buscar_usuario_por_email(email)
+                texto, valores = db.execute.call_args.args
+                self.assertEqual(valores, (email,))
+                self.assertNotIn(email, texto)
+                consultas.append(texto)
+            self.assertEqual(consultas[0], consultas[1])
+
+    def test_rejeita_gravacao_de_outro_site_antes_de_acessar_o_banco(self):
+        with patch.object(modulo, "connect") as conectar:
+            for rota in ("/entrar", "/cadastro", "/meus-dados", "/api/bancos"):
+                resposta = self.client.post(rota, headers={"Sec-Fetch-Site": "cross-site"})
+                self.assertEqual(resposta.status_code, 403)
+            conectar.assert_not_called()
+        self.assertEqual(self.client.get("/privacidade", headers={"Sec-Fetch-Site": "cross-site"}).status_code, 200)
+
+    def test_api_recusa_corpos_invalidos_sem_alterar_o_estado(self):
+        with patch.object(modulo, "salvar_dados") as salvar:
+            for corpo in ([], [1], "texto", {"nome": ["nome"]}, {"nome": "Z" * 61}):
+                self.assertEqual(self.client.post("/api/bancos", json=corpo).status_code, 400)
+            resposta = self.client.post("/api/bancos", data="campo=valor", content_type="text/plain")
+            self.assertEqual(resposta.status_code, 400)
+            salvar.assert_not_called()
+
+    def test_deposito_rejeita_valores_nao_finitos(self):
+        dados = self.client.post("/api/bancos", json={"nome": "Banco teste"}).get_json()
+        meta = dados["meta_ativa"]["id"]
+        rota = f"/api/metas/{meta}/depositos/1"
+        with patch.object(modulo, "salvar_dados") as salvar:
+            for valor in ("NaN", "Infinity", "1e500"):
+                corpo = dict(banco_id=dados["bancos"][0]["id"], metodo="Pix", valor=valor)
+                self.assertEqual(self.client.post(rota, json=corpo).status_code, 400)
+            salvar.assert_not_called()
+
+    def test_falha_de_banco_preserva_detalhes_internos(self):
+        with patch.object(modulo, "carregar_dados", side_effect=modulo.ErroPostgres("detalhe interno fictício")), \
+             self.assertLogs(modulo.app.logger, level="ERROR") as logs:
+            resposta = self.client.get("/api/dados")
+            self.assertEqual(resposta.status_code, 503)
+            self.assertIn("erro", resposta.get_json())
+            self.assertIn("form-action 'self'", resposta.headers["Content-Security-Policy"])
+            self.assertNotIn("detalhe interno", resposta.get_data(as_text=True))
+            self.assertNotIn("detalhe interno", str(logs.output))
 
     def test_api_rejeita_sessao_de_conta_desativada(self):
         with patch.object(modulo, "DATABASE_URL", "postgresql://exemplo"), patch.object(
