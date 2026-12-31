@@ -12,6 +12,13 @@ Na `main`, esta página serve como documentação de referência do projeto. A b
 contém o aplicativo Flask, os testes, o tutorial em vídeo e o workflow que
 publica as atualizações na Vercel.
 
+## Agente de segurança SQL
+
+O [agente de revisão](docs/AGENTE-SEGURANCA.md) verifica o uso de SQL no aplicativo
+e nos scripts. Rode `python -m unittest discover -s tests -p "test_seguranca_sql.py" -v`
+para uma revisão local. A suíte do CI executa a regra em cada alteração coberta pelo fluxo.
+Veja a [validação com dados fictícios](docs/IMAGENS/validacoes/2026-12-31-seguranca-sql/testes.png).
+
 ## Privacidade e dados da conta
 
 Em **Painel → Meus dados**, consulte o perfil e até 20 eventos recentes, corrija o nome
