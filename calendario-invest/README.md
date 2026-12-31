@@ -12,6 +12,7 @@ sequencial cuja soma alcança ou ultrapassa o valor informado.
 - Agrupa as metas por categoria ou andamento, com busca e filtros combinados.
 - Permite ao administrador consultar o resumo das metas de cada conta em modo de leitura.
 - Cria contas com e-mail e senha e separa os dados por usuário.
+- Permite explorar o calendário sem conta; criar conta é opcional para salvar metas.
 - Mantém uma lista privada de despesas para cada conta administradora, com
   valores pendentes editáveis e controle de quitação.
 - Cadastra os bancos usados nos depósitos.
@@ -127,9 +128,10 @@ sessão do navegador. Começa desativada e a configuração é compartilhada ent
 instâncias pelo PostgreSQL. A abertura e seus recursos são liberados em dezembro
 pelo horário de São Paulo.
 
-Na página inicial, selecione **Experimentar sem conta**. Edite a meta de
-exemplo e toque nos valores para simular depósitos. A simulação fica na
-aba atual. Entre ou crie uma conta quando quiser salvar a meta ou usar
+Na página inicial, selecione **Experimentar sem conta**. Na tela de login,
+use **Entrar sem conta** para abrir a mesma simulação sem criar uma conta.
+Edite a meta de exemplo e toque nos valores para simular depósitos. A simulação
+fica na aba atual. Entre ou crie uma conta quando quiser salvar a meta ou usar
 o botão de impressão. Consulte o [fluxo de acesso público](docs/ACESSO-PUBLICO.md).
 
 ### Encontrar e classificar metas

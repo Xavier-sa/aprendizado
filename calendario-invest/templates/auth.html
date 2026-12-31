@@ -1,52 +1,66 @@
+{% from 'componentes/identidade.html' import marca, icone %}
 {% from 'componentes/conteudo_legal.html' import documento %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1018">
+  <meta name="theme-color" content="#163be5">
   <title>{{ 'Criar conta' if modo == 'cadastro' else 'Entrar' }} · Calendário Invest</title>
   <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css?v=20261231">
+  <link rel="stylesheet" href="/static/style.css?v=20261231-azul">
+  <link rel="stylesheet" href="/static/identidade.css?v=20261231" media="screen">
   <script type="module" src="{{ url_for('static', filename='tema.js') }}"></script>
 </head>
 <body class="auth-page">
-  <main class="auth-card">
-    <div class="auth-brand">
-      <img src="/static/favicon.svg?v=2" alt="" width="48" height="48">
-      <div><p class="eyebrow">Calendário Invest</p><h1>{{ 'Crie sua conta' if modo == 'cadastro' else 'Bem-vindo' }}</h1></div>
+  <main class="entrada">
+    <div class="apresentacao">
+      {{ marca() }}
+      <img src="/static/calendario-moedas.webp" width="800" height="800" alt="">
+      <p>Guarde dinheiro <em>no seu ritmo.</em></p>
     </div>
-    <p class="form-help">{{ 'Suas metas e depósitos ficarão separados dos demais usuários.' if modo == 'cadastro' else 'Entre para acessar suas metas financeiras.' }}</p>
-    {% if erro %}<p class="auth-error" role="alert">{{ erro }}</p>{% endif %}
-    <form method="post" class="auth-form">
-      {% if modo == 'cadastro' %}
-      <label>Nome<input name="nome" maxlength="80" autocomplete="name" required value="{{ request.form.get('nome', '') }}"></label>
-      {% endif %}
-      <label>E-mail<input name="email" type="email" maxlength="254" autocomplete="email" required value="{{ request.form.get('email', '') }}"></label>
-      <label>Senha<input name="senha" type="password" minlength="8" autocomplete="{{ 'new-password' if modo == 'cadastro' else 'current-password' }}" required></label>
-      {% if modo == 'cadastro' %}
-      <div class="auth-documentos">
-        <div class="auth-aceite">
-          <input type="checkbox" id="aceite-termos" name="aceite_termos" value="{{ versao_termos }}" required {% if request.form.get('aceite_termos') == versao_termos %}checked{% endif %}>
-          <div><label for="aceite-termos">Li e aceito os Termos de uso.</label>
-          <a href="/termos" target="_blank" rel="noopener" data-documento="termos">Ler os Termos de uso</a></div>
+    <section class="auth-card">
+      <div class="auth-brand">
+        <div><h1>{{ 'Crie sua conta' if modo == 'cadastro' else 'Boas-vindas!' }}</h1></div>
+      </div>
+      <p class="form-help">{{ 'Suas metas e depósitos ficarão separados dos demais usuários.' if modo == 'cadastro' else 'Entre para acessar suas metas financeiras.' }}</p>
+      {% if erro %}<p class="auth-error" role="alert">{{ erro }}</p>{% endif %}
+      <form method="post" class="auth-form">
+        {% if modo == 'cadastro' %}
+        <label>Nome<input name="nome" maxlength="80" autocomplete="name" required value="{{ request.form.get('nome', '') }}"></label>
+        {% endif %}
+        <label>E-mail<input name="email" type="email" maxlength="254" autocomplete="email" required value="{{ request.form.get('email', '') }}"></label>
+        <label>Senha<input name="senha" type="password" minlength="8" autocomplete="{{ 'new-password' if modo == 'cadastro' else 'current-password' }}" required></label>
+        {% if modo == 'cadastro' %}
+        <div class="auth-documentos">
+          <div class="auth-aceite">
+            <input type="checkbox" id="aceite-termos" name="aceite_termos" value="{{ versao_termos }}" required {% if request.form.get('aceite_termos') == versao_termos %}checked{% endif %}>
+            <div><label for="aceite-termos">Li e aceito os Termos de uso.</label>
+            <a href="/termos" target="_blank" rel="noopener" data-documento="termos">Ler os Termos de uso</a></div>
+          </div>
+          <div class="auth-aceite">
+            <input type="checkbox" id="ciencia-privacidade" name="ciencia_privacidade" value="{{ versao_aviso }}" required {% if request.form.get('ciencia_privacidade') == versao_aviso %}checked{% endif %}>
+            <div><label for="ciencia-privacidade">Estou ciente do aviso de privacidade de {{ versao_aviso[8:] }}/{{ versao_aviso[5:7] }}/{{ versao_aviso[:4] }}.</label>
+            <a href="/privacidade" target="_blank" rel="noopener" data-documento="privacidade">Ler o aviso de Privacidade e LGPD</a></div>
+          </div>
         </div>
-        <div class="auth-aceite">
-          <input type="checkbox" id="ciencia-privacidade" name="ciencia_privacidade" value="{{ versao_aviso }}" required {% if request.form.get('ciencia_privacidade') == versao_aviso %}checked{% endif %}>
-          <div><label for="ciencia-privacidade">Estou ciente do aviso de privacidade de {{ versao_aviso[8:] }}/{{ versao_aviso[5:7] }}/{{ versao_aviso[:4] }}.</label>
-          <a href="/privacidade" target="_blank" rel="noopener" data-documento="privacidade">Ler o aviso de Privacidade e LGPD</a></div>
-        </div>
+        {% endif %}
+        <button class="primary" type="submit">{{ 'Criar conta' if modo == 'cadastro' else 'Entrar' }}</button>
+      </form>
+      {% if modo == 'entrar' %}
+      <div class="auth-guest-wrap">
+        <a class="primary button-link auth-guest" href="{{ url_for('simular') }}" aria-describedby="auth-guest-tooltip">Entrar sem conta</a>
+        <span class="auth-guest__tooltip" id="auth-guest-tooltip" role="tooltip">Aqui você acessa sem salvar suas metas.</span>
       </div>
       {% endif %}
-      <button class="primary" type="submit">{{ 'Criar conta' if modo == 'cadastro' else 'Entrar' }}</button>
-    </form>
-    {% if modo == 'cadastro' %}
-    <p class="auth-switch">Já tem conta? <a href="{{ url_for('entrar', acao=request.args.get('acao')) }}">Entrar</a></p>
-    {% else %}
-    <p class="auth-switch">Ainda não tem conta? <a href="{{ url_for('cadastro', acao=request.args.get('acao')) }}">Criar conta</a></p>
-    {% include 'componentes/links_legais.html' %}
-    {% endif %}
-    {% if request.args.get('acao') in ('salvar', 'imprimir') %}<p class="auth-switch"><a href="{{ url_for('simular') }}">Continuar simulando</a></p>{% endif %}
+      {% if modo == 'cadastro' %}
+      <p class="auth-switch">Já tem conta? <a href="{{ url_for('entrar', acao=request.args.get('acao')) }}">Entrar</a></p>
+      {% else %}
+      <p class="auth-switch">Ainda não tem conta? <a href="{{ url_for('cadastro', acao=request.args.get('acao')) }}">Criar conta</a></p>
+      {% include 'componentes/links_legais.html' %}
+      {% endif %}
+      {% if request.args.get('acao') in ('salvar', 'imprimir') %}<p class="auth-switch"><a href="{{ url_for('simular') }}">Continuar simulando</a></p>{% endif %}
+    </section>
   </main>
   {% if modo == 'cadastro' %}
   {% for id, titulo in [('termos', 'Termos de uso'), ('privacidade', 'Privacidade e LGPD')] %}

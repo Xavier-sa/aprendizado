@@ -1,3 +1,4 @@
+{% from 'componentes/identidade.html' import marca, icone %}
 {% from 'componentes/navegacao_admin.html' import atalho %}
 {% from 'componentes/lista_metas.html' import lista_metas, lupa %}
 <!doctype html>
@@ -5,11 +6,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1018">
+  <meta name="theme-color" content="#163be5">
   <title>Calendário Invest</title>
   <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css?v=20261231">
+  <link rel="stylesheet" href="/static/style.css?v=20261231-azul">
   <link rel="stylesheet" href="/static/metas.css?v=20261221">
+  <link rel="stylesheet" href="/static/identidade.css?v=20261231" media="screen">
 </head>
 <body class="painel{% if simulacao %} simulacao{% if not autenticado %} visitante{% endif %}{% endif %}">
   {% if previa or conta_inativa %}
@@ -22,9 +24,9 @@
   <main class="app-shell">
     <header class="topbar">
       <div class="brand-row">
-        <img src="/static/favicon.svg?v=2" width="36" height="36" alt="">
-        <strong>Calendário Invest</strong>
-        <a class="icon-button button-link support-link" href="{{ url_for('apoio') }}" aria-label="Apoie o WX Meta" title="Apoie o WX Meta"><span aria-hidden="true">♡</span></a>
+        {{ marca() }}
+        <a class="icon-button button-link support-link" href="{{ url_for('apoio') }}" aria-label="Apoie o WX Meta" title="Apoie o WX Meta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21 3 12a5.5 5.5 0 1 1 9-7 5.5 5.5 0 1 1 9 7Z"/></svg></a>
+        <button class="icon-button" id="themeButton" type="button" aria-label="Alternar tema">{{ icone('tema') }}</button>
       </div>
       <div class="top-actions">
         {% if usuario %}<span class="user-name">{{ usuario[1] }}</span>{% endif %}
@@ -32,12 +34,11 @@
           {{ atalho('despesas_administrador', 'Despesas', 'despesas') }}
           {{ atalho('administrar_usuarios', 'Usuários', 'usuarios') }}
         {% endif %}
-        <button class="secondary" id="manageBanks" type="button" {% if simulacao %}hidden{% endif %}>Bancos</button>
-        <button class="icon-button" id="themeButton" type="button" aria-label="Alternar tema">&#9680;</button>
+        <button class="secondary" id="manageBanks" type="button" {% if simulacao %}hidden{% endif %}>{{ icone('banco', 18) }} Bancos</button>
         {% if simulacao %}
           {% if autenticado %}<a class="secondary button-link" href="{{ url_for('index') }}">Minhas metas</a>{% else %}<a class="secondary button-link" href="{{ url_for('entrar', acao='salvar') }}">Entrar</a>{% endif %}
         {% endif %}
-        {% if not previa and (not simulacao or autenticado) %}<form action="/sair" method="post"><button class="secondary" type="submit">Sair</button></form>{% endif %}
+        {% if not previa and (not simulacao or autenticado) %}<form action="/sair" method="post"><button class="secondary" type="submit">{{ icone('sair',18) }} Sair</button></form>{% endif %}
       </div>
     </header>
 
@@ -56,49 +57,61 @@
     {% endif %}
 
     <section class="summary" aria-label="Resumo da meta ativa">
-      <div class="cabecalho-meta">
-        <div>
+      <div class="resumo-destaque">
+        <div class="cabecalho-meta">
           <p id="contextoMeta" class="contexto-meta">{% if simulacao %}Simulação{% endif %}</p>
           <h1 id="tituloMeta" aria-live="polite">Carregando sua meta...</h1>
-          {% if simulacao %}<p class="subtitle">Toque nos valores para simular depósitos. A simulação fica nesta aba.</p>{% endif %}
         </div>
-        <div class="goal-actions">
-          {% if simulacao %}<button class="primary compact" id="saveSimulation" type="button">Salvar na minha conta</button>{% endif %}
-          <button class="secondary" id="openTree" type="button" aria-haspopup="dialog" disabled>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10m0 5 4-4m-4 2-3-3M8 18a5 5 0 0 1-3-9 7 7 0 0 1 14 0 5 5 0 0 1-3 9Z"/></svg>
-            Árvore Financeira
-          </button>
-          <button class="secondary" id="editGoal" type="button" disabled>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l4 4M4 16 17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1z"/></svg>
-            Editar meta
-          </button>
+        <div class="guardado">
+          <span>{{ 'Total simulado' if simulacao else 'Total depositado' }}</span>
+          <strong id="totalDepositado">R$ 0,00</strong>
         </div>
+        <div class="progresso-meta">
+          <div class="progress-track" role="progressbar" aria-label="Progresso da meta" aria-valuenow="0">
+            <div id="progressBar"></div>
+          </div>
+          <strong id="percentualMeta"></strong>
+        </div>
+        <img class="arte-meta" src="/static/calendario-moedas.webp" width="800" height="800" alt="">
       </div>
-      <article><span>Valor da meta</span><strong id="valorMeta">R$ 0,00</strong></article>
-      <article><span>{{ 'Total simulado' if simulacao else 'Depositado' }}</span><strong id="totalDepositado">R$ 0,00</strong></article>
-      <article><span>Falta guardar</span><strong id="restante">R$ 0,00</strong></article>
-      <article><span>Depósitos feitos</span><strong id="concluidos">0 / 0</strong></article>
-      <div class="progresso-meta"><div class="progress-track"><div id="progressBar"></div></div><strong id="percentualMeta"></strong></div>
+      <div class="indicadores">
+        <article><i class="icone-dado">{{ icone("alvo") }}</i><span>Valor da meta</span><strong id="valorMeta">R$ 0,00</strong></article>
+        <article><i class="icone-dado">{{ icone("carteira") }}</i><span>Falta guardar</span><strong id="restante">R$ 0,00</strong></article>
+        <article><i class="icone-dado">{{ icone("calendario") }}</i><span>Depósitos feitos</span><strong id="concluidos">0 / 0</strong></article>
+      </div>
+      <div class="goal-actions">
+        <button class="secondary" id="openTree" type="button" aria-haspopup="dialog" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10m0 5 4-4m-4 2-3-3M8 18a5 5 0 0 1-3-9 7 7 0 0 1 14 0 5 5 0 0 1-3 9Z"/></svg>
+          Árvore Financeira
+        </button>
+        <button class="secondary" id="editGoal" type="button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l4 4M4 16 17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1z"/></svg>
+          Editar meta
+        </button>
+        {% if simulacao %}<button class="primary compact" id="saveSimulation" type="button">Salvar na minha conta</button>{% endif %}
+      </div>
     </section>
 
-    <section class="grid-card">
+    <section class="grid-card" aria-labelledby="tituloDepositos">
       <div class="grid-header">
-        <div><h2>{{ 'Depósitos simulados' if simulacao else 'Depósitos' }}</h2><p>{{ 'Toque para marcar ou desmarcar.' if simulacao else 'Selecione um valor para registrar ou editar.' }}</p></div>
-        <div class="filters" aria-label="Filtrar depósitos">
-          <button class="filter active" type="button" data-filter="todos">Todos</button>
-          <button class="filter" type="button" data-filter="pendentes">Pendentes</button>
-          <button class="filter" type="button" data-filter="concluidos">Concluídos</button>
-          <button class="filter" id="openDepositSearch" type="button" aria-haspopup="dialog" disabled>
+        <div class="titulo-grade"><h2 id="tituloDepositos">{{ 'Depósitos simulados' if simulacao else 'Depósitos' }}</h2><p>{{ 'Toque em um valor para simular um depósito. Toque de novo para desfazer.' if simulacao else 'Escolha um valor para registrar ou editar um depósito.' }}</p></div>
+        <div class="acoes-grade">
+          <button class="secondary" id="openDepositSearch" aria-label="Buscar valor" title="Buscar valor" type="button" aria-haspopup="dialog" disabled>
             {{ lupa() }}
-            Buscar valor
+            <span>Buscar valor</span>
           </button>
           {% include 'componentes/botao_imprimir.html' %}
         </div>
+        <div class="filters" role="group" aria-label="Filtrar depósitos">
+          <button class="filter active" aria-pressed="true" type="button" data-filter="todos">Todos</button>
+          <button class="filter" aria-pressed="false" type="button" data-filter="pendentes">Pendentes</button>
+          <button class="filter" aria-pressed="false" type="button" data-filter="concluidos">Concluídos</button>
+        </div>
       </div>
       <div class="empty-state" id="emptyBanks" hidden>
-        <span class="empty-icon">&#9675;</span>
-        <strong>Cadastre seu primeiro banco</strong>
-        <p>Você precisa de um banco cadastrado antes de registrar um depósito.</p>
+        <span class="empty-icon" aria-hidden="true">{{ icone('banco', 26) }}</span>
+        <strong>Onde você guarda o dinheiro?</strong>
+        <p>Dê um nome ao banco onde você guarda o dinheiro. Depois, escolha um valor para registrar o depósito.</p>
         <button class="primary compact" type="button" data-open-banks>Cadastrar banco</button>
       </div>
       <div class="grid" id="depositGrid"></div>
@@ -140,7 +153,7 @@
   </svg>
   {% if previa %}<script id="previaUsuario" type="application/json">{{ previa|tojson }}</script>{% endif %}
   <script src="{{ url_for('static', filename='arvore-financeira.js') }}"></script>
-  <script type="module" src="{{ url_for('static', filename='app.js') }}?v=20261230-previa"></script>
+  <script type="module" src="{{ url_for('static', filename='app.js') }}?v=20261231-azul"></script>
   {% endif %}
   {% include 'rodape.html' %}
 </body>

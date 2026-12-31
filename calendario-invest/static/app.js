@@ -138,6 +138,7 @@ function renderizar() {
   document.querySelector('#concluidos').textContent = `${meta.concluido} / ${meta.quantidade}`;
   const percentual = Math.min(100, (meta.total / meta.meta) * 100);
   document.querySelector('#percentualMeta').textContent = percentualMeta(meta);
+  document.querySelector('.progresso-meta .progress-track').setAttribute('aria-valuenow', percentual.toFixed(2));
   document.querySelector('#progressBar').style.width = `${percentual}%`;
   montarMarcaDagua();
   renderizarBancos();
@@ -246,7 +247,12 @@ function montarTabela() {
     botao.type = 'button';
     botao.className = `deposit${item ? ' completed' : ''}`;
     botao.dataset.numero = numero;
-    botao.innerHTML = `<span>${numero}</span><small>${moeda.format(numero).replace(',00', '')}</small>`;
+    botao.setAttribute('aria-label', moeda.format(numero));
+    const valor = document.createElement('span');
+    valor.textContent = numero;
+    const unidade = document.createElement('small');
+    unidade.textContent = 'R$';
+    botao.append(valor, unidade);
     if (modoSimulacao) {
       botao.setAttribute('aria-label', `Simular depósito de ${moeda.format(numero)}`);
       botao.setAttribute('aria-pressed', Boolean(item));
@@ -254,7 +260,7 @@ function montarTabela() {
     if (item) {
       const marca = document.createElement('span');
       marca.className = 'deposit-mark';
-      marca.textContent = '×';
+      marca.textContent = '✓';
       marca.setAttribute('aria-hidden', 'true');
       botao.firstElementChild.appendChild(marca);
       if (previa) {
@@ -282,7 +288,9 @@ function definirFiltroDepositos(filtro) {
   estado.pagina = 1;
   estado.filtro = filtro;
   document.querySelectorAll('[data-filter]').forEach(botao => {
-    botao.classList.toggle('active', botao.dataset.filter === filtro);
+    const selecionado = botao.dataset.filter === filtro;
+    botao.classList.toggle('active', selecionado);
+    botao.setAttribute('aria-pressed', String(selecionado));
   });
 }
 

@@ -812,6 +812,10 @@ class CalendarioInvestTestCase(unittest.TestCase):
     def test_simulacao_publica_e_importacao_privada(self):
         visitante = modulo.app.test_client()
         self.assertIn(b"Experimentar sem conta", visitante.get("/").data)
+        login = visitante.get("/entrar")
+        self.assertIn(b'href="/simular"', login.data)
+        self.assertIn(b"Entrar sem conta", login.data)
+        self.assertIn("Aqui você acessa sem salvar suas metas.".encode(), login.data)
         pagina = visitante.get("/simular")
         self.assertEqual(pagina.status_code, 200)
         self.assertIn(b"simulacao visitante", pagina.data)

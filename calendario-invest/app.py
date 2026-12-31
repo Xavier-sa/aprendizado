@@ -1142,7 +1142,7 @@ TUTORIAL = (
     ("04-banco-cadastrado.png", "Organize onde vai guardar", "Abra Bancos e cadastre um nome para identificar onde você guarda o dinheiro."),
     ("05-nova-meta.png", "Dê nome e valor à sua meta", "Clique em Nova meta. Informe o objetivo e quanto quer guardar. Escolha uma categoria para encontrar a meta mais facilmente. Confira a prévia e salve."),
     ("06-meta-transformada-em-passos.png", "Escolha um passo possível", "Cada quadrado representa um valor. Comece por um que caiba no seu orçamento."),
-    ("07-registrar-deposito.png", "Registre o que guardou", "Depois de guardar no seu banco, abra o quadrado, confira valor, banco, método e data e salve. O campo de detalhes exibido na captura antiga foi removido."),
+    ("07-registrar-deposito.png", "Registre o que guardou", "Depois de guardar no seu banco, abra o quadrado, confira valor, banco, método e data e salve."),
     ("08-progresso-real.png", "Veja seu progresso", "O quadrado fica marcado como concluído. Confira o novo total guardado e escolha seu próximo passo."),
 )
 

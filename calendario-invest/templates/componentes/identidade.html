@@ -1,0 +1,23 @@
+{% macro marca() -%}
+<a class="marca-invest" href="{{ url_for('inicio') }}">
+  <img src="/static/favicon.svg?v=2" width="38" height="38" alt="">
+  <span>Calendário <b>Invest</b></span>
+</a>
+{%- endmacro %}
+
+{% macro icone(nome, tamanho=20) -%}
+<svg width="{{ tamanho }}" height="{{ tamanho }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if nome == 'seta' %}<path d="M4 12h16m-7-7 7 7-7 7"/>
+  {% elif nome == 'tema' %}<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+  {% elif nome == 'banco' %}<path d="m2 9 10-6 10 6H2ZM5 12v6m7-6v6m7-6v6M2 21h20"/>
+  {% elif nome == 'sair' %}<path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/>
+  {% elif nome == 'calendario' %}<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>
+  {% elif nome == 'alvo' %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>
+  {% elif nome == 'carteira' %}<path d="M20 10V7H5a2 2 0 0 1 0-4h12v4M3 5v13a2 2 0 0 0 2 2h15v-4"/><path d="M21 10h-5a3 3 0 0 0 0 6h5z"/>
+  {% elif nome == 'pessoa' %}<circle cx="10" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2m1-16v6m-3-3h6"/>
+  {% elif nome == 'grafico' %}<path d="M4 20v-6m7 6V9m7 11V4"/>
+  {% elif nome == 'imprimir' %}<path d="M6 8V3h12v5M6 17H3V8h18v9h-3m-2-6h1"/><path d="M6 14h12v7H6z"/>
+  {% elif nome == 'editar' %}<path d="m15 5 4 4M4 16 17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1z"/>
+  {% endif %}
+</svg>
+{%- endmacro %}

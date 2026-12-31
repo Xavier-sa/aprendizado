@@ -3,6 +3,8 @@
 Antes, o caminho principal levava ao login antes de apresentar o calendário.
 Agora, **Experimentar sem conta** abre `/simular` com uma meta de exemplo
 editável. O visitante pode marcar valores e acompanhar a árvore de imediato.
+Na tela `/entrar`, **Entrar sem conta** leva diretamente à mesma simulação,
+sem exigir cadastro ou credenciais.
 `/painel` mantém as metas pessoais e exige autenticação.
 
 A aba armazena no `sessionStorage` um identificador de importação, nome,

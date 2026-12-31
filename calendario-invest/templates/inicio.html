@@ -1,3 +1,4 @@
+{% from 'componentes/identidade.html' import marca, icone %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -5,19 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calendário Invest</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg', v=2) }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261231-azul') }}">
+  <link rel="stylesheet" href="/static/identidade.css?v=20261231" media="screen">
   {% if natal_ano %}<link rel="stylesheet" href="{{ url_for('recurso_natal', arquivo='abertura.css') }}">{% endif %}
 </head>
 <body class="pagina-inicio">
   <main class="app-shell inicio">
     <header class="topbar">
-      <p class="eyebrow">Calendário Invest</p>
+      {{ marca() }}
       <div class="inicio-acoes">
         <div class="inicio-tema" id="homeTheme" role="group" aria-label="Tema" hidden>
           <span class="inicio-tema__titulo" aria-hidden="true">Tema</span>
           <div class="inicio-tema__opcoes">
-            <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
-            <label><input type="radio" name="tema" value="escuro"><span>Escuro</span></label>
+            <label><input type="radio" name="tema" aria-label="Tema claro" value="claro"><span>Claro</span></label>
+            <label><input type="radio" name="tema" aria-label="Tema escuro" value="escuro"><span>Escuro</span></label>
           </div>
         </div>
         <a class="secondary button-link" href="{{ url_for('entrar') }}">{{ 'Meu painel' if session.get('usuario_id') else 'Entrar' }}</a>
@@ -25,32 +27,35 @@
     </header>
     <section class="inicio-destaque">
       <div>
-        <h1>Uma meta distante começa com um passo possível</h1>
-        <p class="subtitle">Escolha quanto quer guardar. O calendário divide sua meta em depósitos de valores crescentes, e você acompanha o avanço a cada registro.</p>
-        <a class="primary button-link inicio-cta" href="{{ url_for('index' if session.get('usuario_id') else 'simular') }}">{{ 'Abrir meu painel' if session.get('usuario_id') else 'Experimentar sem conta' }}</a>
+        <h1>Guarde dinheiro <em>no seu ritmo.</em></h1>
+        <p class="subtitle">Defina sua meta, escolha um valor no calendário e marque cada depósito que fizer no seu banco.</p>
+        <a class="primary button-link inicio-cta" href="{{ url_for('index' if session.get('usuario_id') else 'simular') }}">{{ 'Abrir meu painel' if session.get('usuario_id') else 'Experimentar sem conta' }} {{ icone('seta') }}</a>
       </div>
+      <img class="arte-inicio" src="/static/calendario-moedas.webp" width="800" height="800" alt="" fetchpriority="high">
     </section>
     <section class="inicio-tutorial" aria-labelledby="tutorial">
       <header class="tutorial-topo">
         <div>
           <h2 id="tutorial">Como funciona</h2>
-          <p class="subtitle">Explore as etapas e abra uma captura para ver o que fazer.</p>
+          <p class="subtitle">Selecione uma etapa para ver a tela e as instruções.</p>
         </div>
         <div class="tutorial-cabecalho" id="tutorial-controles" hidden>
-          <button class="secondary tutorial-seta" id="tutorial-rolar-anterior" type="button" aria-label="Ver capturas anteriores" aria-controls="tutorial-capturas">←</button>
-          <button class="secondary tutorial-seta" id="tutorial-rolar-proximo" type="button" aria-label="Ver próximas capturas" aria-controls="tutorial-capturas">→</button>
+          <button class="secondary tutorial-seta" id="tutorial-rolar-anterior" type="button" aria-label="Ver etapas anteriores" aria-controls="tutorial-capturas">←</button>
+          <button class="secondary tutorial-seta" id="tutorial-rolar-proximo" type="button" aria-label="Ver próximas etapas" aria-controls="tutorial-capturas">→</button>
         </div>
       </header>
       <ol class="tutorial-grade" id="tutorial-capturas">
         {% for arquivo, titulo, instrucao in tutorial %}
+        {% set resumo = instrucao.split('.')[0] ~ '.' %}
         <li>
           <a href="{{ url_for('captura_tutorial', arquivo=arquivo) }}" data-instrucao="{{ instrucao }}" aria-haspopup="dialog" aria-label="Abrir etapa {{ loop.index }}: {{ titulo }}">
-            <img src="{{ url_for('captura_tutorial', arquivo=arquivo) }}" alt="" loading="lazy">
+            <span class="icone-etapa">{{ icone(['pessoa', 'editar', 'grafico', 'banco', 'alvo', 'calendario', 'carteira', 'grafico'][loop.index0], 27) }}</span>
             <span class="tutorial-cartao-texto">
               <span class="tutorial-passo" aria-hidden="true">{{ '%02d' | format(loop.index) }}</span>
               <strong class="tutorial-cartao-titulo">{{ titulo }}</strong>
               <span class="tutorial-ampliar" aria-hidden="true">↗</span>
             </span>
+            <span class="texto-etapa">{{ resumo }}</span>
           </a>
         </li>
         {% endfor %}
