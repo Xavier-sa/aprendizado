@@ -1,12 +1,6 @@
-PRATICAR NO BANCO DE DADOS
+# Exercício de SQL com JOIN e GROUP BY
 
-## exercício prático para trabalhar com **JOIN** e **GROUP BY**, que são conceitos muito úteis em SQL. Aqui vai:
-
----
-
-### 📝 **Exercício prático de SQL:**
-
-Vamos imaginar que você tem duas tabelas: **`clientes`** e **`pedidos`**.
+O exercício usa as tabelas `clientes` e `pedidos`.
 
 #### 1. Tabela **clientes**:
 | id_cliente | nome     | cidade    |

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imagens responsivas</title>
+</head>
+<body>
+  <h1>Imagens responsivas</h1>
+  <p>Redimensione a janela. Até 600 pixels de largura, o navegador usa a primeira imagem.</p>
+  <picture>
+    <source media="(max-width: 600px)" srcset="tela-pequena.jpg">
+    <img src="tela-grande.jpg" alt="Ilustração que muda conforme a largura da janela" style="max-width: 100%">
+  </picture>
+</body>
+</html>

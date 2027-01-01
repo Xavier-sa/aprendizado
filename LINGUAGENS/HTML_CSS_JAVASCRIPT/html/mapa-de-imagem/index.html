@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Áreas clicáveis em uma imagem</title>
+  <style>p:target { background-color: gold; }</style>
+</head>
+<body>
+  <h1>Áreas clicáveis em uma imagem</h1>
+  <p>Selecione o computador, o celular ou a xícara para descobrir como cada área foi definida.</p>
+  <!-- As coordenadas em pixels correspondem ao tamanho exibido da foto. -->
+  <img src="mesa.jpg" alt="Mesa com computador, celular e xícara" usemap="#mesa" width="400" height="379">
+  <map name="mesa">
+    <area shape="rect" coords="34,44,270,350" alt="Computador" href="#computador">
+    <area shape="rect" coords="290,172,333,250" alt="Celular" href="#celular">
+    <area shape="circle" coords="337,300,44" alt="Xícara" href="#xicara">
+  </map>
+  <p id="computador">Computador — o retângulo vai de (34, 44) até (270, 350).</p>
+  <p id="celular">Celular — os quatro números indicam os cantos superior esquerdo e inferior direito.</p>
+  <p id="xicara">Xícara — o círculo tem centro em (337, 300) e raio de 44 pixels.</p>
+</body>
+</html>
