@@ -1,0 +1,116 @@
+
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163be5">
+  <title>Criar conta · Calendário Invest</title>
+  <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v=20261231-azul">
+  <link rel="stylesheet" href="/static/identidade.css?v=20261231" media="screen">
+  <script type="module" src="/static/tema.js"></script>
+</head>
+<body class="auth-page">
+  <main class="entrada">
+    <div class="apresentacao">
+      <a class="marca-invest" href="/">
+  <img src="/static/favicon.svg?v=2" width="38" height="38" alt="">
+  <span>Calendário <b>Invest</b></span>
+</a>
+      <img src="/static/calendario-moedas.webp" width="800" height="800" alt="">
+      <p>Guarde dinheiro <em>no seu ritmo.</em></p>
+    </div>
+    <section class="auth-card">
+      <div class="auth-brand">
+        <div><h1>Crie sua conta</h1></div>
+      </div>
+      <p class="form-help">Suas metas e depósitos ficarão separados dos demais usuários.</p>
+      
+      <form method="post" class="auth-form">
+        
+        <label>Nome<input name="nome" maxlength="80" autocomplete="name" required value=""></label>
+        
+        <label>E-mail<input name="email" type="email" maxlength="254" autocomplete="email" required value=""></label>
+        <label>Senha<input name="senha" type="password" minlength="8" autocomplete="new-password" required></label>
+        
+        <div class="auth-documentos">
+          <div class="auth-aceite">
+            <input type="checkbox" id="aceite-termos" name="aceite_termos" value="2026-12-04" required >
+            <div><label for="aceite-termos">Li e aceito os Termos de uso.</label>
+            <a href="/termos" target="_blank" rel="noopener" data-documento="termos">Ler os Termos de uso</a></div>
+          </div>
+          <div class="auth-aceite">
+            <input type="checkbox" id="ciencia-privacidade" name="ciencia_privacidade" value="2026-12-31" required >
+            <div><label for="ciencia-privacidade">Estou ciente do aviso de privacidade de 31/12/2026.</label>
+            <a href="/privacidade" target="_blank" rel="noopener" data-documento="privacidade">Ler o aviso de Privacidade e LGPD</a></div>
+          </div>
+        </div>
+        
+        <button class="primary" type="submit">Criar conta</button>
+      </form>
+      
+      <p class="auth-switch">Já tem conta? <a href="/entrar">Entrar</a></p>
+      
+      
+    </section>
+  </main>
+  
+  
+  <dialog class="auth-modal legal" id="documento-termos" aria-labelledby="titulo-termos">
+    <div class="modal-content">
+      <h2 id="titulo-termos">Termos de uso</h2>
+      <div class="auth-modal__texto">
+
+<p>O Calendário Invest ajuda a transformar um objetivo grande em passos pequenos e acompanhar o avanço com registros manuais.</p>
+<p>O serviço não recebe, guarda, transfere ou investe dinheiro. Também não acessa contas bancárias, executa Pix, confirma pagamentos, recomenda investimentos ou garante que você atingirá sua meta.</p>
+<p>Os valores são sugestões de organização. Escolha passos que caibam no seu orçamento e confira os movimentos reais diretamente no seu banco. Mantenha a senha da plataforma em sigilo e use apenas sua própria conta.</p>
+<p>Estes termos preservam os direitos previstos em lei. Para dúvidas sobre o serviço, use o <a href="mailto:xavier@wasxtech.com.br">contato do projeto</a>.</p>
+<p>Versão para revisão.</p>
+
+</div>
+      <form method="dialog" class="modal-actions">
+        <button class="secondary" type="submit" autofocus>Fechar</button>
+      </form>
+    </div>
+  </dialog>
+  
+  <dialog class="auth-modal legal" id="documento-privacidade" aria-labelledby="titulo-privacidade">
+    <div class="modal-content">
+      <h2 id="titulo-privacidade">Privacidade e LGPD</h2>
+      <div class="auth-modal__texto">
+
+<p>Versão 2026-12-31 · Calendário Invest</p>
+<h2>O que usamos e para quê</h2>
+<p>Seu nome identifica o perfil. O e-mail e a senha permitem entrar. A conta e os registros que você cria servem para executar o serviço solicitado. Guardamos um hash da senha. Registramos a versão e o momento do aceite dos termos e da ciência deste aviso nos novos cadastros.</p>
+<p>Metas, categorias, rótulos de bancos, valores, datas e métodos de depósito alimentam o calendário e os totais. Administradores também podem registrar despesas privadas, vencimentos e observações. Use apelidos e evite CPF, chaves Pix, números de conta e comprovantes.</p>
+<h2>Quem pode acessar</h2>
+<p>Administradores podem consultar o nome, a categoria, os valores e o progresso de cada meta, incluindo a contagem de depósitos. A prévia do painel mostra a quantidade de bancos com nomes fictícios e representa a contagem de depósitos com marcações ilustrativas. A consulta é somente para leitura e oculta os nomes dos bancos e os detalhes dos depósitos.</p>
+<p>O acesso administrativo à lista de usuários inclui nome, e-mail, perfil, situação e data de criação. A Vercel hospeda a aplicação e o Neon armazena dados no PostgreSQL. Esses fornecedores podem processar dados técnicos como IP, data e rota. O projeto ainda precisa confirmar regiões, transferências internacionais e prazos dos fornecedores.</p>
+<h2>Como protegemos o acesso</h2>
+<p>O painel usa sua sessão para separar contas. Exigimos senha atual para corrigir o nome ou excluir a própria conta. Na Vercel, o aplicativo usa cookie seguro e exige conexão criptografada com o banco, com verificação do certificado. A equipe precisa confirmar a proteção dos discos e das cópias com os fornecedores.</p>
+<h2>Cookies e rastreamento</h2>
+<p>O cookie de sessão mantém o acesso por até 30 dias de inatividade. Sair encerra a sessão neste navegador. O tema fica salvo até você limpar os dados do site. A aba guarda a simulação, avisos temporários e a preferência de abertura de Natal durante a sessão. O aplicativo não usa cookies de publicidade.</p>
+<h2>Por quanto tempo</h2>
+<p>O cadastro e os registros vinculados permanecem enquanto a conta existir, inclusive quando desativada. A exclusão remove esses dados da base ativa. Cópias de segurança podem persistir até a rotação do fornecedor, cujo prazo está em revisão.</p>
+<p>Para investigar acessos suspeitos, o histórico registra a conta, a ação, o responsável e a hora de entradas, saídas e consultas ou alterações administrativas. Você pode consultar os 20 eventos mais recentes dos últimos 90 dias. A limpeza de eventos vencidos depende da rotina de descarte. Falhas de login geram um aviso técnico sem o e-mail ou a senha.</p>
+<h2>Ver, corrigir ou apagar</h2>
+<p>No rodapé do painel, abra <a href="/meus-dados">Meus dados</a> para conferir seu cadastro, corrigir o nome ou excluir a conta com sua senha. Altere metas e depósitos no painel. Para corrigir o e-mail, solicitar uma cópia, pedir anonimização, excluir uma conta administrativa ou comunicar acesso suspeito, escreva para <a href="mailto:xavier@wasxtech.com.br">xavier@wasxtech.com.br</a>. Informe o pedido pelo e-mail cadastrado. Nunca envie senha ou dados bancários.</p>
+<p>O projeto pode confirmar sua identidade de forma proporcional ao pedido. A ciência deste aviso registra que você recebeu a informação. Se houver tratamento opcional com consentimento, você poderá revogá-lo pelo mesmo canal.</p>
+<p>A identificação formal do controlador e as condições dos fornecedores estão em revisão.</p>
+
+</div>
+      <form method="dialog" class="modal-actions">
+        <button class="secondary" type="submit" autofocus>Fechar</button>
+      </form>
+    </div>
+  </dialog>
+  
+  <script src="/static/cadastro.js" defer></script>
+  
+  <footer class="rodape app-shell">
+  <span>Calendário Invest · Planejamento de metas</span>
+</footer>
+</body>
+</html>

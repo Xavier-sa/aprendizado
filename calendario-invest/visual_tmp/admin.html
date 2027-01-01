@@ -1,0 +1,333 @@
+
+
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163be5">
+  <title>Calendário Invest</title>
+  <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v=20261231-azul">
+  <link rel="stylesheet" href="/static/metas.css?v=20261221">
+  <link rel="stylesheet" href="/static/identidade.css?v=20261231" media="screen">
+</head>
+<body class="painel">
+  
+  
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <a class="marca-invest" href="/">
+  <img src="/static/favicon.svg?v=2" width="38" height="38" alt="">
+  <span>Calendário <b>Invest</b></span>
+</a>
+        <a class="icon-button button-link support-link" href="/apoio" aria-label="Apoie o WX Meta" title="Apoie o WX Meta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21 3 12a5.5 5.5 0 1 1 9-7 5.5 5.5 0 1 1 9 7Z"/></svg></a>
+        <button class="icon-button" id="themeButton" type="button" aria-label="Alternar tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+  
+</svg></button>
+      </div>
+      <div class="top-actions">
+        <span class="user-name">Pessoa de teste</span>
+        
+          <a class="secondary button-link admin-atalho" href="/admin/despesas" aria-label="Despesas" title="Despesas">
+  <svg class="atalho-icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  
+  <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6m-6 4h3"/>
+  
+</svg><span>Despesas</span>
+</a>
+          <a class="secondary button-link admin-atalho" href="/admin/usuarios" aria-label="Usuários" title="Usuários">
+  <svg class="atalho-icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  
+  <circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m2-7a4 4 0 0 1 4 4v3m-4-15a3 3 0 0 1 0 6"/>
+  
+</svg><span>Usuários</span>
+</a>
+        
+        <button class="secondary" id="manageBanks" type="button" ><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="m2 9 10-6 10 6H2ZM5 12v6m7-6v6m7-6v6M2 21h20"/>
+  
+</svg> Bancos</button>
+        
+        <form action="/sair" method="post"><button class="secondary" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/>
+  
+</svg> Sair</button></form>
+      </div>
+    </header>
+
+    
+    <aside class="goal-switcher" aria-label="Minhas metas">
+      <div class="cabecalho-metas">
+        <h2>Minhas metas <span class="contagem" id="totalMetas"></span></h2>
+        <button class="secondary alternar-metas" id="alternarMetas" type="button" aria-expanded="false" aria-controls="listaMetas">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg> Minhas metas
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button class="primary compact" id="newGoal" type="button"><span aria-hidden="true">+</span> Nova meta</button>
+      </div>
+      
+<div id="listaMetas" class="lista-metas">
+  <div class="filtros-metas">
+    <label class="campo-busca">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input type="search" id="buscaMetas" aria-label="Buscar por nome ou categoria" placeholder="Buscar por nome ou categoria">
+    </label>
+    <select id="filtroCategoria" aria-label="Filtrar por categoria"><option value="">Categorias</option></select>
+    <select id="filtroSituacao" aria-label="Filtrar por situação"><option value="">Situação</option></select>
+  </div>
+  
+  <p class="dica-categoria" hidden>Use <strong>Editar meta</strong> para organizar seus objetivos por categoria.</p>
+  
+  <div class="resultado-metas">
+    <span id="contagemMetas" role="status"></span>
+    <button type="button" id="limparFiltros" hidden>Limpar filtros</button>
+  </div>
+  <div class="grupos-metas" id="gruposMetas"></div>
+  <template id="modeloMeta">
+    <button class="item-meta" type="button">
+      <span class="linha-meta"><strong class="nome-meta"></strong><span class="percentual-meta"></span></span>
+      <span class="barra-meta"><span></span></span>
+      <span class="valores-meta"></span>
+      
+      </button>
+      
+  </template>
+</div>
+
+    </aside>
+    
+
+    <section class="summary" aria-label="Resumo da meta ativa">
+      <div class="resumo-destaque">
+        <div class="cabecalho-meta">
+          <p id="contextoMeta" class="contexto-meta"></p>
+          <h1 id="tituloMeta" aria-live="polite">Carregando sua meta...</h1>
+        </div>
+        <div class="guardado">
+          <span>Total depositado</span>
+          <strong id="totalDepositado">R$ 0,00</strong>
+        </div>
+        <div class="progresso-meta">
+          <div class="progress-track" role="progressbar" aria-label="Progresso da meta" aria-valuenow="0">
+            <div id="progressBar"></div>
+          </div>
+          <strong id="percentualMeta"></strong>
+        </div>
+        <img class="arte-meta" src="/static/calendario-moedas.webp" width="800" height="800" alt="">
+      </div>
+      <div class="indicadores">
+        <article><i class="icone-dado"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>
+  
+</svg></i><span>Valor da meta</span><strong id="valorMeta">R$ 0,00</strong></article>
+        <article><i class="icone-dado"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M20 10V7H5a2 2 0 0 1 0-4h12v4M3 5v13a2 2 0 0 0 2 2h15v-4"/><path d="M21 10h-5a3 3 0 0 0 0 6h5z"/>
+  
+</svg></i><span>Falta guardar</span><strong id="restante">R$ 0,00</strong></article>
+        <article><i class="icone-dado"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>
+  
+</svg></i><span>Depósitos feitos</span><strong id="concluidos">0 / 0</strong></article>
+      </div>
+      <div class="goal-actions">
+        <button class="secondary" id="openTree" type="button" aria-haspopup="dialog" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10m0 5 4-4m-4 2-3-3M8 18a5 5 0 0 1-3-9 7 7 0 0 1 14 0 5 5 0 0 1-3 9Z"/></svg>
+          Árvore Financeira
+        </button>
+        <button class="secondary" id="editGoal" type="button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l4 4M4 16 17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1z"/></svg>
+          Editar meta
+        </button>
+        
+      </div>
+    </section>
+
+    <section class="grid-card" aria-labelledby="tituloDepositos">
+      <div class="grid-header">
+        <div class="titulo-grade"><h2 id="tituloDepositos">Depósitos</h2><p>Escolha um valor para registrar ou editar um depósito.</p></div>
+        <div class="acoes-grade">
+          <button class="secondary" id="openDepositSearch" aria-label="Buscar valor" title="Buscar valor" type="button" aria-haspopup="dialog" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+            <span>Buscar valor</span>
+          </button>
+          <button class="botao-imprimir" id="printGoal" aria-label="Imprimir lista" title="Imprimir lista" type="button" disabled>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M6 8V3h12v5M6 17H3V8h18v9h-3m-2-6h1"/><path d="M6 14h12v7H6z"/>
+  
+</svg> <span>Imprimir lista</span>
+</button>
+        </div>
+        <div class="filters" role="group" aria-label="Filtrar depósitos">
+          <button class="filter active" aria-pressed="true" type="button" data-filter="todos">Todos</button>
+          <button class="filter" aria-pressed="false" type="button" data-filter="pendentes">Pendentes</button>
+          <button class="filter" aria-pressed="false" type="button" data-filter="concluidos">Concluídos</button>
+        </div>
+      </div>
+      <div class="empty-state" id="emptyBanks" hidden>
+        <span class="empty-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="m2 9 10-6 10 6H2ZM5 12v6m7-6v6m7-6v6M2 21h20"/>
+  
+</svg></span>
+        <strong>Onde você guarda o dinheiro?</strong>
+        <p>Dê um nome ao banco onde você guarda o dinheiro. Depois, escolha um valor para registrar o depósito.</p>
+        <button class="primary compact" type="button" data-open-banks>Cadastrar banco</button>
+      </div>
+      <div class="grid" id="depositGrid"></div>
+      <nav class="grid-pagination" id="gridPagination" aria-label="Páginas dos números" hidden>
+        <button class="secondary compact" id="previousGridPage" type="button">Anterior</button>
+        <span id="gridPageStatus" aria-live="polite"></span>
+        <button class="secondary compact" id="nextGridPage" type="button">Próxima</button>
+      </nav>
+    </section>
+    <nav class="links-legais" aria-label="Informações legais">
+  <a href="/meus-dados">Meus dados</a>
+  <a href="/termos">Termos de uso</a>
+  <a href="/privacidade">Privacidade e LGPD</a>
+</nav>
+  </main>
+  
+  <dialog id="arvoreModal" class="arvore-modal" aria-labelledby="arvoreTitulo">
+  <button class="icon-button close arvore-fechar" type="button" data-close aria-label="Fechar árvore" autofocus>&times;</button>
+  <section id="arvoreFinanceira" class="arvore-financeira" hidden>
+  <div class="arvore-resumo">
+    <h2 id="arvoreTitulo">Árvore Financeira</h2>
+    <p class="arvore-etapa" data-arvore-etapa aria-live="polite"></p>
+    <dl>
+      <div><dt>Guardado</dt><dd data-arvore-total></dd></div>
+      <div><dt>Meta</dt><dd data-arvore-meta></dd></div>
+      <div><dt>Depósitos</dt><dd data-arvore-depositos></dd></div>
+      <div><dt>Progresso</dt><dd data-arvore-percentual></dd></div>
+    </dl>
+  </div>
+  <svg class="arvore-cena" viewBox="0 0 320 240" aria-hidden="true">
+    <defs>
+      <radialGradient id="arvoreAurora">
+        <stop stop-color="#3c8364" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#3c8364" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="arvoreMadeira">
+        <stop stop-color="#35533c"/>
+        <stop offset=".55" stop-color="#76945b"/>
+        <stop offset="1" stop-color="#aa9861"/>
+      </linearGradient>
+      <radialGradient id="arvoreOuro" cx=".38" cy=".34">
+        <stop stop-color="#fff9cb"/>
+        <stop offset=".55" stop-color="#ffe579"/>
+        <stop offset="1" stop-color="#efa537"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="160" cy="123" rx="151" ry="113" fill="url(#arvoreAurora)"/>
+    <ellipse cx="160" cy="218" rx="118" ry="13" fill="#192b22"/>
+    <path d="M51 216h218" stroke="#42704b" stroke-linecap="round"/>
+    <ellipse data-arvore-semente cx="160" cy="220" rx="7" ry="4" fill="#d8b879"/>
+    <g class="arvore-planta">
+      <g class="arvore-copa" fill="#427d3e">
+        <ellipse cx="157" cy="70" rx="41" ry="32"/>
+        <ellipse cx="109" cy="99" rx="36" ry="27"/>
+        <ellipse cx="204" cy="89" rx="39" ry="30"/>
+        <ellipse cx="160" cy="109" rx="45" ry="27"/>
+      </g>
+      <g class="arvore-galhos">
+        <path d="M154 216C130 190 196 179 163 151S132 117 160 82" stroke-width="12"/>
+        <path d="M169 164C144 126 109 156 90 108M154 145C180 123 222 146 230 97" stroke-width="6"/>
+        <path d="M146 127C115 114 132 94 111 72M153 104Q198 99 201 62M111 137Q77 138 65 117M209 126Q245 135 257 111" stroke-width="3.5"/>
+        <path d="M160 85Q140 67 152 43M155 89Q168 57 181 48M155 215Q137 215 121 220M158 214Q177 214 193 220" stroke-width="3"/>
+      </g>
+      <g data-arvore-folhas></g>
+      <g data-arvore-frutos></g>
+    </g>
+  </svg>
+</section>
+</dialog>
+
+  
+<dialog id="depositModal" aria-labelledby="modalTitle">
+  <form id="depositForm">
+    <div class="modal-header"><div><p class="eyebrow">Depósito</p><h2 id="modalTitle">Número 1</h2></div><button class="icon-button close" type="button" data-close aria-label="Fechar">
+  <span aria-hidden="true">&times;</span>
+</button></div>
+    <label class="deposit-toggle"><input id="depositStatus" type="checkbox" role="switch" aria-describedby="depositStatusHelp" checked> Registrar como concluído</label>
+    <fieldset id="depositFields">
+    <label>Valor<input id="valor" name="valor" type="number" min="0.01" step="0.01" required></label>
+    <label>Banco de destino<select id="banco" name="banco_id" required></select></label>
+    <label>Método<select id="metodo" name="metodo" required><option>Pix</option><option>Depósito bancário</option><option>TED/Transferência</option><option>Simulação</option></select></label>
+    <label>Data<input id="data" name="data" type="date" required></label>
+    </fieldset>
+    <p id="depositStatusHelp" class="form-help" hidden>Ao salvar, o registro será removido e o depósito voltará a ficar pendente.</p>
+    <div class="modal-actions"><button class="primary" type="submit">Salvar depósito</button></div>
+  </form>
+</dialog>
+
+  
+  <dialog id="depositSearch" aria-labelledby="depositSearchTitle">
+    <form id="depositSearchForm">
+      <div class="modal-header"><h2 id="depositSearchTitle">Buscar valor</h2><button class="icon-button close" type="button" data-close aria-label="Fechar">
+  <span aria-hidden="true">&times;</span>
+</button></div>
+      <label>Valor em reais<input id="depositSearchValue" type="number" min="1" step="1" inputmode="numeric" required autofocus></label>
+      <p class="form-help" id="depositSearchStatus" role="status"></p>
+      <div class="modal-actions"><button class="primary" id="selectDepositSearch" type="submit" disabled>Selecionar</button></div>
+    </form>
+  </dialog>
+
+  
+<dialog id="goalModal" aria-labelledby="goalModalTitle">
+  <form id="goalForm">
+    <div class="modal-header"><div><p class="eyebrow" id="goalEyebrow">Nova meta</p><h2 id="goalModalTitle">Crie um objetivo</h2></div><button class="icon-button close" type="button" data-close aria-label="Fechar">
+  <span aria-hidden="true">&times;</span>
+</button></div>
+    <label>Nome da meta<input id="goalName" name="nome" maxlength="60" placeholder="Ex.: Reserva de emergência" required></label>
+    
+    <label>Categoria
+      <select id="categoriaMeta" name="categoria">
+        <option value="">Sem categoria</option>
+        <option>Compras</option><option>Dívidas</option><option>Estudos</option><option>Investimentos</option><option>Lazer</option><option>Moradia</option><option>Reserva de emergência</option><option>Saúde</option><option>Veículos</option><option>Viagens</option><option>Outros</option>
+      </select>
+    </label>
+    
+    <label>Valor da meta<input id="goalValue" name="valor" type="number" min="0.01" step="0.01"  required></label>
+    <p class="calculation-preview" id="calculationPreview"></p>
+    <div class="modal-actions split"><button class="danger" id="removeGoal" type="button">Excluir meta</button><button class="primary" type="submit">Salvar meta</button></div>
+  </form>
+</dialog>
+
+  
+<dialog id="banksModal" aria-labelledby="banksModalTitle">
+  <form id="bankForm">
+    <div class="modal-header"><div><p class="eyebrow">Organização</p><h2 id="banksModalTitle">Meus bancos</h2></div><button class="icon-button close" type="button" data-close aria-label="Fechar">
+  <span aria-hidden="true">&times;</span>
+</button></div>
+    <p class="form-help">Cadastre os bancos que você usa para organizar cada depósito.</p>
+    <div class="inline-form"><label>Nome do banco<input id="bankName" name="nome" maxlength="60" placeholder="Ex.: Nubank" required></label><button class="primary" type="submit">Adicionar</button></div>
+    <div class="bank-list" id="bankList"></div>
+  </form>
+</dialog>
+
+  <dialog id="crudAction" aria-labelledby="crudActionTitle">
+  <form method="dialog">
+    <div class="modal-header"><h2 id="crudActionTitle"></h2></div>
+    <label id="crudNameField" hidden>Nome do banco<input id="crudName" maxlength="60"></label>
+    <div class="modal-actions">
+      <button class="secondary" value="cancel" formnovalidate autofocus>Cancelar</button>
+      <button id="crudConfirm" value="confirm">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <svg class="print-watermark" viewBox="0 0 1000 680" aria-hidden="true">
+    <text id="printWatermark" x="500" y="340" text-anchor="middle" dominant-baseline="central"
+          textLength="1020" lengthAdjust="spacingAndGlyphs" transform="rotate(33 500 340)"></text>
+  </svg>
+  
+  <script src="/static/arvore-financeira.js"></script>
+  <script type="module" src="/static/app.js?v=20261231-azul"></script>
+  
+  <footer class="rodape app-shell">
+  <span>Calendário Invest · Planejamento de metas</span>
+</footer>
+</body>
+</html>

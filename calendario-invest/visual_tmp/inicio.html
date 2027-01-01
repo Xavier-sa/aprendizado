@@ -1,0 +1,214 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendário Invest</title>
+  <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v=20261231-azul">
+  <link rel="stylesheet" href="/static/identidade.css?v=20261231" media="screen">
+  
+</head>
+<body class="pagina-inicio">
+  <main class="app-shell inicio">
+    <header class="topbar">
+      <a class="marca-invest" href="/">
+  <img src="/static/favicon.svg?v=2" width="38" height="38" alt="">
+  <span>Calendário <b>Invest</b></span>
+</a>
+      <div class="inicio-acoes">
+        <div class="inicio-tema" id="homeTheme" role="group" aria-label="Tema" hidden>
+          <span class="inicio-tema__titulo" aria-hidden="true">Tema</span>
+          <div class="inicio-tema__opcoes">
+            <label><input type="radio" name="tema" aria-label="Tema claro" value="claro"><span>Claro</span></label>
+            <label><input type="radio" name="tema" aria-label="Tema escuro" value="escuro"><span>Escuro</span></label>
+          </div>
+        </div>
+        <a class="secondary button-link" href="/entrar">Entrar</a>
+      </div>
+    </header>
+    <section class="inicio-destaque">
+      <div>
+        <h1>Guarde dinheiro <em>no seu ritmo.</em></h1>
+        <p class="subtitle">Defina sua meta, escolha um valor no calendário e marque cada depósito que fizer no seu banco.</p>
+        <a class="primary button-link inicio-cta" href="/simular">Experimentar sem conta <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M4 12h16m-7-7 7 7-7 7"/>
+  
+</svg></a>
+      </div>
+      <img class="arte-inicio" src="/static/calendario-moedas.webp" width="800" height="800" alt="" fetchpriority="high">
+    </section>
+    <section class="inicio-tutorial" aria-labelledby="tutorial">
+      <header class="tutorial-topo">
+        <div>
+          <h2 id="tutorial">Como funciona</h2>
+          <p class="subtitle">Selecione uma etapa para ver a tela e as instruções.</p>
+        </div>
+        <div class="tutorial-cabecalho" id="tutorial-controles" hidden>
+          <button class="secondary tutorial-seta" id="tutorial-rolar-anterior" type="button" aria-label="Ver etapas anteriores" aria-controls="tutorial-capturas">←</button>
+          <button class="secondary tutorial-seta" id="tutorial-rolar-proximo" type="button" aria-label="Ver próximas etapas" aria-controls="tutorial-capturas">→</button>
+        </div>
+      </header>
+      <ol class="tutorial-grade" id="tutorial-capturas">
+        
+        
+        <li>
+          <a href="/tutorial/capturas/01-login.png" data-instrucao="Clique em Entrar e informe seu e-mail e sua senha. Se for a primeira visita, escolha Criar conta." aria-haspopup="dialog" aria-label="Abrir etapa 1: Entre na sua conta">
+            <span class="icone-etapa"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="10" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2m1-16v6m-3-3h6"/>
+  
+</svg></span>
+            <span class="tutorial-cartao-texto">
+              <span class="tutorial-passo" aria-hidden="true">01</span>
+              <strong class="tutorial-cartao-titulo">Entre na sua conta</strong>
+              <span class="tutorial-ampliar" aria-hidden="true">↗</span>
+            </span>
+            <span class="texto-etapa">Clique em Entrar e informe seu e-mail e sua senha.</span>
+          </a>
+        </li>
+        
+        
+        <li>
+          <a href="/tutorial/capturas/02-cadastro.png" data-instrucao="Preencha seu nome, e-mail e senha. Suas metas ficam separadas das de outras pessoas." aria-haspopup="dialog" aria-label="Abrir etapa 2: Crie sua conta">
+            <span class="icone-etapa"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="m15 5 4 4M4 16 17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1z"/>
+  
+</svg></span>
+            <span class="tutorial-cartao-texto">
+              <span class="tutorial-passo" aria-hidden="true">02</span>
+              <strong class="tutorial-cartao-titulo">Crie sua conta</strong>
+              <span class="tutorial-ampliar" aria-hidden="true">↗</span>
+            </span>
+            <span class="texto-etapa">Preencha seu nome, e-mail e senha.</span>
+          </a>
+        </li>
+        
+        
+        <li>
+          <a href="/tutorial/capturas/03-painel-inicial.png" data-instrucao="No resumo você acompanha quanto guardou, quanto falta e quantos passos já concluiu." aria-haspopup="dialog" aria-label="Abrir etapa 3: Conheça seu painel">
+            <span class="icone-etapa"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M4 20v-6m7 6V9m7 11V4"/>
+  
+</svg></span>
+            <span class="tutorial-cartao-texto">
+              <span class="tutorial-passo" aria-hidden="true">03</span>
+              <strong class="tutorial-cartao-titulo">Conheça seu painel</strong>
+              <span class="tutorial-ampliar" aria-hidden="true">↗</span>
+            </span>
+            <span class="texto-etapa">No resumo você acompanha quanto guardou, quanto falta e quantos passos já concluiu.</span>
+          </a>
+        </li>
+        
+        
+        <li>
+          <a href="/tutorial/capturas/04-banco-cadastrado.png" data-instrucao="Abra Bancos e cadastre um nome para identificar onde você guarda o dinheiro." aria-haspopup="dialog" aria-label="Abrir etapa 4: Organize onde vai guardar">
+            <span class="icone-etapa"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="m2 9 10-6 10 6H2ZM5 12v6m7-6v6m7-6v6M2 21h20"/>
+  
+</svg></span>
+            <span class="tutorial-cartao-texto">
+              <span class="tutorial-passo" aria-hidden="true">04</span>
+              <strong class="tutorial-cartao-titulo">Organize onde vai guardar</strong>
+              <span class="tutorial-ampliar" aria-hidden="true">↗</span>
+            </span>
+            <span class="texto-etapa">Abra Bancos e cadastre um nome para identificar onde você guarda o dinheiro.</span>
+          </a>
+        </li>
+        
+        
+        <li>
+          <a href="/tutorial/capturas/05-nova-meta.png" data-instrucao="Clique em Nova meta. Informe o objetivo e quanto quer guardar. Escolha uma categoria para encontrar a meta mais facilmente. Confira a prévia e salve." aria-haspopup="dialog" aria-label="Abrir etapa 5: Dê nome e valor à sua meta">
+            <span class="icone-etapa"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>
+  
+</svg></span>
+            <span class="tutorial-cartao-texto">
+              <span class="tutorial-passo" aria-hidden="true">05</span>
+              <strong class="tutorial-cartao-titulo">Dê nome e valor à sua meta</strong>
+              <span class="tutorial-ampliar" aria-hidden="true">↗</span>
+            </span>
+            <span class="texto-etapa">Clique em Nova meta.</span>
+          </a>
+        </li>
+        
+        
+        <li>
+          <a href="/tutorial/capturas/06-meta-transformada-em-passos.png" data-instrucao="Cada quadrado representa um valor. Comece por um que caiba no seu orçamento." aria-haspopup="dialog" aria-label="Abrir etapa 6: Escolha um passo possível">
+            <span class="icone-etapa"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>
+  
+</svg></span>
+            <span class="tutorial-cartao-texto">
+              <span class="tutorial-passo" aria-hidden="true">06</span>
+              <strong class="tutorial-cartao-titulo">Escolha um passo possível</strong>
+              <span class="tutorial-ampliar" aria-hidden="true">↗</span>
+            </span>
+            <span class="texto-etapa">Cada quadrado representa um valor.</span>
+          </a>
+        </li>
+        
+        
+        <li>
+          <a href="/tutorial/capturas/07-registrar-deposito.png" data-instrucao="Depois de guardar no seu banco, abra o quadrado, confira valor, banco, método e data e salve." aria-haspopup="dialog" aria-label="Abrir etapa 7: Registre o que guardou">
+            <span class="icone-etapa"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M20 10V7H5a2 2 0 0 1 0-4h12v4M3 5v13a2 2 0 0 0 2 2h15v-4"/><path d="M21 10h-5a3 3 0 0 0 0 6h5z"/>
+  
+</svg></span>
+            <span class="tutorial-cartao-texto">
+              <span class="tutorial-passo" aria-hidden="true">07</span>
+              <strong class="tutorial-cartao-titulo">Registre o que guardou</strong>
+              <span class="tutorial-ampliar" aria-hidden="true">↗</span>
+            </span>
+            <span class="texto-etapa">Depois de guardar no seu banco, abra o quadrado, confira valor, banco, método e data e salve.</span>
+          </a>
+        </li>
+        
+        
+        <li>
+          <a href="/tutorial/capturas/08-progresso-real.png" data-instrucao="O quadrado fica marcado como concluído. Confira o novo total guardado e escolha seu próximo passo." aria-haspopup="dialog" aria-label="Abrir etapa 8: Veja seu progresso">
+            <span class="icone-etapa"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M4 20v-6m7 6V9m7 11V4"/>
+  
+</svg></span>
+            <span class="tutorial-cartao-texto">
+              <span class="tutorial-passo" aria-hidden="true">08</span>
+              <strong class="tutorial-cartao-titulo">Veja seu progresso</strong>
+              <span class="tutorial-ampliar" aria-hidden="true">↗</span>
+            </span>
+            <span class="texto-etapa">O quadrado fica marcado como concluído.</span>
+          </a>
+        </li>
+        
+      </ol>
+      <div class="tutorial-status" id="tutorial-status" hidden>
+        <span id="tutorial-faixa"></span>
+        <progress id="tutorial-progresso" aria-label="Posição no tutorial" max="8" value="1"></progress>
+      </div>
+      <p class="subtitle tutorial-nota">O Calendário Invest acompanha seu progresso. Os depósitos são feitos no seu banco.</p>
+    </section>
+  </main>
+  <dialog class="tutorial-modal" id="tutorial-modal" aria-labelledby="tutorial-titulo" aria-describedby="tutorial-instrucao">
+    <header class="tutorial-topo tutorial-modal-topo">
+      <div>
+        <p id="tutorial-contador" aria-live="polite"></p>
+        <h2 id="tutorial-titulo"></h2>
+      </div>
+      <form method="dialog"><button class="secondary" autofocus>Fechar</button></form>
+    </header>
+    <p id="tutorial-instrucao"></p>
+    <div class="tutorial-imagem-ampliada"><img id="tutorial-imagem" alt=""></div>
+    <div class="tutorial-cabecalho tutorial-modal-rodape">
+      <button class="secondary" id="tutorial-anterior" type="button">Anterior</button>
+      <button class="secondary tutorial-acao" id="tutorial-proximo" type="button">Próxima etapa →</button>
+      <a class="secondary button-link tutorial-acao" id="tutorial-comecar" href="/simular" hidden>Experimentar sem conta →</a>
+    </div>
+  </dialog>
+  <script src="/static/tutorial.js" defer></script>
+  <script type="module" src="/static/tema.js"></script>
+  <footer class="rodape app-shell">
+  <span>Calendário Invest · Planejamento de metas</span>
+</footer>
+  
+</body>
+</html>

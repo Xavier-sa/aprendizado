@@ -1,0 +1,2092 @@
+
+
+
+
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f4f8">
+  <title>Meu caderno de despesas · Calendário Invest</title>
+  <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v=20261231-azul">
+  <link rel="stylesheet" href="/static/caderno-despesas.css">
+  <link rel="stylesheet" href="/static/identidade.css?v=20261231" media="screen">
+  <script defer src="/static/caderno-despesas.js"></script>
+</head>
+<body class="pagina-despesas">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div><h1>Meu caderno de despesas</h1><p class="subtitle">Organize suas contas e acompanhe seus pagamentos.</p></div>
+      <nav class="admin-links" aria-label="Navegação administrativa">
+  
+  <a class="secondary button-link admin-atalho" href="/admin/usuarios" aria-label="Usuários" title="Usuários">
+  <svg class="atalho-icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  
+  <circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m2-7a4 4 0 0 1 4 4v3m-4-15a3 3 0 0 1 0 6"/>
+  
+</svg><span>Usuários</span>
+</a>
+  <a class="secondary button-link admin-atalho" href="/painel" aria-label="Voltar ao calendário" title="Voltar ao calendário">
+  <svg class="atalho-icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  
+  <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>
+  
+</svg><span>Voltar ao calendário</span>
+</a>
+</nav>
+    </header>
+    
+    
+<nav class="mensal" aria-label="Navegação mensal">
+  <h2><time datetime="2026-12">Dezembro de 2026</time></h2>
+  
+  <p class="mensal-atual">Mês atual</p>
+  
+  <div class="mensal-vizinhos">
+    
+  
+  <a class="mensal-link" href="/admin/despesas?mes=2026-11">
+    <span>Mês anterior</span><strong>Novembro de 2026</strong>
+  </a>
+  
+
+    
+  
+  <a class="mensal-link" href="/admin/despesas?mes=2027-01">
+    <span>Mês seguinte</span><strong>Janeiro de 2027</strong>
+  </a>
+  
+
+  </div>
+  <form class="mensal-seletor" method="get" action="/admin/despesas">
+    <label>Ir para outro mês<input type="month" name="mes" value="2026-12" required></label>
+    <button class="secondary" type="submit">Ir</button>
+  </form>
+</nav>
+
+    <section aria-label="Resumo financeiro">
+      <dl class="caderno-resumo">
+        <div><dt>Total previsto</dt><dd>R$ 0,00</dd></div>
+        <div><dt>Total pago</dt><dd>R$ 0,00</dd></div>
+        <div><dt>Falta pagar</dt><dd>R$ 0,00</dd></div>
+        <div><dt>Despesas sem valor informado</dt><dd>0</dd></div>
+      </dl>
+      
+      <details class="caderno-adicional caderno-totais">
+        <summary>Atrasos, antecipações e descontos</summary>
+        <dl><div><dt>Atrasado</dt><dd>R$ 0,00</dd></div><div><dt>Antecipado</dt><dd>R$ 0,00</dd></div><div><dt>Descontos</dt><dd>R$ 0,00</dd></div></dl>
+      </details>
+    </section>
+    <section class="caderno-lista" aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista">Despesas do mês</h2>
+      <details class="caderno-nova">
+        <summary>+ Nova despesa</summary>
+        
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/nova">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <label>Nome da despesa<input name="nome" maxlength="100" required value=""></label>
+        <label>Repetir todos os meses?<select name="recorrencia">
+          <option value="fixa" >Todo mês</option>
+          <option value="esporadica" selected>Somente neste mês</option>
+        </select></label>
+        <label>Categoria de estudos<select name="categoria_estudo" >
+          <option value="">Nenhuma</option>
+          
+          <option value="ia" >IA e ferramentas</option>
+          
+          <option value="faculdade" >Faculdade</option>
+          
+          <option value="cursos" >Cursos</option>
+          
+          <option value="pos" >Pós-graduação</option>
+          
+          <option value="materiais" >Livros e materiais</option>
+          
+          <option value="outros" >Outros estudos</option>
+          
+        </select></label>
+        
+        <label>Lazer e entretenimento<select name="categoria_lazer">
+          <option value="">Não</option>
+          <option value="1" >Sim</option>
+        </select></label>
+        <label>Despesas pendentes<select name="categoria_pendentes">
+          <option value="">Classificar pelo nome</option>
+          <option value="1" >Banco, cartão ou dívida</option>
+          <option value="0" >Não incluir nesta seção</option>
+        </select></label>
+        
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        
+  <label>Reserva diária de lazer (substitui o valor mensal)<input name="valor_diario" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva ou da economia<input name="banco_sobra" maxlength="100" value=""></label>
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Cadastrar despesa</button>
+      
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+      </details>
+      
+      <section class="caderno-veiculos" aria-labelledby="titulo-veiculos">
+        <h3 id="titulo-veiculos">Despesas fixas de veículos</h3>
+        <p class="form-help">As categorias ficam disponíveis todo mês. Preencha os valores no mês em que a despesa ocorrer.</p>
+        
+        <details class="caderno-veiculo" >
+          <summary>Carro</summary>
+          <div class="caderno-itens">
+            
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        IPVA
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/carro/ipva">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="IPVA">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Licenciamento
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/carro/licenciamento">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Licenciamento">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        <p class="form-help caderno-largo">Licenciamento anual em MS · Carro e moto<br>
+          No prazo, são <strong>4,53 UFERMS</strong> por veículo. Multiplique pela UFERMS do mês de pagamento e confira o total na
+          <a href="https://www.detran.ms.gov.br/informativos/taxas/" target="_blank" rel="noopener noreferrer">tabela do Detran-MS</a>.
+        </p>
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Gasolina
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/carro/gasolina">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Gasolina">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Pneus
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/carro/pneus">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Pneus">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Óleo
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/carro/oleo">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Óleo">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Peças
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/carro/pecas">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Peças">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Remendo
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/carro/remendo">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Remendo">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Outros
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/carro/outros">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Outros">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+          </div>
+        </details>
+        
+        <details class="caderno-veiculo" >
+          <summary>Moto</summary>
+          <div class="caderno-itens">
+            
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        IPVA
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/moto/ipva">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="IPVA">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Licenciamento
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/moto/licenciamento">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Licenciamento">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        <p class="form-help caderno-largo">Licenciamento anual em MS · Carro e moto<br>
+          No prazo, são <strong>4,53 UFERMS</strong> por veículo. Multiplique pela UFERMS do mês de pagamento e confira o total na
+          <a href="https://www.detran.ms.gov.br/informativos/taxas/" target="_blank" rel="noopener noreferrer">tabela do Detran-MS</a>.
+        </p>
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Gasolina
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/moto/gasolina">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Gasolina">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Pneus
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/moto/pneus">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Pneus">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Óleo
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/moto/oleo">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Óleo">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Peças
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/moto/pecas">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Peças">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Remendo
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/moto/remendo">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Remendo">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Outros
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/veiculos/moto/outros">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Outros">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+          </div>
+        </details>
+        
+      </section>
+      <section class="caderno-veiculos" aria-labelledby="titulo-imovel">
+        <h3 id="titulo-imovel">Despesas do imóvel</h3>
+        <details class="caderno-veiculo" >
+          <summary>Contas e manutenção da casa</summary>
+          <div class="caderno-itens">
+            
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Água
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/agua">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Água">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Luz
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/luz">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Luz">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Internet
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/internet">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Internet">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Gás
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/gas">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Gás">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Carnê mensal da casa
+        <small class="caderno-vencimento">Vence dia 10</small>
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/carne">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <p class="form-help">Vencimento todo dia 10. O valor previsto se repete nos próximos meses.</p>
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Carnê mensal da casa">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        IPTU
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/iptu">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="IPTU">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Condomínio
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/condominio">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Condomínio">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Manutenção
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/manutencao">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Manutenção">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Poda de grama
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/poda">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Poda de grama">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Parafusos e materiais
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/materiais">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Parafusos e materiais">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+  <details class="caderno-item" data-situacao="sem-valor">
+    <summary>
+      <span class="caderno-nome">
+        Outros
+        
+        
+      </span>
+      <span class="caderno-valor">Valor a informar</span>
+      
+      <span class="caderno-edicao" aria-hidden="true"><span>Editar</span><span>Fechar</span></span>
+    </summary>
+    
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/imovel/outros">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <input type="hidden" name="nome" value="Outros">
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Salvar alterações</button>
+      <button class="secondary caderno-pagar" type="button" hidden>Registrar pagamento</button>
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+    
+  </details>
+
+          </div>
+        </details>
+      </section>
+      <section class="caderno-veiculos" aria-labelledby="titulo-estudos">
+        <h3 id="titulo-estudos">Estudos</h3>
+        <details class="caderno-veiculo" >
+          <summary>Despesas de estudos <span class="caderno-contagem">0</span></summary>
+          <details class="caderno-nova caderno-nova-estudo">
+            <summary>+ Nova despesa de estudos</summary>
+            
+  
+  <form class="caderno-form" method="post" action="/admin/despesas/nova">
+    <input type="hidden" name="mes" value="2026-12">
+    
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="caderno-campos">
+        
+        <label>Nome da despesa<input name="nome" maxlength="100" required value=""></label>
+        <label>Repetir todos os meses?<select name="recorrencia">
+          <option value="fixa" >Todo mês</option>
+          <option value="esporadica" selected>Somente neste mês</option>
+        </select></label>
+        <label>Categoria de estudos<select name="categoria_estudo" required>
+          <option value="">Selecione uma categoria</option>
+          
+          <option value="ia" >IA e ferramentas</option>
+          
+          <option value="faculdade" >Faculdade</option>
+          
+          <option value="cursos" >Cursos</option>
+          
+          <option value="pos" >Pós-graduação</option>
+          
+          <option value="materiais" >Livros e materiais</option>
+          
+          <option value="outros" >Outros estudos</option>
+          
+        </select></label>
+        
+        
+        <label class="caderno-largo">Observação <span>(opcional)</span><textarea name="descricao" maxlength="500" rows="2"></textarea></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Pagamento</legend>
+      <div class="caderno-campos">
+        
+        
+  <label>Quanto devo pagar?<input name="valor" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Quanto paguei?<input name="valor_pago" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+        <label>Por onde paguei?<input name="banco_pagamento" maxlength="100" value=""></label>
+      </div>
+    </fieldset>
+    <details class="caderno-adicional">
+      <summary>Informações adicionais</summary>
+      <div class="caderno-campos">
+        
+  <label>Valor atrasado<input name="valor_atrasado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Valor antecipado<input name="valor_antecipado" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        
+  <label>Desconto recebido<input name="desconto" inputmode="decimal" placeholder="0,00" value=""></label>
+
+        <label>Banco da reserva<input name="banco_sobra" maxlength="100" value=""></label>
+      </div>
+    </details>
+    <div class="caderno-acoes">
+      <button class="primary" type="submit">Cadastrar despesa</button>
+      
+      <button class="secondary caderno-cancelar" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+          </details>
+          <div class="caderno-itens">
+            
+            <p>Nenhuma despesa de estudos neste mês.</p>
+            
+          </div>
+        </details>
+      </section>
+      <section class="caderno-veiculos" aria-labelledby="titulo-lazer">
+        <h3 id="titulo-lazer">Lazer e entretenimento</h3>
+        <details class="caderno-veiculo" >
+          <summary>Total previsto: R$ 0,00</summary>
+          <div class="caderno-itens">
+            
+            <p>Nenhuma despesa de lazer neste mês. Use <strong>Nova despesa</strong> para cadastrar.</p>
+            
+          </div>
+        </details>
+      </section>
+      <section class="caderno-veiculos" aria-labelledby="titulo-pendentes">
+        <h3 id="titulo-pendentes">Despesas pendentes</h3>
+        <details class="caderno-veiculo" >
+          <summary>Saldo a pagar: R$ 0,00</summary>
+          
+          <div class="caderno-itens">
+            
+            <p>Nenhum lançamento de banco, cartão ou dívida neste mês.</p>
+            
+          </div>
+        </details>
+      </section>
+      <h3 class="caderno-titulo-gerais">Despesas gerais</h3>
+      <div class="caderno-filtros" hidden>
+        <label>Buscar despesa<input id="busca-despesa" type="search" placeholder="Digite o nome"></label>
+        <label>Situação<select id="filtro-despesa">
+          <option value="">Todas</option>
+          <option value="a-pagar">A pagar</option>
+          <option value="paga">Pagas</option>
+          <option value="parcial">Pagas parcialmente</option>
+          <option value="atrasada">Atrasadas</option>
+          <option value="sem-valor">Sem valor informado</option>
+        </select></label>
+      </div>
+      <p id="caderno-resultado" class="form-help" role="status" hidden></p>
+      <div class="caderno-itens caderno-itens-gerais">
+        
+        <p>Nenhuma despesa neste mês.</p>
+        
+      </div>
+      <div class="caderno-filtro-final" hidden>
+        <button class="caderno-pagas" type="button" id="mostrar-pagas" aria-pressed="false">✓ Pagas</button>
+        <p id="caderno-pagas-status" class="form-help" role="status"></p>
+      </div>
+    </section>
+    <dialog id="confirmar-pagamento" aria-labelledby="titulo-confirmar">
+      <form method="dialog">
+        <h2 id="titulo-confirmar">Registrar pagamento</h2>
+        <p id="despesa-confirmada"></p>
+        <label>Total pago neste mês (R$)<input id="pagamento-confirmado" inputmode="decimal" required autofocus></label>
+        <p id="pagamento-erro" class="auth-error" role="alert" hidden>Informe um valor maior que zero com até duas casas decimais.</p>
+        <div class="caderno-acoes">
+          <button class="primary" value="confirmar">Confirmar pagamento</button>
+          <button class="secondary" type="button" id="fechar-pagamento">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <footer class="rodape app-shell">
+  <span>Calendário Invest · Planejamento de metas</span>
+</footer>
+</body>
+</html>
